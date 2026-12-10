@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Budapest Mono — Interactive Specimen</title>
+<style>
+  @font-face {
+    font-family: "Budapest Mono";
+    src: url("../dist/woff2/BudapestMono-Regular.woff2") format("woff2"),
+         url("../dist/ttf/BudapestMono-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Budapest Mono";
+    src: url("../dist/woff2/BudapestMono-Bold.woff2") format("woff2"),
+         url("../dist/ttf/BudapestMono-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Budapest Mono";
+    src: url("../dist/woff2/BudapestMono-Italic.woff2") format("woff2"),
+         url("../dist/ttf/BudapestMono-Italic.ttf") format("truetype");
+    font-weight: 400;
+    font-style: italic;
+  }
+  @font-face {
+    font-family: "Budapest Mono";
+    src: url("../dist/woff2/BudapestMono-BoldItalic.woff2") format("woff2"),
+         url("../dist/ttf/BudapestMono-BoldItalic.ttf") format("truetype");
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  :root {
+    --cream: #f9f1eb;
+    --ivory: #fffcf9;
+    --plum: #251a27;
+    --burgundy: #702338;
+    --rose: #e5a0aa;
+    --brass: #c49647;
+    --ink: #2c1e2a;
+    --muted: #785c6c;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Budapest Mono", monospace;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--burgundy);
+    color: #fcf2e8;
+    border-bottom: 5px solid var(--brass);
+    padding: 36px 48px;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 46px;
+    letter-spacing: 0.04em;
+  }
+  header p {
+    margin: 0;
+    font-style: italic;
+    color: var(--rose);
+    font-size: 20px;
+  }
+  main {
+    max-width: 1200px;
+    margin: 32px auto;
+    padding: 0 24px 64px;
+    display: grid;
+    gap: 24px;
+  }
+  .card {
+    background: var(--ivory);
+    border: 2px solid var(--rose);
+    border-radius: 14px;
+    padding: 24px 28px;
+  }
+  .card.dark {
+    background: var(--plum);
+    border-color: var(--brass);
+    color: #f6eee6;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: center;
+    margin-bottom: 18px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .playground {
+    width: 100%;
+    min-height: 220px;
+    border: 1px solid var(--brass);
+    border-radius: 10px;
+    background: var(--plum);
+    color: #f6eee6;
+    font-family: "Budapest Mono", monospace;
+    font-size: 20px;
+    line-height: 1.45;
+    padding: 18px;
+    resize: vertical;
+  }
+  .kw { color: #f3adb9; font-weight: 700; }
+  .it { color: #f3adb9; font-style: italic; }
+  .cm { color: #b99dbe; font-style: italic; }
+  .ty { color: #a6c6eb; font-style: italic; }
+  .op { color: #f1c874; }
+  .st { color: #a2dac7; }
+  pre {
+    margin: 0;
+    overflow-x: auto;
+    font-family: "Budapest Mono", monospace;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    color: var(--burgundy);
+    letter-spacing: 0.05em;
+  }
+  .card.dark h2 { color: #f1c874; }
+  .ligas {
+    font-size: 28px;
+    line-height: 1.8;
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>BUDAPEST MONO</h1>
+  <p>Viennese Engraved Semi-Serif · Fountain-Pen Cursive Italic · Programming Ligatures</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>LIVE TYPE TESTER</h2>
+    <div class="controls">
+      <label>Size: <input id="size" type="range" min="12" max="42" value="20" /> <span id="sizeVal">20px</span></label>
+      <label><input id="calt" type="checkbox" checked /> Ligatures (calt)</label>
+      <label><input id="italic" type="checkbox" /> Cursive Italic</label>
+      <label><input id="bold" type="checkbox" /> Bold</label>
+      <label>Zero:
+        <select id="zeroStyle">
+          <option value="">Default (Dotted)</option>
+          <option value='"ss01" 1'>ss01 (Slashed)</option>
+          <option value='"ss02" 1'>ss02 (Art Deco Diamond)</option>
+        </select>
+      </label>
+      <label><input id="ss03" type="checkbox" /> ss03 (Single-story g)</label>
+    </div>
+    <textarea id="pg" class="playground" spellcheck="false">// The Grand Budapest Hotel — Zubrowka, 1932
+fn concierge(room: usize) -> Result<bool> {
+    let vip := room >= 01 && room !== 1932;
+    match (room, vip) {
+        (0..=10, true) => Ok(true),
+        _ => lobby::dispatch(room) |> verify,
+    }
+}
+// ÁÉÍÓÖŐÚÜŰ áéíóöőúüű — 0O 1lI aagggg {} [] ()</textarea>
+  </section>
+
+  <section class="card dark">
+    <h2>SYNTAX HIGHLIGHTING PREVIEW (UPRIGHT + BOLD + CURSIVE ITALIC)</h2>
+    <pre><span class="cm">// Grand Budapest Concierge Ledger — Mendl's Pastry Division</span>
+<span class="kw">pub struct</span> <span class="op">GuestSuite</span> {
+    room_no: <span class="ty">u16</span>,
+    guest: <span class="ty">&amp;'static str</span>,
+}
+
+<span class="cm">/* Check reservation priority &amp; dispatch lobby boy */</span>
+<span class="kw">pub fn</span> assign(id: <span class="ty">usize</span>) <span class="op">-&gt;</span> <span class="st">Result&lt;bool&gt;</span> {
+    <span class="it">let</span> vip <span class="op">:=</span> id <span class="op">&gt;=</span> <span class="st">01</span> <span class="op">&amp;&amp;</span> id <span class="op">!==</span> <span class="st">1932</span>;
+    <span class="kw">match</span> (id, vip) {
+        (<span class="st">0..=10</span>, <span class="kw" style="font-style:italic">true</span>) <span class="op">=&gt;</span> <span class="st">Ok(true)</span>,
+        _ <span class="op">=&gt;</span> lobby<span class="op">::</span>dispatch(id) <span class="op">|&gt;</span> verify,
+    }
+}</pre>
+  </section>
+
+  <section class="card dark">
+    <h2>PROGRAMMING LIGATURES</h2>
+    <div class="ligas">
+      -&gt;  &lt;-  &lt;-&gt;  =&gt;  &lt;=  &lt;=&gt;  --&gt;  &lt;--  ==&gt;  &lt;==  ~&gt;<br/>
+      ==  ===  !=  !==  &lt;=  &gt;=  &lt;&gt;  :=  ::  :::<br/>
+      |&gt;  &lt;|  &gt;&gt;  &lt;&lt;  &amp;&amp;  ||  ??  ?.  ++  --  **<br/>
+      //  /*  */  &lt;!--  ..  ...  ..=
+    </div>
+  </section>
+</main>
+
+<script>
+  const pg = document.getElementById("pg");
+  const size = document.getElementById("size");
+  const sizeVal = document.getElementById("sizeVal");
+  const calt = document.getElementById("calt");
+  const italic = document.getElementById("italic");
+  const bold = document.getElementById("bold");
+  const zeroStyle = document.getElementById("zeroStyle");
+  const ss03 = document.getElementById("ss03");
+
+  function update() {
+    pg.style.fontSize = size.value + "px";
+    sizeVal.textContent = size.value + "px";
+    pg.style.fontStyle = italic.checked ? "italic" : "normal";
+    pg.style.fontWeight = bold.checked ? "700" : "400";
+    const feats = [`"calt" ${calt.checked ? 1 : 0}`];
+    if (zeroStyle.value) feats.push(zeroStyle.value);
+    if (ss03.checked) feats.push('"ss03" 1');
+    pg.style.fontFeatureSettings = feats.join(", ");
+  }
+  [size, calt, italic, bold, zeroStyle, ss03].forEach(el => el.addEventListener("input", update));
+  update();
+</script>
+</body>
+</html>
