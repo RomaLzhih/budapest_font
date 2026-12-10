@@ -1,0 +1,94 @@
+"""Beitie italic: the original's cursive skeleton, with the looped ascenders straightened.
+
+Lowercase is the original cursive a-z, except b, h, k and l: their looped
+ascenders become a short entry beak and a straight stem, so `l` stops reading
+as `(` and `b` as `6` at coding sizes. Capitals and figures are the Beitie
+upright forms, slanted and recentred exactly as the original does with its own.
+Dots turn into lozenges through the pen style (CARVED_ITALIC), not here.
+"""
+
+from __future__ import annotations
+
+from budapest.beitie.digits import build_digits
+from budapest.beitie.uppercase import build_uppercase
+from budapest.drawing import GlyphCanvas
+from budapest.glyphs.italic_lower import build_italic_lowercase as _cursive_lowercase
+from budapest.metrics import StyleConfig
+
+
+def _cstroke(g: GlyphCanvas, s: StyleConfig, pts, ts=0.72, te=0.72, tension=0.52, weight_scale=1.0) -> None:
+    g.stroke_catmull(
+        pts,
+        v_stem=s.v_stem * weight_scale,
+        nib_angle_deg=s.nib_angle_deg,
+        thin_stem=s.thin_stem * weight_scale,
+        start_cap="round",
+        end_cap="round",
+        taper_start=ts,
+        taper_end=te,
+        tension=tension,
+    )
+
+
+def _straight_ascenders(s: StyleConfig) -> dict[str, GlyphCanvas]:
+    out: dict[str, GlyphCanvas] = {}
+
+    # l - entry beak, straight slanted stem, clear exit tail to the right
+    g = GlyphCanvas(s.advance)
+    _cstroke(g, s, [(236, 700), (334, 780), (376, 770), (306, 420), (262, 205),
+                    (240, 56), (308, 10), (462, 90)], ts=0.65, te=0.62)
+    out["l"] = g
+
+    # b - entry beak, straight stem, same open cursive bowl as before
+    g = GlyphCanvas(s.advance)
+    _cstroke(g, s, [(128, 706), (204, 780), (242, 770), (188, 520), (144, 290),
+                    (112, 100), (212, 6), (376, 78), (455, 255), (426, 445),
+                    (308, 518), (166, 420)], ts=0.65, te=0.75)
+    out["b"] = g
+
+    # h - entry beak + straight stem; arch unchanged
+    g = GlyphCanvas(s.advance)
+    _cstroke(g, s, [(124, 706), (200, 782), (238, 772), (190, 540), (138, 318), (94, 16)], ts=0.65, te=0.82)
+    _cstroke(g, s, [(144, 290), (256, 495), (382, 526), (422, 410), (366, 118),
+                    (396, 14), (524, 84)], ts=0.65, te=0.62)
+    out["h"] = g
+
+    # k - entry beak + straight stem; ribbon knot unchanged
+    g = GlyphCanvas(s.advance)
+    _cstroke(g, s, [(118, 706), (194, 782), (232, 772), (184, 540), (132, 318), (88, 16)], ts=0.65, te=0.82)
+    _cstroke(g, s, [(146, 265), (292, 488), (432, 524), (470, 435), (370, 310),
+                    (225, 255), (345, 165), (410, 22), (522, 86)], ts=0.68, te=0.62)
+    out["k"] = g
+
+    return out
+
+
+def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
+    glyphs = _cursive_lowercase(s)
+    glyphs.update(_straight_ascenders(s))
+    return glyphs
+
+
+def build_italic_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
+    glyphs = build_uppercase(s)
+    pivot_y = s.cap_height * 0.45
+    for g in glyphs.values():
+        g.shear(s.italic_angle, pivot_y=pivot_y)
+        # Keep the optical centre inside the cell so slanted caps never clip
+        b = g.bounds()
+        if b:
+            cur_cx = (b[0] + b[2]) * 0.5
+            g.translate((s.cx + 10.0) - cur_cx, 0.0)
+    return glyphs
+
+
+def build_italic_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
+    glyphs = build_digits(s)
+    pivot_y = s.fig_height * 0.45
+    for g in glyphs.values():
+        g.shear(s.italic_angle, pivot_y=pivot_y)
+        b = g.bounds()
+        if b:
+            cur_cx = (b[0] + b[2]) * 0.5
+            g.translate((s.cx + 6.0) - cur_cx, 0.0)
+    return glyphs

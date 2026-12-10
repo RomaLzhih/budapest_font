@@ -83,6 +83,11 @@ for _c in range(26):
 
 def assemble_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, str]]:
     """Generate all glyphs and Unicode cmap for one style."""
+    if s.design == "beitie":
+        from budapest.beitie.assemble import assemble_beitie_glyphs  # imported here: it imports this module
+
+        return assemble_beitie_glyphs(s)
+
     glyphs: dict[str, GlyphCanvas] = {}
     cmap: dict[int, str] = dict(ASCII_CMAP)
 
@@ -132,6 +137,19 @@ def _canvas_to_ttglyph(canvas: GlyphCanvas, scale: float = UPM_SCALE):
     return glyph
 
 
+# Name table description (name ID 10) of each family member.
+_DESCRIPTIONS: dict[str, str] = {
+    "original": (
+        "A Viennese Engraved Semi-Serif monospace coding typeface with "
+        "fountain-pen cursive italic and programming ligatures."
+    ),
+    "beitie": (
+        "Budapest Mono Beitie: a carved-roman monospace coding typeface with "
+        "a written cursive italic and programming ligatures."
+    ),
+}
+
+
 def build_font(s: StyleConfig, out_ttf: Path, out_woff2: Path | None = None) -> dict:
     """Compile one style of Budapest Mono into TTF (and optionally WOFF2) at 2000 UPM."""
     glyphs, cmap = assemble_glyphs(s)
@@ -154,6 +172,13 @@ def build_font(s: StyleConfig, out_ttf: Path, out_woff2: Path | None = None) -> 
         tt_glyphs[name] = tt_g
         b = canvas.bounds()
         lsb = int(round(b[0] * sc)) if b else 0
+        if s.design == "beitie" and tt_g.numberOfContours > 0:
+            # A renderer shifts the outline by (hmtx lsb - glyf xMin). The line above takes the lsb from
+            # the cubic control polygon, which can lie left of the compiled outline; the original member
+            # is shipped that way and keeps it. Beitie stores the compiled outline's own left edge, so
+            # every glyph is rendered exactly where it was drawn.
+            tt_g.recalcBounds(None)
+            lsb = tt_g.xMin
         metrics[name] = (int(canvas.width * sc), lsb)
 
     fb.setupGlyf(tt_glyphs)
@@ -177,10 +202,7 @@ def build_font(s: StyleConfig, out_ttf: Path, out_woff2: Path | None = None) -> 
             "psName": s.postscript_name,
             "copyright": "Copyright (c) 2026 Budapest Mono Authors. Inspired by The Grand Budapest Hotel.",
             "designer": "Budapest Mono Project",
-            "description": (
-                "A Viennese Engraved Semi-Serif monospace coding typeface with "
-                "fountain-pen cursive italic and programming ligatures."
-            ),
+            "description": _DESCRIPTIONS[s.design],
         }
     )
 
@@ -251,7 +273,7 @@ def build_font(s: StyleConfig, out_ttf: Path, out_woff2: Path | None = None) -> 
     fb.font["gasp"] = gasp
 
     # Compile OpenType GSUB features (calt programming ligatures + ss01..ss03)
-    fea_code = generate_fea()
+    fea_code = generate_fea(s.design)
     addOpenTypeFeaturesFromString(fb.font, fea_code)
 
     out_ttf.parent.mkdir(parents=True, exist_ok=True)

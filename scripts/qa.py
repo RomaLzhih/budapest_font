@@ -1,22 +1,148 @@
 #!/usr/bin/env python3
-"""Automated font quality assurance for Budapest Mono (Latin + 2:1 CJK + Nerd Font v3)."""
+"""Automated font quality assurance for Budapest Mono (Latin + 2:1 CJK + Nerd Font v3).
+
+  --member original|beitie|all   which family member to audit (default: all)
+  --ttf-dir PATH                 where the .ttf files are (default: dist/ttf)
+"""
 
 from __future__ import annotations
 
+import argparse
+import math
 import sys
 from pathlib import Path
+from typing import Iterable
 
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, features
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from budapest.builder import UPM_SCALE  # noqa: E402
-from budapest.metrics import STYLES  # noqa: E402
+from budapest.merger import CJK_IDEOGRAPH_RANGES, CJK_PUNCT_RANGES, NERD_FONT_RANGES  # noqa: E402
+from budapest.metrics import MEMBERS  # noqa: E402
+
+RAQM_HINT = (
+    "Pillow has no raqm (HarfBuzz) support. On Windows put a fribidi DLL on PATH, "
+    "for example C:\\Program Files\\FontForgeBuilds\\bin"
+)
 
 
-def audit_font(ttf_path: Path, expected_adv: int = 600 * UPM_SCALE) -> list[str]:
+def latin_glyph_names(font: TTFont) -> list[str]:
+    """Glyphs drawn by this project: everything except the merged Nerd Font and CJK code points.
+
+    Works on the shipped fonts too, which store no glyph names (post format 3.0):
+    the selection goes by code point, and unencoded glyphs (ligatures, alternates) are kept.
+    """
+    donor_ranges = NERD_FONT_RANGES + CJK_PUNCT_RANGES + CJK_IDEOGRAPH_RANGES
+    donor_names = {
+        name for cp, name in font.getBestCmap().items() if any(lo <= cp <= hi for lo, hi in donor_ranges)
+    }
+    return [name for name in font.getGlyphOrder() if name not in donor_names]
+
+
+def facet_runs(
+    font: TTFont,
+    names: Iterable[str],
+    max_seg: float = 30.0,
+    min_turn: float = 0.1,
+    max_turn: float = 25.0,
+    min_run: int = 4,
+) -> list[str]:
+    """Names of glyphs with a curve that was flattened into a run of short straight facets.
+
+    A hit is at least `min_run` consecutive straight segments in one contour (both
+    ends on-curve), each shorter than `max_seg` font units, where every pair of
+    neighbours turns by `min_turn`..`max_turn` degrees, all in the same direction.
+    Composite glyphs are skipped. The thresholds were calibrated on the shipped
+    fonts: real corners, serifs and box drawing never form such a run.
+    """
+    glyf = font["glyf"]
+    hits: list[str] = []
+    for name in names:
+        glyph = glyf[name]
+        if glyph.numberOfContours <= 0:
+            continue
+        coords, ends, flags = glyph.getCoordinates(glyf)
+        start = 0
+        found = False
+        for end in ends:
+            pts = [(coords[i][0], coords[i][1], flags[i] & 1) for i in range(start, end + 1)]
+            start = end + 1
+            m = len(pts)
+            if m < min_run + 1:
+                continue
+            segs: list[tuple[float, float] | None] = []  # (length, direction) of short straight segments
+            for i in range(m):
+                a, b = pts[i], pts[(i + 1) % m]
+                seg = None
+                if a[2] and b[2]:
+                    dx, dy = b[0] - a[0], b[1] - a[1]
+                    length = math.hypot(dx, dy)
+                    if 0 < length < max_seg:
+                        seg = (length, math.atan2(dy, dx))
+                segs.append(seg)
+            run, sign = 0, 0
+            for i in range(2 * m):  # twice around, so a run may pass the contour's start point
+                s0, s1 = segs[(i - 1) % m], segs[i % m]
+                if s1 is None:
+                    run, sign = 0, 0
+                    continue
+                if s0 is None:
+                    run, sign = 1, 0
+                    continue
+                turn = math.degrees((s1[1] - s0[1] + math.pi) % (2 * math.pi) - math.pi)
+                turn_sign = 1 if turn > 0 else -1
+                if min_turn <= abs(turn) <= max_turn and (sign == 0 or turn_sign == sign):
+                    run, sign = (run + 1 if run else 2), turn_sign
+                else:
+                    run, sign = 1, 0
+                if run >= min_run:
+                    found = True
+                    break
+            if found:
+                break
+        if found:
+            hits.append(name)
+    return hits
+
+
+def _outline_bounds(font: TTFont, name: str) -> tuple[float, float, float, float] | None:
+    """True bounds of the outline (glyf xMin/xMax also count off-curve control points)."""
+    glyph_set = font.getGlyphSet()
+    pen = BoundsPen(glyph_set)
+    glyph_set[name].draw(pen)
+    return pen.bounds
+
+
+def cell_overflow(font: TTFont, names: Iterable[str], advance: int = 600 * UPM_SCALE) -> list[str]:
+    """Names of glyphs whose outline leaves the cell on the left or the right."""
+    out: list[str] = []
+    for name in names:
+        b = _outline_bounds(font, name)
+        if b and (b[0] < 0 or b[2] > advance):
+            out.append(name)
+    return out
+
+
+def italic_overflow(font: TTFont, advance: int = 600 * UPM_SCALE) -> tuple[float, float]:
+    """Worst overflow of A-Z and 0-9 past the left and the right cell edge, in design units (each >= 0).
+
+    Reported, not judged: slanted capitals lean out of the cell by design.
+    """
+    cmap = font.getBestCmap()
+    left = right = 0.0
+    for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
+        b = _outline_bounds(font, cmap[ord(ch)])
+        if b:
+            left = max(left, -b[0])
+            right = max(right, b[2] - advance)
+    return (left / UPM_SCALE, right / UPM_SCALE)
+
+
+def audit_font(ttf_path: Path, expected_adv: int = 600 * UPM_SCALE, member: str = "original") -> list[str]:
     errors: list[str] = []
     font = TTFont(str(ttf_path))
 
@@ -129,16 +255,42 @@ def audit_font(ttf_path: Path, expected_adv: int = 600 * UPM_SCALE) -> list[str]
         if _render_bytes("->", None) == _render_bytes("->", ["-calt"]):
             errors.append("Ligature '->' did not visually shape with calt enabled!")
 
+    # 6. No curve may be flattened into a polyline (both members)
+    facets = facet_runs(font, latin_glyph_names(font))
+    if facets:
+        errors.append(f"Polyline facets (flattened curves): {', '.join(facets[:8])}")
+
+    # 7. Beitie upright: every printable ASCII glyph stays inside its cell
+    if member == "beitie" and "Italic" not in ttf_path.name:
+        outside = cell_overflow(font, [cmap[cp] for cp in range(0x21, 0x7F) if cp in cmap], expected_adv)
+        if outside:
+            errors.append(f"Glyphs outside the cell: {', '.join(outside)}")
+
     font.close()
     return errors
 
 
-def main() -> None:
-    ttf_dir = ROOT / "dist" / "ttf"
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Audit the built Budapest Mono fonts.")
+    parser.add_argument("--member", choices=[*MEMBERS, "all"], default="all", help="Family member to audit (default: all)")
+    parser.add_argument("--ttf-dir", type=Path, default=ROOT / "dist" / "ttf", help="Folder with the .ttf files")
+    args = parser.parse_args(argv)
+
+    # The ligature and 2:1 width checks shape text through Pillow, which needs raqm for that.
+    if not features.check("raqm"):
+        print(RAQM_HINT)
+        sys.exit(2)
+
+    ttf_dir = args.ttf_dir
     all_ok = True
-    for cfg in STYLES.values():
+    members = list(MEMBERS) if args.member == "all" else [args.member]
+    for member, cfg in ((m, c) for m in members for c in MEMBERS[m].values()):
         p = ttf_dir / f"{cfg.postscript_name}.ttf"
-        errs = audit_font(p, expected_adv=cfg.advance * UPM_SCALE)
+        if not p.is_file():
+            all_ok = False
+            print(f"[FAIL] {p.name}:\n   - file not found in {ttf_dir}")
+            continue
+        errs = audit_font(p, expected_adv=cfg.advance * UPM_SCALE, member=member)
         if errs:
             all_ok = False
             print(f"[FAIL] {p.name}:")
@@ -156,6 +308,9 @@ def main() -> None:
             if ord("中") in cm:
                 extras.append("CJK 2:1")
             tag = " + ".join(["fixed-pitch", "calt"] + extras)
+            if cfg.is_italic:
+                over_l, over_r = italic_overflow(font, cfg.advance * UPM_SCALE)
+                tag += f" | italic overflow L={over_l:g} R={over_r:g}"
             print(f"[PASS] {p.name:28s} | {len(font.getGlyphOrder()):5d} glyphs | a={wa} g={wg} | {tag}")
             font.close()
 

@@ -43,11 +43,15 @@ def _build_accent(kind: str, s: StyleConfig, is_upper: bool) -> GlyphCanvas:
         g.dot_oval(cx - 98, dy, r=dot_r)
         g.dot_oval(cx + 98, dy, r=dot_r)
     elif kind == "circumflex":
-        g.capsule((cx - 108, y0 + 10), (cx, y0 + top_h - 6), h * 0.85, cap="soft")
-        g.capsule((cx + 108, y0 + 10), (cx, y0 + top_h - 6), h * 0.85, cap="soft")
+        g.strokes([
+            ((cx - 108, y0 + 10), (cx, y0 + top_h - 6)),
+            ((cx + 108, y0 + 10), (cx, y0 + top_h - 6)),
+        ], h * 0.85)
     elif kind == "caron":
-        g.capsule((cx - 104, y0 + top_h - 6), (cx, y0 + 10), h * 0.85, cap="soft")
-        g.capsule((cx + 104, y0 + top_h - 6), (cx, y0 + 10), h * 0.85, cap="soft")
+        g.strokes([
+            ((cx - 104, y0 + top_h - 6), (cx, y0 + 10)),
+            ((cx + 104, y0 + top_h - 6), (cx, y0 + 10)),
+        ], h * 0.85)
     elif kind == "tilde":
         g.stroke_cubic_chain(
             [((cx - 122, y0 + 26), (cx - 48, y0 + top_h + 18), (cx + 48, y0 - 16), (cx + 122, y0 + top_h - 24))],
@@ -243,7 +247,8 @@ def build_latin_ext_and_symbols(
     cmap[0x00A0] = "nbspace"
 
     # Dotless i (U+0131)
-    dotlessi = _build_dotless_i(base_glyphs, s)
+    # A member that draws its own dotless i puts it in the base set; the accented i's follow it.
+    dotlessi = base_glyphs["dotlessi"] if "dotlessi" in base_glyphs else _build_dotless_i(base_glyphs, s)
     glyphs["dotlessi"] = dotlessi
     cmap[0x0131] = "dotlessi"
 
@@ -305,7 +310,7 @@ def build_latin_ext_and_symbols(
     )
     if s.is_italic:
         g.shear(s.italic_angle, pivot_y=360.0)
-    glyphs["germandbls"] = g
+    glyphs["germandbls"] = base_glyphs.get("germandbls", g)  # same seam as dotlessi
     cmap[0x00DF] = "germandbls"
 
     # ---------------- Typographic & Coding Symbols ----------------
@@ -377,8 +382,10 @@ def build_latin_ext_and_symbols(
         for off in (-92, 92):
             tip = cx + off + sign * 66
             back = cx + off - sign * 66
-            g.capsule((back, om + 140), (tip, om), h * 0.90, cap="soft")
-            g.capsule((back, om - 140), (tip, om), h * 0.90, cap="soft")
+            g.strokes([
+                ((back, om + 140), (tip, om)),
+                ((back, om - 140), (tip, om)),
+            ], h * 0.90)
         glyphs[name] = g
         cmap[cp] = name
 
@@ -433,15 +440,19 @@ def build_latin_ext_and_symbols(
     cmap[0x2260] = "notequal"
 
     g = GlyphCanvas(s.advance)
-    g.capsule((R - 26, om + 225), (L + 26, om + 55), h * 0.96, cap="soft")
-    g.capsule((R - 26, om - 115), (L + 26, om + 55), h * 0.96, cap="soft")
+    g.strokes([
+        ((R - 26, om + 225), (L + 26, om + 55)),
+        ((R - 26, om - 115), (L + 26, om + 55)),
+    ], h * 0.96)
     g.rect(L + 24, om - 205, R - 24, om - 205 + h * 0.95)
     glyphs["lessequal"] = g
     cmap[0x2264] = "lessequal"
 
     g = GlyphCanvas(s.advance)
-    g.capsule((L + 26, om + 225), (R - 26, om + 55), h * 0.96, cap="soft")
-    g.capsule((L + 26, om - 115), (R - 26, om + 55), h * 0.96, cap="soft")
+    g.strokes([
+        ((L + 26, om + 225), (R - 26, om + 55)),
+        ((L + 26, om - 115), (R - 26, om + 55)),
+    ], h * 0.96)
     g.rect(L + 24, om - 205, R - 24, om - 205 + h * 0.95)
     glyphs["greaterequal"] = g
     cmap[0x2265] = "greaterequal"
@@ -464,56 +475,74 @@ def build_latin_ext_and_symbols(
     # Arrows: ← ↑ → ↓ ↔ ⇒ ⇔ (U+2190..2194, U+21D2, U+21D4)
     g = GlyphCanvas(s.advance)
     g.rect(L + 36, om - h * 0.44, R, om + h * 0.44)
-    g.capsule((L + 168, om + 162), (L + 10, om), h * 0.96, cap="soft")
-    g.capsule((L + 168, om - 162), (L + 10, om), h * 0.96, cap="soft")
+    g.strokes([
+        ((L + 168, om + 162), (L + 10, om)),
+        ((L + 168, om - 162), (L + 10, om)),
+    ], h * 0.96)
     glyphs["arrowleft"] = g
     cmap[0x2190] = "arrowleft"
 
     g = GlyphCanvas(s.advance)
     g.rect(L, om - h * 0.44, R - 36, om + h * 0.44)
-    g.capsule((R - 168, om + 162), (R - 10, om), h * 0.96, cap="soft")
-    g.capsule((R - 168, om - 162), (R - 10, om), h * 0.96, cap="soft")
+    g.strokes([
+        ((R - 168, om + 162), (R - 10, om)),
+        ((R - 168, om - 162), (R - 10, om)),
+    ], h * 0.96)
     glyphs["arrowright"] = g
     cmap[0x2192] = "arrowright"
 
     g = GlyphCanvas(s.advance)
     g.rect(cx - h * 0.46, 30, cx + h * 0.46, cap - 40)
-    g.capsule((cx - 155, cap - 185), (cx, cap - 12), h * 0.96, cap="soft")
-    g.capsule((cx + 155, cap - 185), (cx, cap - 12), h * 0.96, cap="soft")
+    g.strokes([
+        ((cx - 155, cap - 185), (cx, cap - 12)),
+        ((cx + 155, cap - 185), (cx, cap - 12)),
+    ], h * 0.96)
     glyphs["arrowup"] = g
     cmap[0x2191] = "arrowup"
 
     g = GlyphCanvas(s.advance)
     g.rect(cx - h * 0.46, 40, cx + h * 0.46, cap - 30)
-    g.capsule((cx - 155, 185), (cx, 12), h * 0.96, cap="soft")
-    g.capsule((cx + 155, 185), (cx, 12), h * 0.96, cap="soft")
+    g.strokes([
+        ((cx - 155, 185), (cx, 12)),
+        ((cx + 155, 185), (cx, 12)),
+    ], h * 0.96)
     glyphs["arrowdown"] = g
     cmap[0x2193] = "arrowdown"
 
     g = GlyphCanvas(s.advance)
     g.rect(L + 48, om - h * 0.44, R - 48, om + h * 0.44)
-    g.capsule((L + 152, om + 148), (L + 8, om), h * 0.94, cap="soft")
-    g.capsule((L + 152, om - 148), (L + 8, om), h * 0.94, cap="soft")
-    g.capsule((R - 152, om + 148), (R - 8, om), h * 0.94, cap="soft")
-    g.capsule((R - 152, om - 148), (R - 8, om), h * 0.94, cap="soft")
+    g.strokes([
+        ((L + 152, om + 148), (L + 8, om)),
+        ((L + 152, om - 148), (L + 8, om)),
+    ], h * 0.94)
+    g.strokes([
+        ((R - 152, om + 148), (R - 8, om)),
+        ((R - 152, om - 148), (R - 8, om)),
+    ], h * 0.94)
     glyphs["arrowboth"] = g
     cmap[0x2194] = "arrowboth"
 
     g = GlyphCanvas(s.advance)
     g.rect(L, om + 64 - h * 0.38, R - 95, om + 64 + h * 0.38)
     g.rect(L, om - 64 - h * 0.38, R - 95, om - 64 + h * 0.38)
-    g.capsule((R - 188, om + 178), (R - 8, om), h * 0.94, cap="soft")
-    g.capsule((R - 188, om - 178), (R - 8, om), h * 0.94, cap="soft")
+    g.strokes([
+        ((R - 188, om + 178), (R - 8, om)),
+        ((R - 188, om - 178), (R - 8, om)),
+    ], h * 0.94)
     glyphs["arrowdblright"] = g
     cmap[0x21D2] = "arrowdblright"
 
     g = GlyphCanvas(s.advance)
     g.rect(L + 90, om + 62 - h * 0.38, R - 90, om + 62 + h * 0.38)
     g.rect(L + 90, om - 62 - h * 0.38, R - 90, om - 62 + h * 0.38)
-    g.capsule((L + 168, om + 166), (L + 8, om), h * 0.92, cap="soft")
-    g.capsule((L + 168, om - 166), (L + 8, om), h * 0.92, cap="soft")
-    g.capsule((R - 168, om + 166), (R - 8, om), h * 0.92, cap="soft")
-    g.capsule((R - 168, om - 166), (R - 8, om), h * 0.92, cap="soft")
+    g.strokes([
+        ((L + 168, om + 166), (L + 8, om)),
+        ((L + 168, om - 166), (L + 8, om)),
+    ], h * 0.92)
+    g.strokes([
+        ((R - 168, om + 166), (R - 8, om)),
+        ((R - 168, om - 166), (R - 8, om)),
+    ], h * 0.92)
     glyphs["arrowdblboth"] = g
     cmap[0x21D4] = "arrowdblboth"
 

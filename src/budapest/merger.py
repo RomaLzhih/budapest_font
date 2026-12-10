@@ -14,12 +14,14 @@ Produces two extended distributions from the core Budapest Mono 2000-UPM fonts:
 
 from __future__ import annotations
 
+import hashlib
 import math
 import os
 import shutil
 import subprocess
+from functools import lru_cache
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Sequence
 
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -87,14 +89,18 @@ def _find_font(
         if p.exists():
             return p
     if fc_pattern and shutil.which("fc-match"):
+        # fc-match never answers "not found": for a family it lacks it names its nearest
+        # fallback font. Take its answer only when that font is of the family asked for.
         try:
             out = subprocess.check_output(
-                ["fc-match", "-f", "%{file}", fc_pattern],
+                ["fc-match", "-f", "%{file}\\n%{family}", fc_pattern],
                 text=True,
                 stderr=subprocess.DEVNULL,
-            ).strip()
-            if out and Path(out).exists():
-                return Path(out)
+            )
+            file, _, families = out.strip().partition("\n")
+            wanted = fc_pattern.split(":", 1)[0].strip().lower()
+            if file and Path(file).exists() and wanted in {f.strip().lower() for f in families.split(",")}:
+                return Path(file)
         except Exception:
             pass
     return next(iter(candidates)).expanduser()
@@ -155,6 +161,111 @@ DEFAULT_UKAI = _find_font(
 )
 
 
+# ---------------------------------------------------------------------------
+# Donors of the Beitie member, and the donor check both members share
+# ---------------------------------------------------------------------------
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DONOR_DIR = REPO_ROOT / "donors"  # git-ignored: donor fonts are never committed
+
+
+class DonorNotFound(FileNotFoundError):
+    """A font that glyphs are taken from could not be found."""
+
+
+# role -> (environment variable that can point at the file, file names to look for)
+BEITIE_DONORS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "song_regular": ("BUDAPEST_SONG_REGULAR", ("SourceHanSerifSC-SemiBold.otf",)),
+    "song_bold": ("BUDAPEST_SONG_BOLD", ("SourceHanSerifSC-Bold.otf",)),
+    "kai_regular": ("BUDAPEST_KAI_REGULAR", ("LXGWWenKai-Regular.ttf",)),
+    "kai_bold": ("BUDAPEST_KAI_BOLD", ("LXGWWenKai-Medium.ttf",)),
+    "nf_regular": ("BUDAPEST_NF_REGULAR", ("JetBrainsMonoNerdFontMono-Regular.ttf", "SymbolsNerdFontMono-Regular.ttf")),
+    "nf_bold": ("BUDAPEST_NF_BOLD", ("JetBrainsMonoNerdFontMono-Bold.ttf", "JetBrainsMonoNerdFontMono-Regular.ttf")),
+}
+
+
+def _default_donor_dirs() -> list[Path]:
+    dirs = [DONOR_DIR]
+    if os.environ.get("LOCALAPPDATA"):
+        dirs.append(Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "Windows" / "Fonts")
+    if os.environ.get("WINDIR"):
+        dirs.append(Path(os.environ["WINDIR"]) / "Fonts")
+    dirs.append(Path.home() / ".local" / "share" / "fonts")
+    dirs.append(Path.home() / "Library" / "Fonts")
+    return dirs
+
+
+def find_donor(env_var: str, filenames: Sequence[str], search_dirs: Sequence[Path] | None = None) -> Path:
+    """Find a donor font: the environment variable first, then the folders, in order.
+
+    Default folders: <repo>/donors, the per-user and system font folders of
+    Windows, ~/.local/share/fonts, ~/Library/Fonts. An earlier file name wins
+    over an earlier folder. Raises DonorNotFound.
+    """
+    env_val = os.environ.get(env_var)
+    if env_val:
+        path = Path(env_val).expanduser()
+        if path.is_file():
+            return path
+    dirs = list(search_dirs) if search_dirs is not None else _default_donor_dirs()
+    for name in filenames:
+        for folder in dirs:
+            path = Path(folder) / name
+            if path.is_file():
+                return path
+    raise DonorNotFound(f"{' or '.join(filenames)} (set {env_var}, or put the file in {DONOR_DIR})")
+
+
+def resolve_beitie_donors(search_dirs: Sequence[Path] | None = None) -> dict[str, Path]:
+    """Every donor of the Beitie member as {role: path}; one DonorNotFound lists all that are missing."""
+    found: dict[str, Path] = {}
+    missing: list[str] = []
+    for role, (env_var, filenames) in BEITIE_DONORS.items():
+        try:
+            found[role] = find_donor(env_var, filenames, search_dirs)
+        except DonorNotFound:
+            missing.append(f"  {role}: {' or '.join(filenames)}  (environment variable {env_var})")
+    if missing:
+        raise DonorNotFound(
+            "Budapest Mono Beitie needs donor fonts that were not found:\n"
+            + "\n".join(missing)
+            + f"\nPut the files in {DONOR_DIR} (git-ignored) or set the environment variables."
+        )
+    return found
+
+
+def check_donors(member: str) -> None:
+    """Raise DonorNotFound unless every required donor of a family member can be read. Writes nothing."""
+    if member == "beitie":
+        resolve_beitie_donors()
+        return
+    if member != "original":
+        raise ValueError(f"unknown family member: {member!r}")
+    wanted = [
+        ("BUDAPEST_NF_REGULAR", DEFAULT_NF_REGULAR),
+        ("BUDAPEST_NF_BOLD", DEFAULT_NF_BOLD),
+        ("BUDAPEST_NOTO_MEDIUM", DEFAULT_NOTO_SANS_REG),
+        ("BUDAPEST_NOTO_BOLD", DEFAULT_NOTO_SANS_BOLD),
+    ]  # BUDAPEST_UKAI is optional: without it inject_cjk gives the Italic its Chinese from Noto
+    missing = [f"  {path}  (environment variable {env_var})" for env_var, path in wanted if not Path(path).is_file()]
+    if missing:
+        raise DonorNotFound(
+            "Budapest Mono needs donor fonts that were not found:\n"
+            + "\n".join(missing)
+            + "\nSet the environment variables to where the files are."
+        )
+
+
+@lru_cache(maxsize=None)
+def _describe_donor(path: Path) -> str:
+    """File name, version string (name ID 5) and SHA-256 of a donor, for the build log."""
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    font = TTFont(str(path), lazy=True, fontNumber=0)
+    version = font["name"].getDebugName(5) or "?"
+    font.close()
+    return f"{path.name} | {version} | sha256 {digest}"
+
+
 def _in_ranges(cp: int, ranges: Iterable[tuple[int, int]]) -> bool:
     for lo, hi in ranges:
         if lo <= cp <= hi:
@@ -200,6 +311,7 @@ def _update_names(
     family_name: str,
     ps_prefix: str,
     description: str,
+    copyright: str | None = None,
 ) -> None:
     """Update OpenType name table cleanly for an extended variant family."""
     ps_name = f"{ps_prefix}-{s.style_name.replace(' ', '')}"
@@ -208,7 +320,7 @@ def _update_names(
     version_str = f"Version {__version__}"
 
     entries = {
-        0: "Copyright (c) 2026 Budapest Mono Authors. Includes SIL OFL Nerd Fonts & Noto/Arphic CJK.",
+        0: copyright or "Copyright (c) 2026 Budapest Mono Authors. Includes SIL OFL Nerd Fonts & Noto/Arphic CJK.",
         1: family_name,
         2: s.style_name,
         3: uid,
@@ -459,6 +571,167 @@ def inject_cjk(
     return added
 
 
+def inject_cjk_beitie(
+    font: TTFont,
+    s: StyleConfig,
+    song_path: Path,
+    kai_path: Path | None,
+    only: Iterable[int] | None = None,
+) -> int:
+    """Inject the Beitie member's Chinese at 2400 units (2:1): Song for the roman, Kaiti for the italic.
+
+    Every code point comes from the Song donor (Source Han Serif SC), upright.
+    With `kai_path` (the italic styles) a code point the Kaiti donor (LXGW
+    WenKai) also has is taken from there instead, leaning 5 degrees; one it
+    lacks stays the upright Song glyph. `only` limits the code points (tests).
+    """
+    target_cjk_adv = s.advance * UPM_SCALE * 2  # 2400
+    y_center = 640.0  # optical centre of the cell at 2000 UPM ([-480..1760])
+
+    song = TTFont(str(song_path))
+    song_gs = song.getGlyphSet()
+    song_cmap = song.getBestCmap()
+    song_scale = 2.04
+    song_mat = (
+        song_scale, 0.0, 0.0, song_scale,
+        (target_cjk_adv - 1000.0 * song_scale) * 0.5,
+        y_center - 382.0 * song_scale,
+    )
+
+    kai = kai_gs = None
+    kai_cmap: dict[int, str] = {}
+    kai_mat = None
+    if kai_path is not None:
+        kai = TTFont(str(kai_path))
+        kai_gs = kai.getGlyphSet()
+        kai_cmap = kai.getBestCmap()
+        kai_scale = 2.06
+        kai_dx = (target_cjk_adv - 1000.0 * kai_scale) * 0.5
+        kai_dy = 628.0 - 352.0 * kai_scale
+        sh = math.tan(math.radians(5.0))
+        # scale -> translate -> shear around y = y_center (same construction as inject_cjk)
+        kai_mat = (kai_scale, 0.0, sh * kai_scale, kai_scale, kai_dx + sh * (kai_dy - y_center), kai_dy)
+
+    cmap = dict(font.getBestCmap())
+    glyf = font["glyf"]
+    hmtx = font["hmtx"]
+    glyph_order = list(font.getGlyphOrder())
+    existing_names = set(glyph_order)
+
+    wanted = None if only is None else set(only)
+    all_cjk_ranges = CJK_PUNCT_RANGES + CJK_IDEOGRAPH_RANGES
+    candidate_cps = sorted(
+        cp for cp in song_cmap
+        if cp not in cmap and _in_ranges(cp, all_cjk_ranges) and (wanted is None or cp in wanted)
+    )
+
+    added = 0
+    for cp in candidate_cps:
+        new_name = f"cjk_{cp:04X}"
+        while new_name in existing_names:
+            new_name += "_"
+
+        if cp in kai_cmap:
+            tt_g = _copy_glyph_to_tt(kai_gs, kai_cmap[cp], kai_mat, is_cff=False)
+        else:
+            tt_g = _copy_glyph_to_tt(song_gs, song_cmap[cp], song_mat, is_cff=True, max_err=1.6)
+
+        glyf[new_name] = tt_g
+        lsb = tt_g.xMin if tt_g.numberOfContours > 0 else 0
+        hmtx[new_name] = (target_cjk_adv, lsb)
+        glyph_order.append(new_name)
+        existing_names.add(new_name)
+        cmap[cp] = new_name
+        added += 1
+
+    font.setGlyphOrder(glyph_order)
+    _update_cmap(font, cmap)
+
+    # Same OS/2 and post handling as inject_cjk
+    os2 = font["OS/2"]
+    os2.ulUnicodeRange2 |= (1 << (48 - 32))  # CJK Symbols and Punctuation
+    os2.ulUnicodeRange2 |= (1 << (49 - 32))  # Hiragana
+    os2.ulUnicodeRange2 |= (1 << (50 - 32))  # Katakana
+    os2.ulUnicodeRange2 |= (1 << (59 - 32))  # CJK Unified Ideographs
+    os2.ulCodePageRange1 |= (1 << 18)        # Chinese Simplified (936)
+
+    font["post"].formatType = 3.0
+    font["post"].extraNames = []
+    font["post"].mapping = {}
+
+    song.close()
+    if kai is not None:
+        kai.close()
+    return added
+
+
+def _build_beitie_variant(
+    base_ttf: Path,
+    s: StyleConfig,
+    out_ttf: Path,
+    include_nf: bool,
+    include_cjk: bool,
+    family_name: str | None,
+    ps_prefix: str,
+) -> dict:
+    """build_variant for the Beitie member: its own donors, placement and name strings."""
+    donors = resolve_beitie_donors()
+    font = TTFont(str(base_ttf))
+    nf_count = 0
+    cjk_count = 0
+
+    if include_nf:
+        nf_path = donors["nf_bold" if s.is_bold else "nf_regular"]
+        print(f"       donor icons : {_describe_donor(nf_path)}")
+        nf_count = inject_nerd_font(font, s, nf_path)
+    if include_cjk:
+        song_path = donors["song_bold" if s.is_bold else "song_regular"]
+        kai_path = donors["kai_bold" if s.is_bold else "kai_regular"] if s.is_italic else None
+        print(f"       donor song  : {_describe_donor(song_path)}")
+        if kai_path is not None:
+            print(f"       donor kaiti : {_describe_donor(kai_path)}")
+        cjk_count = inject_cjk_beitie(font, s, song_path, kai_path)
+
+    desc_parts = ["Budapest Mono Beitie: carved-roman coding font with written cursive italic"]
+    if include_cjk:
+        desc_parts.append("2:1 Chinese CJK (Source Han Serif SC + LXGW WenKai italic)")
+    if include_nf:
+        desc_parts.append("Nerd Font v3 icons")
+    if ps_prefix == "BudapestMono":  # the default belongs to the original member
+        ps_prefix = s.postscript_name.rsplit("-", 1)[0]
+    _update_names(
+        font,
+        s,
+        family_name=family_name or s.family_name,
+        ps_prefix=ps_prefix,
+        description=", ".join(desc_parts) + ".",
+        copyright=(
+            "Copyright (c) 2026 Budapest Mono Authors. "
+            "Includes SIL OFL Nerd Fonts, Source Han Serif & LXGW WenKai CJK."
+        ),
+    )
+
+    if include_nf or include_cjk:
+        font["post"].formatType = 3.0
+        font["post"].extraNames = []
+        font["post"].mapping = {}
+
+    out_ttf.parent.mkdir(parents=True, exist_ok=True)
+    font.save(str(out_ttf))
+    total_glyphs = len(font.getGlyphOrder())
+    total_cmap = len(font.getBestCmap())
+    font.close()
+
+    return {
+        "out": str(out_ttf),
+        "glyphs": total_glyphs,
+        "codepoints": total_cmap,
+        "nf_added": nf_count,
+        "cjk_added": cjk_count,
+        "size_mb": out_ttf.stat().st_size / (1024 * 1024),
+    }
+
+
 def build_variant(
     base_ttf: Path,
     s: StyleConfig,
@@ -469,6 +742,9 @@ def build_variant(
     ps_prefix: str = "BudapestMono",
 ) -> dict:
     """Enrich a compiled Budapest Mono TTF with Nerd Font v3 icons and 2:1 Chinese CJK."""
+    if s.design == "beitie":
+        return _build_beitie_variant(base_ttf, s, out_ttf, include_nf, include_cjk, family_name, ps_prefix)
+
     font = TTFont(str(base_ttf))
     nf_count = 0
     cjk_count = 0

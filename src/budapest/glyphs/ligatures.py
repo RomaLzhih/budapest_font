@@ -40,12 +40,16 @@ def build_ligatures(
     glyphs["LIG"] = GlyphCanvas(adv)
 
     def _arrow_head_right(g: GlyphCanvas, tip_x: float, cy: float = om, size: float = 200.0) -> None:
-        g.capsule((tip_x - size * 1.05, cy + size), (tip_x, cy), bar_t * 1.04, cap="soft")
-        g.capsule((tip_x - size * 1.05, cy - size), (tip_x, cy), bar_t * 1.04, cap="soft")
+        g.strokes([
+            ((tip_x - size * 1.05, cy + size), (tip_x, cy)),
+            ((tip_x - size * 1.05, cy - size), (tip_x, cy)),
+        ], bar_t * 1.04)
 
     def _arrow_head_left(g: GlyphCanvas, tip_x: float, cy: float = om, size: float = 200.0) -> None:
-        g.capsule((tip_x + size * 1.05, cy + size), (tip_x, cy), bar_t * 1.04, cap="soft")
-        g.capsule((tip_x + size * 1.05, cy - size), (tip_x, cy), bar_t * 1.04, cap="soft")
+        g.strokes([
+            ((tip_x + size * 1.05, cy + size), (tip_x, cy)),
+            ((tip_x + size * 1.05, cy - size), (tip_x, cy)),
+        ], bar_t * 1.04)
 
     # ---- Arrows (2-cell) ----
     # ->
@@ -160,8 +164,10 @@ def build_ligatures(
     def _lte(g: GlyphCanvas, W: float) -> None:
         cx_m = W * 0.5
         hw = 270.0
-        g.capsule((cx_m + hw, om + 235), (cx_m - hw, om + 62), bar_t * 1.04, cap="soft")
-        g.capsule((cx_m + hw, om - 110), (cx_m - hw, om + 62), bar_t * 1.04, cap="soft")
+        g.strokes([
+            ((cx_m + hw, om + 235), (cx_m - hw, om + 62)),
+            ((cx_m + hw, om - 110), (cx_m - hw, om + 62)),
+        ], bar_t * 1.04)
         g.rect(cx_m - hw, om - 224, cx_m + hw, om - 224 + bar_t * 0.96)
 
     glyphs["less_equal.liga"] = _make_liga(adv, 2, _lte)
@@ -170,8 +176,10 @@ def build_ligatures(
     def _gte(g: GlyphCanvas, W: float) -> None:
         cx_m = W * 0.5
         hw = 270.0
-        g.capsule((cx_m - hw, om + 235), (cx_m + hw, om + 62), bar_t * 1.04, cap="soft")
-        g.capsule((cx_m - hw, om - 110), (cx_m + hw, om + 62), bar_t * 1.04, cap="soft")
+        g.strokes([
+            ((cx_m - hw, om + 235), (cx_m + hw, om + 62)),
+            ((cx_m - hw, om - 110), (cx_m + hw, om + 62)),
+        ], bar_t * 1.04)
         g.rect(cx_m - hw, om - 224, cx_m + hw, om - 224 + bar_t * 0.96)
 
     glyphs["greater_equal.liga"] = _make_liga(adv, 2, _gte)
@@ -181,10 +189,12 @@ def build_ligatures(
         cx_m = W * 0.5
         hw = 330.0
         hh = 215.0
-        g.capsule((cx_m - hw, om), (cx_m, om + hh), bar_t * 1.02, cap="soft")
-        g.capsule((cx_m, om + hh), (cx_m + hw, om), bar_t * 1.02, cap="soft")
-        g.capsule((cx_m + hw, om), (cx_m, om - hh), bar_t * 1.02, cap="soft")
-        g.capsule((cx_m, om - hh), (cx_m - hw, om), bar_t * 1.02, cap="soft")
+        g.strokes([
+            ((cx_m - hw, om), (cx_m, om + hh)),
+            ((cx_m, om + hh), (cx_m + hw, om)),
+            ((cx_m + hw, om), (cx_m, om - hh)),
+            ((cx_m, om - hh), (cx_m - hw, om)),
+        ], bar_t * 1.02)
 
     glyphs["less_greater.liga"] = _make_liga(adv, 2, _diamond_op)
 
@@ -192,9 +202,11 @@ def build_ligatures(
     def _pipe_r(g: GlyphCanvas, W: float) -> None:
         x0 = L + 95
         tip = W - L - 60
-        g.capsule((x0, om + 225), (tip, om), bar_t * 1.02, cap="soft")
-        g.capsule((x0, om - 225), (tip, om), bar_t * 1.02, cap="soft")
-        g.capsule((x0, om - 225), (x0, om + 225), bar_t * 1.02, cap="soft")
+        g.strokes([
+            ((x0, om + 225), (tip, om)),
+            ((x0, om - 225), (tip, om)),
+            ((x0, om - 225), (x0, om + 225)),
+        ], bar_t * 1.02)
 
     glyphs["bar_greater.liga"] = _make_liga(adv, 2, _pipe_r)
 
@@ -202,9 +214,11 @@ def build_ligatures(
     def _pipe_l(g: GlyphCanvas, W: float) -> None:
         x1 = W - L - 95
         tip = L + 60
-        g.capsule((x1, om + 225), (tip, om), bar_t * 1.02, cap="soft")
-        g.capsule((x1, om - 225), (tip, om), bar_t * 1.02, cap="soft")
-        g.capsule((x1, om - 225), (x1, om + 225), bar_t * 1.02, cap="soft")
+        g.strokes([
+            ((x1, om + 225), (tip, om)),
+            ((x1, om - 225), (tip, om)),
+            ((x1, om - 225), (x1, om + 225)),
+        ], bar_t * 1.02)
 
     glyphs["less_bar.liga"] = _make_liga(adv, 2, _pipe_l)
 
@@ -212,16 +226,20 @@ def build_ligatures(
     def _shr(g: GlyphCanvas, W: float) -> None:
         cx_m = W * 0.5
         for off in (-155, 155):
-            g.capsule((cx_m + off - 175, om + 205), (cx_m + off + 175, om), bar_t * 1.02, cap="soft")
-            g.capsule((cx_m + off - 175, om - 205), (cx_m + off + 175, om), bar_t * 1.02, cap="soft")
+            g.strokes([
+                ((cx_m + off - 175, om + 205), (cx_m + off + 175, om)),
+                ((cx_m + off - 175, om - 205), (cx_m + off + 175, om)),
+            ], bar_t * 1.02)
 
     glyphs["greater_greater.liga"] = _make_liga(adv, 2, _shr)
 
     def _shl(g: GlyphCanvas, W: float) -> None:
         cx_m = W * 0.5
         for off in (-155, 155):
-            g.capsule((cx_m + off + 175, om + 205), (cx_m + off - 175, om), bar_t * 1.02, cap="soft")
-            g.capsule((cx_m + off + 175, om - 205), (cx_m + off - 175, om), bar_t * 1.02, cap="soft")
+            g.strokes([
+                ((cx_m + off + 175, om + 205), (cx_m + off - 175, om)),
+                ((cx_m + off + 175, om - 205), (cx_m + off - 175, om)),
+            ], bar_t * 1.02)
 
     glyphs["less_less.liga"] = _make_liga(adv, 2, _shl)
 

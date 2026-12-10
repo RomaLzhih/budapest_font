@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Budapest Mono Beitie 碑帖</title>
+<meta name="viewport" content="width=1280">
+<style>
+/* Latin comes from the small WOFF2 files; Chinese is taken from the full TTF, and only when a page uses it. */
+@font-face { font-family: "Beitie"; font-weight: 400; font-style: normal; src: url("../dist/woff2/BudapestMonoBeitie-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Beitie"; font-weight: 400; font-style: normal; src: url("../dist/ttf/BudapestMonoBeitie-Regular.ttf") format("truetype");
+             unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
+@font-face { font-family: "Beitie"; font-weight: 400; font-style: italic; src: url("../dist/woff2/BudapestMonoBeitie-Italic.woff2") format("woff2"); }
+@font-face { font-family: "Beitie"; font-weight: 400; font-style: italic; src: url("../dist/ttf/BudapestMonoBeitie-Italic.ttf") format("truetype");
+             unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
+@font-face { font-family: "Beitie"; font-weight: 700; font-style: normal; src: url("../dist/woff2/BudapestMonoBeitie-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Beitie"; font-weight: 700; font-style: normal; src: url("../dist/ttf/BudapestMonoBeitie-Bold.ttf") format("truetype");
+             unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
+@font-face { font-family: "Beitie"; font-weight: 700; font-style: italic; src: url("../dist/woff2/BudapestMonoBeitie-BoldItalic.woff2") format("woff2"); }
+@font-face { font-family: "Beitie"; font-weight: 700; font-style: italic; src: url("../dist/ttf/BudapestMonoBeitie-BoldItalic.ttf") format("truetype");
+             unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
+@font-face { font-family: "Orig"; font-weight: 400; font-style: normal; src: url("../dist/woff2/BudapestMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Orig"; font-weight: 400; font-style: normal; src: url("../dist/ttf/BudapestMono-Regular.ttf") format("truetype");
+             unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
+@font-face { font-family: "Orig"; font-weight: 400; font-style: italic; src: url("../dist/woff2/BudapestMono-Italic.woff2") format("woff2"); }
+@font-face { font-family: "Orig"; font-weight: 400; font-style: italic; src: url("../dist/ttf/BudapestMono-Italic.ttf") format("truetype");
+             unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
+@font-face { font-family: "Orig"; font-weight: 700; font-style: normal; src: url("../dist/woff2/BudapestMono-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Orig"; font-weight: 700; font-style: normal; src: url("../dist/ttf/BudapestMono-Bold.ttf") format("truetype");
+             unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
+@font-face { font-family: "Orig"; font-weight: 700; font-style: italic; src: url("../dist/woff2/BudapestMono-BoldItalic.woff2") format("woff2"); }
+@font-face { font-family: "Orig"; font-weight: 700; font-style: italic; src: url("../dist/ttf/BudapestMono-BoldItalic.ttf") format("truetype");
+             unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
+:root { --ink:#15120f; --paper:#f3ecdf; --card:#faf6ed; --rule:#d6cab5; --muted:#857a68; --red:#b3372b; --body:#2b251e; }
+* { box-sizing: border-box; }
+html { background: var(--paper); }
+body { margin: 0; font-family: "Beitie", monospace; color: var(--ink); font-size: 15px; line-height: 1.95;
+       font-synthesis: none; font-kerning: none; min-width: 1180px; }
+.orig { font-family: "Orig", monospace; }
+i, em { font-style: italic; }
+.wrap { width: 1120px; margin: 0 auto; }
+
+/* ---------- hero */
+.band { padding: 0; }
+.band.stone { background: var(--ink); color: var(--paper); }
+.top { display: flex; align-items: center; gap: 18px; padding: 34px 0 0; }
+.seal { width: 58px; height: 58px; background: var(--red); color: #fbf3e4; border-radius: 5px; font-size: 21px;
+        line-height: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.seal span { display: block; width: 1.2em; text-align: center; }
+.name { font-size: 24px; line-height: 1.3; }
+.name small { display: block; font-size: 13.5px; color: #9a907e; }
+.top .note { margin-left: auto; font-size: 13.5px; color: #9a907e; text-align: right; line-height: 1.7; }
+.hero { display: flex; align-items: flex-end; padding: 30px 0 46px; }
+.band.paper .hero { padding: 40px 0 34px; }
+.hero .lab { font-size: 14px; letter-spacing: 0.08em; color: #9a907e; margin-bottom: 2px; }
+.band.paper .hero .lab { color: var(--muted); }
+.giant { font-size: 108px; line-height: 1.18; white-space: nowrap; }
+.couplet { margin-left: auto; font-size: 43px; line-height: 50px; padding-bottom: 12px; }
+.couplet span { display: block; width: 1.2em; text-align: center; }
+.band.stone .couplet { color: #e9dfcb; }
+.band.paper .couplet { color: var(--red); }
+
+/* ---------- sections */
+.sec { padding: 62px 0 6px; }
+.sh { display: flex; align-items: baseline; gap: 16px; border-top: 2px solid var(--ink); padding-top: 12px; margin-bottom: 30px; }
+.sh .no { font-style: italic; color: var(--red); font-size: 22px; }
+.sh h2 { margin: 0; font-size: 25px; font-weight: 400; line-height: 1.5; }
+.sh .en { margin-left: auto; font-style: italic; color: var(--muted); font-size: 17px; }
+.lead { color: var(--muted); font-size: 14.5px; margin: -14px 0 24px; }
+
+.thesis { display: grid; grid-template-columns: 404px 1fr; gap: 60px; }
+.thesis .q { font-size: 29px; line-height: 1.62; margin: 0; }
+.thesis .q b { color: var(--red); font-weight: 400; }
+.thesis p { margin: 0 0 18px; color: var(--body); font-size: 15.5px; line-height: 2.0; }
+
+.cmp { display: grid; grid-template-columns: 74px 1fr; align-items: center; border-bottom: 1px solid var(--rule); padding: 4px 0 2px; }
+.cmp .big { font-size: 86px; line-height: 1.36; white-space: nowrap; }
+.tag { justify-self: start; font-size: 13px; color: var(--muted); border: 1px solid var(--rule); padding: 0 9px; line-height: 24px; border-radius: 3px; }
+.tag.new { color: #fbf3e4; background: var(--red); border-color: var(--red); }
+
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { background: var(--card); border: 1px solid var(--rule); padding: 20px 24px 18px; }
+.grow { display: flex; align-items: center; gap: 14px; height: 92px; }
+.grow + .grow { border-top: 1px dashed var(--rule); }
+.card .lab { flex: none; width: 26px; height: 26px; line-height: 24px; text-align: center; font-size: 13px; color: var(--muted);
+             border: 1px solid var(--rule); border-radius: 50%; }
+.card .lab.new { color: #fbf3e4; background: var(--red); border-color: var(--red); }
+.gl { font-size: 68px; line-height: 92px; letter-spacing: 0.06em; white-space: pre; font-feature-settings: 'calt' 0; }
+.card h3 { margin: 16px 0 4px; font-size: 18px; font-weight: 400; line-height: 1.6; }
+.card p { margin: 0; color: #5d5446; font-size: 13.5px; line-height: 1.95; }
+
+.sets { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 40px; }
+.setlab { font-size: 13px; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 4px; }
+.set { font-size: 33px; line-height: 1.5; white-space: pre; font-feature-settings: 'calt' 0; }
+.set.it { font-style: italic; } .set.bd { font-weight: 700; } .set.bi { font-weight: 700; font-style: italic; }
+
+.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.pane { background: var(--ink); color: #e6dece; border-radius: 6px; overflow: hidden; }
+.pane .bar { font-size: 12.5px; line-height: 30px; padding: 0 22px; color: #9a907e; border-bottom: 1px solid #2a2520; display: flex; }
+.pane .bar b { font-weight: 400; color: #e9dfcb; margin-right: 10px; }
+.pane pre { margin: 0; padding: 16px 22px 20px; font: inherit; font-size: 13px; line-height: 18px; white-space: pre; tab-size: 4; }
+.pane.orig pre { font-family: "Orig", monospace; }
+.c { color: #8f8675; font-style: italic; } .k { color: #e67f69; font-style: italic; } .t { color: #9fc4b3; }
+.s { color: #d8b56d; } .n { color: #dc9f72; } .f { color: #f6eedc; } .d { color: #fff7e6; font-weight: 700; } .o { color: #b4ab9a; }
+.pane.light { background: var(--card); color: #211c16; border: 1px solid var(--rule); margin-top: 18px; }
+.pane.light .bar { color: var(--muted); border-bottom: 1px solid var(--rule); } .pane.light .bar b { color: var(--ink); }
+.pane.light pre { font-size: 22px; line-height: 33px; padding: 20px 26px 24px; }
+.pane.light .c { color: #8a7f6c; } .pane.light .k { color: var(--red); } .pane.light .t { color: #2c6a5c; }
+.pane.light .s { color: #8a5a12; } .pane.light .n { color: #a2481d; } .pane.light .f { color: #15120f; }
+.pane.light .d { color: #000; } .pane.light .o { color: #6d6455; }
+
+.conf { font-size: 46px; line-height: 1.6; white-space: pre; font-feature-settings: 'calt' 0; }
+.weights { border-top: 1px solid var(--rule); }
+.wrow { display: flex; align-items: baseline; border-bottom: 1px solid var(--rule); padding: 10px 0 8px; }
+.wrow .wl { flex: none; width: 156px; font-size: 13px; color: var(--muted); }
+.wrow .ws { font-size: 28px; line-height: 1.5; white-space: pre; }
+
+.alts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.alt { background: var(--card); border: 1px solid var(--rule); padding: 16px 24px 16px; }
+.alt .row { display: flex; align-items: baseline; gap: 22px; }
+.alt .x { font-size: 64px; line-height: 1.3; }
+.alt .x small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.6; text-align: center; }
+.alt p { margin: 8px 0 0; color: #5d5446; font-size: 13.5px; line-height: 1.9; }
+.liga { font-size: 34px; line-height: 1.5; white-space: pre; }
+
+.try { background: var(--card); border: 1px solid var(--rule); padding: 22px 26px; font-size: 26px; line-height: 1.6; min-height: 150px;
+       outline: none; white-space: pre-wrap; }
+.try:focus { border-color: var(--red); }
+.ctl { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; font-size: 13.5px; color: var(--muted); }
+.ctl button { font: inherit; font-size: 13.5px; line-height: 26px; padding: 0 12px; background: none; border: 1px solid var(--rule); border-radius: 3px;
+              color: var(--ink); cursor: pointer; }
+.ctl button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+.notes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
+.notes h3 { margin: 0 0 8px; font-size: 17px; font-weight: 400; color: var(--red); }
+.notes ul { margin: 0; padding: 0; list-style: none; }
+.notes li { color: var(--body); font-size: 14px; line-height: 1.95; padding: 7px 0; border-bottom: 1px dotted var(--rule); }
+.foot { margin-top: 56px; padding: 22px 0 60px; border-top: 2px solid var(--ink); color: var(--muted); font-size: 13.5px; display: flex; }
+.foot i { margin-left: auto; }
+</style>
+</head>
+<body>
+
+<div class="band stone"><div class="wrap">
+  <div class="top">
+    <div class="seal"><span>碑</span><span>帖</span></div>
+    <div class="name">Budapest Mono Beitie<small>碑帖 · Budapest Mono 家族的第二个成员</small></div>
+    <div class="note">四个字重 · 中英 2:1 · Nerd Font 图标<br><a href="index.html" style="color:inherit">原版 Budapest Mono 的样张 →</a></div>
+  </div>
+  <div class="hero">
+    <div><div class="lab">正体 Regular · 刻</div><div class="giant">Carved in stone,</div></div>
+    <div class="couplet"><span>正</span><span>体</span><span>如</span><span>碑</span></div>
+  </div>
+</div></div>
+<div class="band paper"><div class="wrap">
+  <div class="hero">
+    <div><div class="lab">斜体 Italic · 写</div><div class="giant"><i>written in ink.</i></div></div>
+    <div class="couplet"><i><span>斜</span><span>体</span><span>如</span><span>帖</span></i></div>
+  </div>
+</div></div>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">01</span><h2>主张</h2><span class="en">the idea</span></div>
+  <div class="thesis">
+    <p class="q">原版说自己是雕版字，<br>可它的正体里<b>没有一刀</b>。</p>
+    <div>
+      <p>Budapest Mono 在源码里管自己叫 Viennese Engraved Semi-Serif，维也纳雕版半衬线。可它的正体其实是一款偏胖、近乎等线的人文无衬线，只在笔画末端鼓出一点不留意就看不见的小脚。雕刻感停在了说明文字里，真正有胆量的设计全押在斜体那套连笔草书上。</p>
+      <p>碑帖把那句话兑现。正体的每一笔都按「刀」来画：三角的楔形衬线，平口的凿切笔端，菱形的点，竖粗横细。斜体继续按「笔」来写，原版的草书骨架原样留下。</p>
+      <p>中文照同一个道理来配。宋体本来就是雕版刻出来的字，配正体；楷体是手写的字，配斜体。名字也从这里来：碑是刻的，帖是写的。</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">02</span><h2>同一行字</h2><span class="en">side by side</span></div>
+  <div class="cmp"><span class="tag">原版</span><div class="big orig">Quiet lift, floor 13</div></div>
+  <div class="cmp"><span class="tag new">碑帖</span><div class="big">Quiet lift, floor 13</div></div>
+  <p class="lead" style="margin:14px 0 0">格子宽度、行高、x 高、大写高都没有动，换上去不会改变任何排版。变的是每一笔的画法。</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">03</span><h2>动了哪些地方</h2><span class="en">anatomy</span></div>
+  <div class="grid3">
+<div class="card"><div class="grow"><span class="lab">原</span><span class="gl orig">nhud</span></div><div class="grow"><span class="lab new">碑</span><span class="gl">nhud</span></div><h3>楔形衬线</h3><p>脚底是平的，侧面一刀斜切，像凿子留下的口子。原版在这里只有一小段外扩。</p></div>
+<div class="card"><div class="grow"><span class="lab">原</span><span class="gl orig">ij!?;</span></div><div class="grow"><span class="lab new">碑</span><span class="gl">ij!?;</span></div><h3>菱形的点</h3><p>所有的点都换成一颗菱形：i、j、句号、冒号、问号、叹号。圆点是笔尖点的，菱形是刀尖凿的。</p></div>
+<div class="card"><div class="grow"><span class="lab">原</span><span class="gl orig">tfry</span></div><div class="grow"><span class="lab new">碑</span><span class="gl">tfry</span></div><h3>凿切的笔端</h3><p>笔画收尾是平口一刀，稍稍外扩，不再是圆头。t 的顶是斜削的；y 的尾巴直着落下去，再横出一脚。</p></div>
+<div class="card"><div class="grow"><span class="lab">原</span><span class="gl orig">aesc</span></div><div class="grow"><span class="lab new">碑</span><span class="gl">aesc</span></div><h3>竖粗横细</h3><p>竖画 96、横画 62，原版是 98 比 84。圆弧于是有了看得见的粗细起伏，字也跟着收窄了一点。</p></div>
+<div class="card"><div class="grow"><span class="lab">原</span><span class="gl orig">l1I|</span></div><div class="grow"><span class="lab new">碑</span><span class="gl">l1I|</span></div><h3>l 和 1 分家</h3><p>原版的 l 和 1 用的是同一套零件，只差一截高度。碑帖的 l 向右甩尾，1 带一个斜鼻，I 上下出刃。</p></div>
+<div class="card"><div class="grow"><span class="lab">原</span><span class="gl orig">03725</span></div><div class="grow"><span class="lab new">碑</span><span class="gl">03725</span></div><h3>数字</h3><p>零里是一颗竖菱形，也可以换成斜线或圆点；3 是平顶，7 的横画带喙，2 落在平底上。</p></div>
+<div class="card"><div class="grow"><span class="lab">原</span><span class="gl orig">EFTZL</span></div><div class="grow"><span class="lab new">碑</span><span class="gl">EFTZL</span></div><h3>横画的喙</h3><p>大写横画的末端收一个小三角，这是罗马碑刻的老办法。E、F 的中横也跟着向外张开。</p></div>
+<div class="card"><div class="grow"><span class="lab">原</span><span class="gl orig">QRKk</span></div><div class="grow"><span class="lab new">碑</span><span class="gl">QRKk</span></div><h3>腿和尾巴</h3><p>Q 的尾是一片刀；R 和 K 的腿直出直收，落地带楔脚。原版这几笔都是软的。</p></div>
+<div class="card"><div class="grow"><span class="lab">原</span><span class="gl orig">&lt;&gt;*"'^</span></div><div class="grow"><span class="lab new">碑</span><span class="gl">&lt;&gt;*"'^</span></div><h3>标点一起收紧</h3><p>尖括号真的是尖的，星号是六刀，引号是两枚楔子，括号两头切平。斜体的标点保持圆润。</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">04</span><h2>全部字母</h2><span class="en">character set</span></div>
+  <div class="sets">
+<div class="setb"><div class="setlab">Regular</div><div class="set "><div>ABCDEFGHIJKLMNOPQRSTUVWXYZ</div><div>abcdefghijklmnopqrstuvwxyz</div><div>0123456789 !?&amp;@#$%*+-=/\|</div><div>()[]{}&lt;&gt; .,:;'"`~^_</div></div></div>
+<div class="setb"><div class="setlab">Italic</div><div class="set it"><div>ABCDEFGHIJKLMNOPQRSTUVWXYZ</div><div>abcdefghijklmnopqrstuvwxyz</div><div>0123456789 !?&amp;@#$%*+-=/\|</div><div>()[]{}&lt;&gt; .,:;'"`~^_</div></div></div>
+<div class="setb"><div class="setlab">Bold</div><div class="set bd"><div>ABCDEFGHIJKLMNOPQRSTUVWXYZ</div><div>abcdefghijklmnopqrstuvwxyz</div><div>0123456789 !?&amp;@#$%*+-=/\|</div><div>()[]{}&lt;&gt; .,:;'"`~^_</div></div></div>
+<div class="setb"><div class="setlab">Bold Italic</div><div class="set bi"><div>ABCDEFGHIJKLMNOPQRSTUVWXYZ</div><div>abcdefghijklmnopqrstuvwxyz</div><div>0123456789 !?&amp;@#$%*+-=/\|</div><div>()[]{}&lt;&gt; .,:;'"`~^_</div></div></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">05</span><h2>在编辑器里</h2><span class="en">at work</span></div>
+  <p class="lead">13px，和你编辑器里现在的字号一样。注释和关键字用斜体，中文注释落在霞鹜文楷上，字符串里的中文落在思源宋体上。</p>
+  <div class="panes">
+    <div class="pane orig"><div class="bar"><b>原版</b>Budapest Mono · 思源黑体 / 文鼎楷体</div><pre><span class="c">// 前台：给客人分房。常客优先，套房留到最后。</span>
+<span class="k">use</span> hotel<span class="o">::</span><span class="o">{</span><span class="t">Guest</span><span class="o">,</span> <span class="t">Lobby</span><span class="o">,</span> <span class="t">Room</span><span class="o">,</span> <span class="t">State</span><span class="o">}</span><span class="o">;</span>
+
+<span class="k">const</span> <span class="n">SUITE_FLOOR</span><span class="o">:</span> <span class="t">u8</span> <span class="o">=</span> <span class="n">13</span><span class="o">;</span>
+<span class="k">const</span> <span class="n">MAX_RATE</span><span class="o">:</span> <span class="t">u32</span> <span class="o">=</span> <span class="n">0x10FF</span><span class="o">;</span>
+
+<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span> lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="k">let</span> floor <span class="o">=</span> <span class="k">if</span> guest<span class="o">.</span>nights <span class="o">&gt;=</span> <span class="n">7</span> <span class="o">{</span> <span class="n">SUITE_FLOOR</span> <span class="o">}</span> <span class="k">else</span> <span class="o">{</span> <span class="n">4</span> <span class="o">}</span><span class="o">;</span>
+    <span class="k">for</span> room <span class="k">in</span> lobby<span class="o">.</span>rooms<span class="o">.</span><span class="f">iter_mut</span><span class="o">(</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c">// 0 和 O、1 和 l，在这里必须一眼分清</span>
+        <span class="k">if</span> room<span class="o">.</span>floor <span class="o">!=</span> floor <span class="o">||</span> room<span class="o">.</span>rate <span class="o">&gt;</span> <span class="n">MAX_RATE</span> <span class="o">{</span>
+            <span class="k">continue</span><span class="o">;</span>
+        <span class="o">}</span>
+        <span class="k">if</span> room<span class="o">.</span>state <span class="o">==</span> <span class="t">State</span><span class="o">::</span><span class="t">Free</span> <span class="o">{</span>
+            room<span class="o">.</span>state <span class="o">=</span> <span class="t">State</span><span class="o">::</span><span class="t">Taken</span><span class="o">;</span>
+            <span class="k">return</span> <span class="t">Some</span><span class="o">(</span>room<span class="o">.</span><span class="f">clone</span><span class="o">(</span><span class="o">)</span><span class="o">)</span><span class="o">;</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+    <span class="k">let</span> n <span class="o">=</span> lobby<span class="o">.</span>queue<span class="o">.</span><span class="f">len</span><span class="o">(</span><span class="o">)</span><span class="o">;</span>
+    <span class="f">println!</span><span class="o">(</span><span class="s">"第 {floor} 层已满，还有 {n} 位在等"</span><span class="o">)</span><span class="o">;</span>
+    <span class="t">None</span>
+<span class="o">}</span></pre></div>
+    <div class="pane"><div class="bar"><b>碑帖</b>Budapest Mono Beitie · 思源宋体 / 霞鹜文楷</div><pre><span class="c">// 前台：给客人分房。常客优先，套房留到最后。</span>
+<span class="k">use</span> hotel<span class="o">::</span><span class="o">{</span><span class="t">Guest</span><span class="o">,</span> <span class="t">Lobby</span><span class="o">,</span> <span class="t">Room</span><span class="o">,</span> <span class="t">State</span><span class="o">}</span><span class="o">;</span>
+
+<span class="k">const</span> <span class="n">SUITE_FLOOR</span><span class="o">:</span> <span class="t">u8</span> <span class="o">=</span> <span class="n">13</span><span class="o">;</span>
+<span class="k">const</span> <span class="n">MAX_RATE</span><span class="o">:</span> <span class="t">u32</span> <span class="o">=</span> <span class="n">0x10FF</span><span class="o">;</span>
+
+<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span> lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="k">let</span> floor <span class="o">=</span> <span class="k">if</span> guest<span class="o">.</span>nights <span class="o">&gt;=</span> <span class="n">7</span> <span class="o">{</span> <span class="n">SUITE_FLOOR</span> <span class="o">}</span> <span class="k">else</span> <span class="o">{</span> <span class="n">4</span> <span class="o">}</span><span class="o">;</span>
+    <span class="k">for</span> room <span class="k">in</span> lobby<span class="o">.</span>rooms<span class="o">.</span><span class="f">iter_mut</span><span class="o">(</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c">// 0 和 O、1 和 l，在这里必须一眼分清</span>
+        <span class="k">if</span> room<span class="o">.</span>floor <span class="o">!=</span> floor <span class="o">||</span> room<span class="o">.</span>rate <span class="o">&gt;</span> <span class="n">MAX_RATE</span> <span class="o">{</span>
+            <span class="k">continue</span><span class="o">;</span>
+        <span class="o">}</span>
+        <span class="k">if</span> room<span class="o">.</span>state <span class="o">==</span> <span class="t">State</span><span class="o">::</span><span class="t">Free</span> <span class="o">{</span>
+            room<span class="o">.</span>state <span class="o">=</span> <span class="t">State</span><span class="o">::</span><span class="t">Taken</span><span class="o">;</span>
+            <span class="k">return</span> <span class="t">Some</span><span class="o">(</span>room<span class="o">.</span><span class="f">clone</span><span class="o">(</span><span class="o">)</span><span class="o">)</span><span class="o">;</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+    <span class="k">let</span> n <span class="o">=</span> lobby<span class="o">.</span>queue<span class="o">.</span><span class="f">len</span><span class="o">(</span><span class="o">)</span><span class="o">;</span>
+    <span class="f">println!</span><span class="o">(</span><span class="s">"第 {floor} 层已满，还有 {n} 位在等"</span><span class="o">)</span><span class="o">;</span>
+    <span class="t">None</span>
+<span class="o">}</span></pre></div>
+  </div>
+  <div class="pane light"><div class="bar"><b>碑帖 · 放大到 22px</b>亮色</div><pre><span class="c">// 前台：给客人分房。常客优先，套房留到最后。</span>
+<span class="k">use</span> hotel<span class="o">::</span><span class="o">{</span><span class="t">Guest</span><span class="o">,</span> <span class="t">Lobby</span><span class="o">,</span> <span class="t">Room</span><span class="o">,</span> <span class="t">State</span><span class="o">}</span><span class="o">;</span>
+
+<span class="k">const</span> <span class="n">SUITE_FLOOR</span><span class="o">:</span> <span class="t">u8</span> <span class="o">=</span> <span class="n">13</span><span class="o">;</span>
+<span class="k">const</span> <span class="n">MAX_RATE</span><span class="o">:</span> <span class="t">u32</span> <span class="o">=</span> <span class="n">0x10FF</span><span class="o">;</span>
+
+<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span> lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="k">let</span> floor <span class="o">=</span> <span class="k">if</span> guest<span class="o">.</span>nights <span class="o">&gt;=</span> <span class="n">7</span> <span class="o">{</span> <span class="n">SUITE_FLOOR</span> <span class="o">}</span> <span class="k">else</span> <span class="o">{</span> <span class="n">4</span> <span class="o">}</span><span class="o">;</span>
+    <span class="k">for</span> room <span class="k">in</span> lobby<span class="o">.</span>rooms<span class="o">.</span><span class="f">iter_mut</span><span class="o">(</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c">// 0 和 O、1 和 l，在这里必须一眼分清</span></pre></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">06</span><h2>容易看错的字</h2><span class="en">look-alikes</span></div>
+  <div class="cmp"><span class="tag">原版</span><div class="conf orig">Il1|  O0o  5S  2Z  8B  rnm  .,:;  '"`</div></div>
+  <div class="cmp"><span class="tag new">碑帖</span><div class="conf">Il1|  O0o  5S  2Z  8B  rnm  .,:;  '"`</div></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">07</span><h2>四个字重</h2><span class="en">the family</span></div>
+  <div class="weights">
+    <div class="wrow"><span class="wl">Regular · 宋</span><span class="ws">Sphinx of black quartz, judge my vow.  碑上的字是刻的</span></div>
+    <div class="wrow"><span class="wl">Italic · 文楷</span><span class="ws"><i>Sphinx of black quartz, judge my vow.  帖上的字是写的</i></span></div>
+    <div class="wrow"><span class="wl">Bold · 粗宋</span><span class="ws"><b>Sphinx of black quartz, judge my vow.  粗体配粗宋</b></span></div>
+    <div class="wrow"><span class="wl">Bold Italic · 粗楷</span><span class="ws"><b><i>Sphinx of black quartz, judge my vow.  粗斜体配粗文楷</i></b></span></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">08</span><h2>可以换的字形，和连字</h2><span class="en">alternates &amp; ligatures</span></div>
+  <div class="alts">
+    <div class="alt"><div class="row">
+      <div class="x">0<small>默认</small></div>
+      <div class="x" style="font-feature-settings:'ss01'">0<small>ss01</small></div>
+      <div class="x" style="font-feature-settings:'ss02'">0<small>ss02</small></div>
+    </div><p>零默认是菱形芯。不习惯的话可以换成斜线零或圆点零。</p></div>
+    <div class="alt"><div class="row">
+      <div class="x">g<small>默认</small></div>
+      <div class="x" style="font-feature-settings:'ss03'">g<small>ss03</small></div>
+    </div><p>g 默认是双层的眼镜 g，耳朵是一片平刃；ss03 换成单层。</p></div>
+    <div class="alt"><div class="liga">-&gt; =&gt; != &gt;= &lt;=
+:: |&gt; &lt;- ... ==</div><p>连字的机制和原版完全一样。正体里箭头是尖角、横杠平切；斜体里保持圆头。</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">09</span><h2>自己打几个字</h2><span class="en">try it</span></div>
+  <div class="ctl">
+    <button data-w="400" data-s="normal" class="on">Regular</button><button data-w="400" data-s="italic">Italic</button>
+    <button data-w="700" data-s="normal">Bold</button><button data-w="700" data-s="italic">Bold Italic</button>
+    <span style="margin-left:10px">点下面的框可以直接改。输入中文时会去加载完整的字体文件（十几 MB），第一次会慢一点。</span>
+  </div>
+  <div class="try" id="try" contenteditable="true" spellcheck="false">fn main() { let x = 0x1F; println!("{}", x != 10); }
+Il1| O0o 5S 2Z 8B -> => != >= ::
+The quick brown fox jumps over the lazy dog.</div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="sh"><span class="no">10</span><h2>交代几件事</h2><span class="en">fine print</span></div>
+  <div class="notes">
+    <div><h3>和原版相同的</h3><ul>
+      <li>格子：每个字符 600 宽，中文占两格。行高、x 高、大写高和原版一致，两个成员可以互换而不改变排版。</li>
+      <li>斜体小写的草书骨架。只把 b、h、k、l 升部的圈拉直了，入笔处留一个小喙。</li>
+      <li>连字、ss01 到 ss03、框线字符、Nerd Font 图标。框线在碑帖里向格子外多伸出一点，拼接处不留发丝缝。</li>
+    </ul></div>
+    <div><h3>已知的局限</h3><ul>
+      <li>楔形衬线是为高分屏画的。在 100% 缩放的普通屏幕上，13px 的衬线会糊。</li>
+      <li>斜体的大写和数字是正体的倾斜版，会略微探出格子，这和原版斜体是同一种做法。</li>
+      <li>s 和 S 的笔端内角在海报字号下还能看到几个单位的小钩。</li>
+    </ul></div>
+    <div><h3>字体来源</h3><ul>
+      <li>家族名是 Budapest Mono Beitie，可以和原版 Budapest Mono 同时安装，互不覆盖。</li>
+      <li>正体的中文取自思源宋体 SC（SemiBold、Bold），斜体的中文取自霞鹜文楷（Regular、Medium），向右倾斜 5 度。</li>
+      <li>图标取自 Nerd Fonts v3。思源宋体、霞鹜文楷和 Nerd Fonts 都以 SIL Open Font License 发布，谢谢它们的作者。</li>
+    </ul></div>
+  </div>
+  <div class="foot"><span>Budapest Mono Beitie 碑帖 · Budapest Mono 家族 · 2026 年 12 月</span><i>carved in stone, written in ink.</i></div>
+</div></section>
+
+<script>
+(function () {
+  var box = document.getElementById('try');
+  document.querySelectorAll('.ctl button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.ctl button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      box.style.fontWeight = b.dataset.w;
+      box.style.fontStyle = b.dataset.s;
+    });
+  });
+})();
+</script>
+</body>
+</html>

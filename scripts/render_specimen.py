@@ -8,10 +8,16 @@ and terminals shape it.
 
 from __future__ import annotations
 
+import argparse
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from budapest.metrics import MEMBERS  # noqa: E402
+
 TTF_DIR = ROOT / "dist" / "ttf"
 OUT_DIR = ROOT / "specimen" / "renders"
 
@@ -30,14 +36,62 @@ SYN_GOLD    = (241, 200, 116)
 SYN_MINT    = (162, 218, 199)
 SYN_COMMENT = (185, 157, 190)
 SYN_BLUE    = (166, 198, 235)
+BANNER      = BURGUNDY
+GRID_LINE   = (235, 222, 218)
+GUIDE_LINE  = (235, 210, 215)
+
+# --- family members -------------------------------------------------------
+# The constants above are the original member's. configure() points the module
+# at another member: its font files, its titles and (for Beitie) its palette.
+FONT_PREFIX = "BudapestMono"
+OUT_PREFIX = ""
+TITLE = "BUDAPEST MONO"
+SUBTITLE = "Viennese Engraved Semi-Serif  ·  Fountain-Pen Cursive Italic  ·  600 em Fixed-Pitch"
+
+BEITIE_THEME = {
+    "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
+    "CARD_LIGHT": (250, 246, 237),   # card   #faf6ed
+    "CARD_DARK": (21, 18, 15),       # ink    #15120f
+    "BANNER": (21, 18, 15),
+    "ROSE_PINK": (214, 202, 181),    # rule   #d6cab5
+    "GOLD_BRASS": (179, 55, 43),     # vermilion #b3372b
+    "BURGUNDY": (179, 55, 43),
+    "INK_DARK": (43, 37, 30),        # text   #2b251e
+    "INK_MUTED": (133, 122, 104),    # secondary text #857a68
+    "TITLE": "BUDAPEST MONO BEITIE",
+    "SUBTITLE": "Carved Roman  ·  Written Cursive Italic  ·  600 em Fixed-Pitch",
+    "GRID_LINE": (226, 216, 198),
+    "GUIDE_LINE": (214, 202, 181),
+}
+
+
+def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = None) -> None:
+    """Select the family member to render, and optionally where its fonts are and where the sheets go."""
+    g = globals()
+    g["FONT_PREFIX"] = MEMBERS[member]["Regular"].postscript_name.rsplit("-", 1)[0]
+    g["OUT_PREFIX"] = "" if member == "original" else f"{member}_"
+    if member == "beitie":
+        g.update(BEITIE_THEME)
+    if ttf_dir is not None:
+        g["TTF_DIR"] = Path(ttf_dir)
+    if out_dir is not None:
+        g["OUT_DIR"] = Path(out_dir)
+
+
+def _parse_args(argv: list[str] | None, doc: str) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description=doc)
+    ap.add_argument("--member", choices=sorted(MEMBERS), default="original", help="family member to render (default: original)")
+    ap.add_argument("--ttf-dir", type=Path, default=None, help="folder with the member's .ttf files (default: dist/ttf)")
+    ap.add_argument("--out-dir", type=Path, default=None, help="folder for the PNG sheets (default: specimen/renders)")
+    return ap.parse_args(argv)
 
 
 def load_fonts(size: int) -> dict[str, ImageFont.FreeTypeFont]:
     return {
-        "regular": ImageFont.truetype(str(TTF_DIR / "BudapestMono-Regular.ttf"), size),
-        "bold": ImageFont.truetype(str(TTF_DIR / "BudapestMono-Bold.ttf"), size),
-        "italic": ImageFont.truetype(str(TTF_DIR / "BudapestMono-Italic.ttf"), size),
-        "bold_italic": ImageFont.truetype(str(TTF_DIR / "BudapestMono-BoldItalic.ttf"), size),
+        "regular": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Regular.ttf"), size),
+        "bold": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Bold.ttf"), size),
+        "italic": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Italic.ttf"), size),
+        "bold_italic": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-BoldItalic.ttf"), size),
     }
 
 
@@ -47,15 +101,15 @@ def render_overview(out_path: Path) -> None:
     dr = ImageDraw.Draw(img)
 
     # Header banner
-    dr.rectangle([0, 0, W, 150], fill=BURGUNDY)
+    dr.rectangle([0, 0, W, 150], fill=BANNER)
     dr.rectangle([0, 150, W, 158], fill=GOLD_BRASS)
 
     f_title = load_fonts(56)["bold"]
     f_sub = load_fonts(26)["italic"]
-    dr.text((64, 24), "BUDAPEST MONO", fill=(252, 242, 232), font=f_title)
+    dr.text((64, 24), TITLE, fill=(252, 242, 232), font=f_title)
     dr.text(
         (64, 96),
-        "Viennese Engraved Semi-Serif  ·  Fountain-Pen Cursive Italic  ·  600 em Fixed-Pitch",
+        SUBTITLE,
         fill=ROSE_PINK,
         font=f_sub,
     )
@@ -132,9 +186,9 @@ def render_code_showcase(out_path: Path) -> None:
     dr = ImageDraw.Draw(img)
 
     # Header
-    dr.rectangle([0, 0, W, 110], fill=BURGUNDY)
+    dr.rectangle([0, 0, W, 110], fill=BANNER)
     dr.rectangle([0, 110, W, 116], fill=GOLD_BRASS)
-    dr.text((56, 26), "BUDAPEST MONO — REAL CODE, TERMINAL TUI & MULTI-SIZE LEGIBILITY", fill=(252, 242, 232), font=load_fonts(36)["bold"])
+    dr.text((56, 26), f"{TITLE} — REAL CODE, TERMINAL TUI & MULTI-SIZE LEGIBILITY", fill=(252, 242, 232), font=load_fonts(36)["bold"])
 
     # Left dark editor pane (Rust + TypeScript mixing upright, bold & cursive italic)
     dr.rounded_rectangle([48, 144, 1150, 1080], radius=14, fill=CARD_DARK, outline=GOLD_BRASS, width=2)
@@ -240,8 +294,8 @@ def render_glyph_grid(out_path: Path) -> None:
     img = Image.new("RGB", (W, H), CARD_LIGHT)
     dr = ImageDraw.Draw(img)
 
-    dr.rectangle([0, 0, W, 90], fill=BURGUNDY)
-    dr.text((margin, 24), "BUDAPEST MONO — FULL ASCII GLYPH AUDIT (REGULAR TOP · CURSIVE ITALIC BOTTOM)", fill=(252, 242, 232), font=load_fonts(28)["bold"])
+    dr.rectangle([0, 0, W, 90], fill=BANNER)
+    dr.text((margin, 24), f"{TITLE} — FULL ASCII GLYPH AUDIT (REGULAR TOP · CURSIVE ITALIC BOTTOM)", fill=(252, 242, 232), font=load_fonts(28)["bold"])
 
     f_reg = load_fonts(64)["regular"]
     f_ita = load_fonts(64)["italic"]
@@ -257,10 +311,10 @@ def render_glyph_grid(out_path: Path) -> None:
             r, c = divmod(idx, cols)
             x0 = margin + c * cell_w
             y0 = gy0 + r * cell_h
-            dr.rectangle([x0, y0, x0 + cell_w - 6, y0 + cell_h - 6], outline=(235, 222, 218), width=1)
+            dr.rectangle([x0, y0, x0 + cell_w - 6, y0 + cell_h - 6], outline=GRID_LINE, width=1)
             # Baseline guide
             base_y = y0 + 96
-            dr.line([(x0 + 4, base_y), (x0 + cell_w - 10, base_y)], fill=(235, 210, 215), width=1)
+            dr.line([(x0 + 4, base_y), (x0 + cell_w - 10, base_y)], fill=GUIDE_LINE, width=1)
             # Draw glyph centered in cell
             dr.text((x0 + 34, y0 + 28), ch, fill=INK_DARK, font=font)
             dr.text((x0 + 6, y0 + cell_h - 24), f"U+{ord(ch):04X}", fill=INK_MUTED, font=f_tiny)
@@ -270,10 +324,12 @@ def render_glyph_grid(out_path: Path) -> None:
 
 
 if __name__ == "__main__":
+    _args = _parse_args(None, __doc__)
+    configure(_args.member, _args.ttf_dir, _args.out_dir)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    p1 = OUT_DIR / "specimen_overview.png"
-    p2 = OUT_DIR / "specimen_code.png"
-    p3 = OUT_DIR / "glyph_grid.png"
+    p1 = OUT_DIR / f"{OUT_PREFIX}specimen_overview.png"
+    p2 = OUT_DIR / f"{OUT_PREFIX}specimen_code.png"
+    p3 = OUT_DIR / f"{OUT_PREFIX}glyph_grid.png"
     render_overview(p1)
     render_code_showcase(p2)
     render_glyph_grid(p3)

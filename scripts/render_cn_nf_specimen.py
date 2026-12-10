@@ -3,14 +3,19 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from budapest.metrics import MEMBERS  # noqa: E402
+
 TTF_DIR = ROOT / "dist" / "ttf"
-OUT_PATH = ROOT / "specimen" / "renders" / "specimen_cn_nf.png"
+OUT_DIR = ROOT / "specimen" / "renders"
 
 BG_CREAM    = (249, 241, 235)
 CARD_LIGHT  = (255, 252, 249)
@@ -26,6 +31,52 @@ SYN_GOLD    = (241, 200, 116)
 SYN_MINT    = (162, 218, 199)
 SYN_COMMENT = (185, 157, 190)
 SYN_BLUE    = (166, 198, 235)
+BANNER      = BURGUNDY
+
+# --- family members -------------------------------------------------------
+# The constants above are the original member's. configure() points the module
+# at another member: its font files, its titles and (for Beitie) its palette.
+FONT_PREFIX = "BudapestMono"
+OUT_PREFIX = ""
+TITLE = "BUDAPEST MONO"
+SUBTITLE = "默认内置中英文严格 2:1 等宽（思源黑体正体 + 文鼎楷体斜体）· 10,380+ Nerd Font v3 图标"
+CARD1_TITLE = "01 · 四字重中英混排对比（正体黑体 · 斜体楷书）"
+
+BEITIE_THEME = {
+    "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
+    "CARD_LIGHT": (250, 246, 237),   # card   #faf6ed
+    "CARD_DARK": (21, 18, 15),       # ink    #15120f
+    "BANNER": (21, 18, 15),
+    "ROSE_PINK": (214, 202, 181),    # rule   #d6cab5
+    "GOLD_BRASS": (179, 55, 43),     # vermilion #b3372b
+    "BURGUNDY": (179, 55, 43),
+    "INK_DARK": (43, 37, 30),        # text   #2b251e
+    "INK_MUTED": (133, 122, 104),    # secondary text #857a68
+    "TITLE": "BUDAPEST MONO BEITIE",
+    "SUBTITLE": "默认内置中英文严格 2:1 等宽（思源宋体正体 + 霞鹜文楷斜体）· 10,380+ Nerd Font v3 图标",
+    "CARD1_TITLE": "01 · 四字重中英混排对比（正体宋体 · 斜体楷书）",
+}
+
+
+def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = None) -> None:
+    """Select the family member to render, and optionally where its fonts are and where the sheets go."""
+    g = globals()
+    g["FONT_PREFIX"] = MEMBERS[member]["Regular"].postscript_name.rsplit("-", 1)[0]
+    g["OUT_PREFIX"] = "" if member == "original" else f"{member}_"
+    if member == "beitie":
+        g.update(BEITIE_THEME)
+    if ttf_dir is not None:
+        g["TTF_DIR"] = Path(ttf_dir)
+    if out_dir is not None:
+        g["OUT_DIR"] = Path(out_dir)
+
+
+def _parse_args(argv: list[str] | None, doc: str) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description=doc)
+    ap.add_argument("--member", choices=sorted(MEMBERS), default="original", help="family member to render (default: original)")
+    ap.add_argument("--ttf-dir", type=Path, default=None, help="folder with the member's .ttf files (default: dist/ttf)")
+    ap.add_argument("--out-dir", type=Path, default=None, help="folder for the PNG sheets (default: specimen/renders)")
+    return ap.parse_args(argv)
 
 
 def run_extended_qa() -> None:
@@ -74,10 +125,10 @@ def run_extended_qa() -> None:
 def render_cn_nf_specimen(out_path: Path) -> None:
     def lf(sz: int) -> dict[str, ImageFont.FreeTypeFont]:
         return {
-            "regular": ImageFont.truetype(str(TTF_DIR / "BudapestMono-Regular.ttf"), sz),
-            "bold": ImageFont.truetype(str(TTF_DIR / "BudapestMono-Bold.ttf"), sz),
-            "italic": ImageFont.truetype(str(TTF_DIR / "BudapestMono-Italic.ttf"), sz),
-            "bold_italic": ImageFont.truetype(str(TTF_DIR / "BudapestMono-BoldItalic.ttf"), sz),
+            "regular": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Regular.ttf"), sz),
+            "bold": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Bold.ttf"), sz),
+            "italic": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Italic.ttf"), sz),
+            "bold_italic": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-BoldItalic.ttf"), sz),
         }
 
     W, H = 1920, 1740
@@ -85,12 +136,12 @@ def render_cn_nf_specimen(out_path: Path) -> None:
     dr = ImageDraw.Draw(img)
 
     # Banner
-    dr.rectangle([0, 0, W, 146], fill=BURGUNDY)
+    dr.rectangle([0, 0, W, 146], fill=BANNER)
     dr.rectangle([0, 146, W, 154], fill=GOLD_BRASS)
-    dr.text((64, 24), "BUDAPEST MONO", fill=(252, 242, 232), font=lf(52)["bold"])
+    dr.text((64, 24), TITLE, fill=(252, 242, 232), font=lf(52)["bold"])
     dr.text(
         (64, 92),
-        "默认内置中英文严格 2:1 等宽（思源黑体正体 + 文鼎楷体斜体）· 10,380+ Nerd Font v3 图标",
+        SUBTITLE,
         fill=ROSE_PINK,
         font=lf(24)["italic"],
     )
@@ -101,7 +152,7 @@ def render_cn_nf_specimen(out_path: Path) -> None:
 
     # Card 1: 4 Styles Bilingual Showcase
     dr.rounded_rectangle([52, 182, W - 52, 620], radius=14, fill=CARD_LIGHT, outline=ROSE_PINK, width=2)
-    dr.text((84, 202), "01 · 四字重中英混排对比（正体黑体 · 斜体楷书）", fill=BURGUNDY, font=f_sec)
+    dr.text((84, 202), CARD1_TITLE, fill=BURGUNDY, font=f_sec)
     rows = [
         ("Regular", f34["regular"], "Grand Budapest 布达佩斯大饭店 — 0123456789 编程字体"),
         ("Bold", f34["bold"], "Grand Budapest 布达佩斯大饭店 — 0123456789 编程字体"),
@@ -175,4 +226,6 @@ def render_cn_nf_specimen(out_path: Path) -> None:
 
 
 if __name__ == "__main__":
-    render_cn_nf_specimen(OUT_PATH)
+    _args = _parse_args(None, __doc__)
+    configure(_args.member, _args.ttf_dir, _args.out_dir)
+    render_cn_nf_specimen(OUT_DIR / f"{OUT_PREFIX}specimen_cn_nf.png")

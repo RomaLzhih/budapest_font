@@ -12,11 +12,56 @@ Generates ultra-smooth, HiDPI-ready cubic Bezier contours with:
 from __future__ import annotations
 
 import math
-from typing import Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass
+from typing import Iterator, Sequence
 
 Point = tuple[float, float]
 Cmd = tuple
 Contour = list[Cmd]
+
+
+# ---------------------------------------------------------------------------
+# Pen style
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class PenStyle:
+    """How the shared primitives finish a stroke.
+
+    The glyph modules that both family members share (accents, symbols,
+    ligatures) draw through these primitives, so switching the style lets the
+    Beitie member re-cut their dots, stroke ends and corners without a second
+    copy of that code. The default reproduces the original Budapest Mono.
+    """
+
+    dot: str = "oval"  # "oval" | "lozenge": what GlyphCanvas.dot_oval draws
+    soft_cap: str = "soft"  # "soft" | "butt": what the cap style "soft" resolves to
+    joint: str = "soft"  # "soft" | "mitre": how GlyphCanvas.strokes joins segments
+
+
+SOFT = PenStyle()
+CARVED = PenStyle(dot="lozenge", soft_cap="butt", joint="mitre")  # Beitie upright
+CARVED_ITALIC = PenStyle(dot="lozenge")  # Beitie italic: written strokes, cut dots
+
+_active_pen_style: PenStyle = SOFT
+
+
+def current_pen_style() -> PenStyle:
+    return _active_pen_style
+
+
+@contextmanager
+def pen_style(style: PenStyle) -> Iterator[None]:
+    """Draw with `style` inside the block; the previous style comes back on exit."""
+    global _active_pen_style
+    previous = _active_pen_style
+    _active_pen_style = style
+    try:
+        yield
+    finally:
+        _active_pen_style = previous
 
 
 def _add(a: Point, b: Point) -> Point:
@@ -403,6 +448,8 @@ def _cap_arc(
     style: str = "round",
 ) -> list[Cmd]:
     """Generate cap commands from p_left to p_right facing outward along tangent_out."""
+    if style == "soft" and _active_pen_style.soft_cap == "butt":
+        style = "butt"
     if style == "butt" or style == "flat":
         return [("L", p_right)]
     mid = ((p_left[0] + p_right[0]) * 0.5, (p_left[1] + p_right[1]) * 0.5)
@@ -449,6 +496,212 @@ def _half_width_for_tangent(
     thick = v_stem
     thin = thin_stem if thin_stem is not None else v_stem * 0.62
     return 0.5 * math.hypot(math.sin(diff) * thick, math.cos(diff) * thin)
+
+
+# ---------------------------------------------------------------------------
+# Mitred strokes (GlyphCanvas.strokes with the "mitre" joint)
+# ---------------------------------------------------------------------------
+
+
+def _line_intersect(p: Point, d: Point, q: Point, e: Point) -> Point | None:
+    """Intersection of the infinite lines p + t*d and q + u*e, or None if they are parallel."""
+    denom = d[0] * e[1] - d[1] * e[0]
+    if abs(denom) < 1e-12:
+        return None
+    t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / denom
+    return (p[0] + t * d[0], p[1] + t * d[1])
+
+
+def _chain_segments(
+    segments: Sequence[tuple[Point, Point]], tol: float = 1e-6
+) -> list[tuple[list[Point], bool]]:
+    """Join segments that share end points, whatever direction each was given in.
+
+    Returns (points, closed) for every run. A point may join two segments at
+    most; a three-way junction has no single mitre and raises ValueError.
+    """
+    nodes: list[Point] = []
+
+    def node_of(pt: Point) -> int:
+        for i, q in enumerate(nodes):
+            if abs(pt[0] - q[0]) <= tol and abs(pt[1] - q[1]) <= tol:
+                return i
+        nodes.append((float(pt[0]), float(pt[1])))
+        return len(nodes) - 1
+
+    links: dict[int, list[int]] = {}
+    for p0, p1 in segments:
+        a, b = node_of(p0), node_of(p1)
+        if a == b:
+            continue  # zero-length segment: nothing to draw
+        links.setdefault(a, []).append(b)
+        links.setdefault(b, []).append(a)
+    for i, joined in links.items():
+        if len(joined) > 2:
+            raise ValueError(f"strokes(): more than two segments meet at {nodes[i]}")
+
+    seen: set[int] = set()
+
+    def walk(start: int) -> list[Point]:
+        path = [start]
+        seen.add(start)
+        cur = start
+        while True:
+            ahead = [n for n in links[cur] if n not in seen]
+            if not ahead:
+                return [nodes[i] for i in path]
+            cur = ahead[0]
+            path.append(cur)
+            seen.add(cur)
+
+    chains: list[tuple[list[Point], bool]] = []
+    for i in sorted(links):  # open runs start at a free end
+        if len(links[i]) == 1 and i not in seen:
+            chains.append((walk(i), False))
+    for i in sorted(links):  # whatever is left is a closed loop
+        if i not in seen:
+            chains.append((walk(i), True))
+    return chains
+
+
+def _drop_straight_vertices(pts: list[Point], closed: bool) -> list[Point]:
+    """Remove vertices where the run goes straight on; reject a run that folds back on itself."""
+    n = len(pts)
+    kept: list[Point] = []
+    for i, pt in enumerate(pts):
+        if not closed and i in (0, n - 1):
+            kept.append(pt)
+            continue
+        a = _norm(_sub(pt, pts[i - 1]))
+        b = _norm(_sub(pts[(i + 1) % n], pt))
+        if abs(a[0] * b[1] - a[1] * b[0]) > 1e-9:
+            kept.append(pt)
+        elif _dot(a, b) < 0:
+            raise ValueError(f"strokes(): the run folds back on itself at {pt}")
+    return kept
+
+
+def _tangent_dir(p: Point, c: Point, r: float, n_out: Point, fallback: Point) -> Point:
+    """Unit direction of the line through p that touches the circle (c, r) on its n_out side."""
+    pc = _sub(c, p)
+    d = _len(pc)
+    if d <= r * (1.0 + 1e-9):
+        return fallback
+    ux, uy = pc[0] / d, pc[1] / d
+    cos_a, sin_a = math.sqrt(d * d - r * r) / d, r / d
+    best: tuple[float, Point] | None = None
+    for s in (1.0, -1.0):
+        direction = (ux * cos_a - s * uy * sin_a, uy * cos_a + s * ux * sin_a)
+        touch = _add(p, _mul(direction, d * cos_a))
+        score = _dot(_sub(touch, c), n_out)
+        if best is None or score > best[0]:
+            best = (score, direction)
+    assert best is not None
+    return best[1]
+
+
+def _mitre_polygons(pts: list[Point], closed: bool, width: float) -> list[tuple[list[Point], bool]]:
+    """Outline one run of joined strokes as polygons: [(points, is_hole), ...].
+
+    r = width / 2. At a corner T the outer corner point is P = T + r*b, where b
+    is the unit bisector pointing away from the inside of the angle: the sharp
+    corner reaches exactly as far as the soft cap it replaces, so the glyph
+    keeps its bounding box. The stroke keeps its full width and leans inward
+    near a corner instead of growing outward.
+
+    Open run: the outer edge of an end segment passes through the neighbouring
+    corner point and touches the circle of radius r around the free end, so the
+    stroke is centred on its end point again. Free ends are cut by an axis line
+    through the end point: vertical if the segment is flatter than 45 degrees
+    (or exactly 45), horizontal otherwise.
+
+    Closed run: the outer contour is the polygon of the corner points and the
+    hole is that polygon moved inward by `width`.
+
+    All corners of a run must turn the same way; anything else raises ValueError.
+    """
+    r = width * 0.5
+    pts = _drop_straight_vertices(pts, closed)
+    n = len(pts)
+    if closed and n < 3:
+        raise ValueError("strokes(): a closed run needs at least three corners")
+    if n < 2:
+        return []
+
+    sign = 0.0
+    corner: dict[int, Point] = {}
+    for i in range(n) if closed else range(1, n - 1):
+        u = _norm(_sub(pts[i - 1], pts[i]))
+        w = _norm(_sub(pts[(i + 1) % n], pts[i]))
+        turn = u[1] * w[0] - u[0] * w[1]  # cross(incoming direction, outgoing direction)
+        if sign == 0.0:
+            sign = 1.0 if turn > 0 else -1.0
+        elif turn * sign <= 0:
+            raise ValueError("strokes(): the corners of one run must all turn the same way")
+        corner[i] = _add(pts[i], _mul(_norm((-(u[0] + w[0]), -(u[1] + w[1]))), r))
+    if sign == 0.0:
+        sign = 1.0
+
+    def outward(direction: Point) -> Point:
+        """Unit normal of a line on the outer side of the run, given its direction of travel."""
+        return (sign * direction[1], -sign * direction[0])
+
+    if closed:
+        outer = [corner[i] for i in range(n)]
+        lines = []
+        for i in range(n):
+            d = _norm(_sub(outer[(i + 1) % n], outer[i]))
+            lines.append((_sub(outer[i], _mul(outward(d), width)), d))
+        hole = []
+        for i in range(n):
+            q = _line_intersect(*lines[i - 1], *lines[i])
+            hole.append(q if q is not None else lines[i][0])
+        result = [(outer, False)]
+        if _polygon_area(hole) * _polygon_area(outer) > 1e-6:  # the counter survived the stroke width
+            result.append((hole, True))
+        return result
+
+    # Open run: the outer line of every segment as (point, direction of travel).
+    outer_lines: list[tuple[Point, Point]] = []
+    for i in range(n - 1):
+        travel = _norm(_sub(pts[i + 1], pts[i]))
+        if n == 2:
+            outer_lines.append((_add(pts[0], _mul(outward(travel), r)), travel))
+        elif i == 0:
+            back = _tangent_dir(corner[1], pts[0], r, outward(travel), (-travel[0], -travel[1]))
+            outer_lines.append((corner[1], (-back[0], -back[1])))
+        elif i == n - 2:
+            outer_lines.append((corner[i], _tangent_dir(corner[i], pts[n - 1], r, outward(travel), travel)))
+        else:
+            outer_lines.append((corner[i], _norm(_sub(corner[i + 1], corner[i]))))
+    inner_lines = [(_sub(q, _mul(outward(d), width)), d) for q, d in outer_lines]
+
+    def cut(line: tuple[Point, Point], end: Point, other: Point) -> Point:
+        """Where `line` meets the axis line through the free end `end` of the segment end-other."""
+        flat = abs(other[0] - end[0]) >= abs(other[1] - end[1])
+        q = _line_intersect(*line, end, (0.0, 1.0) if flat else (1.0, 0.0))
+        if q is not None:
+            return q
+        q0, d = line  # the line runs along the cut: fall back to the foot of the perpendicular
+        return _add(q0, _mul(d, _dot(_sub(end, q0), d)))
+
+    polygon = [cut(outer_lines[0], pts[0], pts[1])]
+    polygon += [corner[i] for i in range(1, n - 1)]
+    polygon.append(cut(outer_lines[-1], pts[-1], pts[-2]))
+    polygon.append(cut(inner_lines[-1], pts[-1], pts[-2]))
+    for i in range(n - 2, 0, -1):
+        q = _line_intersect(*inner_lines[i - 1], *inner_lines[i])
+        polygon.append(q if q is not None else inner_lines[i][0])
+    polygon.append(cut(inner_lines[0], pts[0], pts[1]))
+    return [(polygon, False)]
+
+
+def _polygon_area(pts: Sequence[Point]) -> float:
+    """Signed area of a closed polygon (positive = counter-clockwise, y up)."""
+    return 0.5 * sum(
+        pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1]
+        for i in range(len(pts))
+    )
 
 
 class GlyphCanvas:
@@ -664,6 +917,22 @@ class GlyphCanvas:
         c.append(("Z",))
         self.add_contour(c, hole=False)
 
+    def strokes(self, segments: Sequence[tuple[Point, Point]], width: float) -> None:
+        """Draw straight strokes of one width that may share end points.
+
+        With the soft pen every segment is its own soft-capped capsule, and
+        where two of them meet the caps overlap into a rounded corner. With the
+        mitre pen the segments that share end points are joined into one
+        polygon with sharp corners and flat, axis-cut ends (see _mitre_polygons).
+        """
+        if _active_pen_style.joint != "mitre":
+            for p0, p1 in segments:
+                self.capsule(p0, p1, width, cap="soft")
+            return
+        for pts, closed in _chain_segments(segments):
+            for polygon, hole in _mitre_polygons(pts, closed, width):
+                self.polygon(polygon, hole=hole)
+
     def diag_bar(
         self,
         x0: float,
@@ -761,6 +1030,9 @@ class GlyphCanvas:
         )
 
     def dot_oval(self, cx: float, cy: float, r: float = 48.0) -> None:
+        if _active_pen_style.dot == "lozenge":
+            self.diamond(cx, cy, r * 1.16, r * 1.30)
+            return
         self.oval(cx, cy, r * 0.94, r * 1.04, k=0.565)
 
     # ------------------------------------------------------------------

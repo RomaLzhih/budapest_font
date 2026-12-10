@@ -11,7 +11,7 @@ v0.2 tuning:
   so 11-15px terminal rendering stays dark, uniform, and crisp with zero fuzz.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 
 
@@ -66,6 +66,9 @@ class StyleConfig:
     underline_thickness: int = 56
     strikeout_pos: int = 300
     strikeout_thickness: int = 56
+
+    # Which family member draws this style: "original" or "beitie" (see MEMBERS)
+    design: str = "original"
 
     @property
     def slant_tan(self) -> float:
@@ -202,4 +205,42 @@ STYLES: dict[str, StyleConfig] = {
         underline_thickness=80,
         strikeout_thickness=80,
     ),
+}
+
+
+# ---------------------------------------------------------------------------
+# Budapest Mono Beitie: the second member of the family.
+#
+# Same cell and vertical metrics as the original, so the two members can be
+# swapped without changing line height or column width. Only the names, the
+# stem weights and the `design` switch differ. Font menus need a different
+# family name for each member, because apps pick a font by family + weight +
+# slant and the two members have the same weights and slants.
+# ---------------------------------------------------------------------------
+
+_BEITIE_WEIGHTS: dict[str, tuple[float, float, float]] = {
+    # style key: (v_stem, h_stem, thin_stem)
+    "Regular": (96.0, 62.0, 58.0),
+    "Bold": (132.0, 88.0, 76.0),
+    "Italic": (92.0, 60.0, 57.0),
+    "BoldItalic": (126.0, 84.0, 74.0),
+}
+
+BEITIE_STYLES: dict[str, StyleConfig] = {
+    key: replace(
+        STYLES[key],
+        family_name="Budapest Mono Beitie",
+        postscript_name=f"BudapestMonoBeitie-{key}",
+        v_stem=v,
+        h_stem=h,
+        thin_stem=thin,
+        design="beitie",
+    )
+    for key, (v, h, thin) in _BEITIE_WEIGHTS.items()
+}
+
+# Family members by name. Scripts take `--member` and look their styles up here.
+MEMBERS: dict[str, dict[str, StyleConfig]] = {
+    "original": STYLES,
+    "beitie": BEITIE_STYLES,
 }
