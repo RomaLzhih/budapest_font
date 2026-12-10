@@ -15,6 +15,9 @@ Produces two extended distributions from the core Budapest Mono 2000-UPM fonts:
 from __future__ import annotations
 
 import math
+import os
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Iterable
 
@@ -68,12 +71,88 @@ CJK_IDEOGRAPH_RANGES: list[tuple[int, int]] = [
     (0xF900, 0xFAFF),      # CJK Compatibility Ideographs
 ]
 
-# Default system font locations (auto-detected)
-DEFAULT_NF_REGULAR = Path.home() / ".local/share/fonts/JetBrainsMonoNerdFontMono-Regular.ttf"
-DEFAULT_NF_BOLD = Path.home() / ".local/share/fonts/JetBrainsMonoNerdFontMono-Bold.ttf"
-DEFAULT_NOTO_SANS_REG = Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc")
-DEFAULT_NOTO_SANS_BOLD = Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc")
-DEFAULT_UKAI = Path("/usr/share/fonts/truetype/arphic/ukai.ttc")
+def _find_font(
+    env_var: str,
+    candidates: Iterable[Path],
+    fc_pattern: str | None = None,
+) -> Path:
+    """Resolve a donor font portably across Linux/macOS via env var, known paths, or fc-match."""
+    env_val = os.environ.get(env_var)
+    if env_val:
+        p = Path(env_val).expanduser()
+        if p.exists():
+            return p
+    for c in candidates:
+        p = c.expanduser()
+        if p.exists():
+            return p
+    if fc_pattern and shutil.which("fc-match"):
+        try:
+            out = subprocess.check_output(
+                ["fc-match", "-f", "%{file}", fc_pattern],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            if out and Path(out).exists():
+                return Path(out)
+        except Exception:
+            pass
+    return next(iter(candidates)).expanduser()
+
+
+# Portable donor font discovery (supports env overrides + Linux/macOS + fontconfig)
+DEFAULT_NF_REGULAR = _find_font(
+    "BUDAPEST_NF_REGULAR",
+    [
+        Path.home() / ".local/share/fonts/JetBrainsMonoNerdFontMono-Regular.ttf",
+        Path.home() / "Library/Fonts/JetBrainsMonoNerdFontMono-Regular.ttf",
+        Path("/usr/share/fonts/TTF/JetBrainsMonoNerdFontMono-Regular.ttf"),
+        Path("/usr/share/fonts/truetype/nerd-fonts/SymbolsNerdFontMono-Regular.ttf"),
+        Path.home() / ".local/share/fonts/SymbolsNerdFontMono-Regular.ttf",
+        Path.home() / "Library/Fonts/SymbolsNerdFontMono-Regular.ttf",
+    ],
+    fc_pattern="JetBrainsMono Nerd Font Mono:style=Regular",
+)
+DEFAULT_NF_BOLD = _find_font(
+    "BUDAPEST_NF_BOLD",
+    [
+        Path.home() / ".local/share/fonts/JetBrainsMonoNerdFontMono-Bold.ttf",
+        Path.home() / "Library/Fonts/JetBrainsMonoNerdFontMono-Bold.ttf",
+        Path("/usr/share/fonts/TTF/JetBrainsMonoNerdFontMono-Bold.ttf"),
+        DEFAULT_NF_REGULAR,
+    ],
+    fc_pattern="JetBrainsMono Nerd Font Mono:style=Bold",
+)
+DEFAULT_NOTO_SANS_REG = _find_font(
+    "BUDAPEST_NOTO_MEDIUM",
+    [
+        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc"),
+        Path("/usr/share/fonts/noto-cjk/NotoSansCJK-Medium.ttc"),
+        Path("/usr/share/fonts/google-noto-cjk/NotoSansCJK-Medium.ttc"),
+        Path.home() / "Library/Fonts/NotoSansCJKsc-Medium.otf",
+        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
+    ],
+    fc_pattern="Noto Sans CJK SC:style=Medium",
+)
+DEFAULT_NOTO_SANS_BOLD = _find_font(
+    "BUDAPEST_NOTO_BOLD",
+    [
+        Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"),
+        Path("/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc"),
+        Path("/usr/share/fonts/google-noto-cjk/NotoSansCJK-Bold.ttc"),
+        Path.home() / "Library/Fonts/NotoSansCJKsc-Bold.otf",
+    ],
+    fc_pattern="Noto Sans CJK SC:style=Bold",
+)
+DEFAULT_UKAI = _find_font(
+    "BUDAPEST_UKAI",
+    [
+        Path("/usr/share/fonts/truetype/arphic/ukai.ttc"),
+        Path("/usr/share/fonts/arphic-ukai/ukai.ttc"),
+        Path.home() / "Library/Fonts/ukai.ttc",
+    ],
+    fc_pattern="AR PL UKai CN",
+)
 
 
 def _in_ranges(cp: int, ranges: Iterable[tuple[int, int]]) -> bool:
