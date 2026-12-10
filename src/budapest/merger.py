@@ -71,7 +71,7 @@ CJK_IDEOGRAPH_RANGES: list[tuple[int, int]] = [
 # Default system font locations (auto-detected)
 DEFAULT_NF_REGULAR = Path.home() / ".local/share/fonts/JetBrainsMonoNerdFontMono-Regular.ttf"
 DEFAULT_NF_BOLD = Path.home() / ".local/share/fonts/JetBrainsMonoNerdFontMono-Bold.ttf"
-DEFAULT_NOTO_SANS_REG = Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
+DEFAULT_NOTO_SANS_REG = Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc")
 DEFAULT_NOTO_SANS_BOLD = Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc")
 DEFAULT_UKAI = Path("/usr/share/fonts/truetype/arphic/ukai.ttc")
 
