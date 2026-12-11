@@ -313,7 +313,7 @@ def stroke(g, segs, sv, sh, cuts=(), ts=1.0, te=1.0, span=0.22, caps=("butt", "b
     ts, te = _flared(ts, flare), _flared(te, flare)
     tmp = GlyphCanvas(g.width)
     tmp.stroke_cubic_chain(segs, sv, sh, start_cap=caps[0], end_cap=caps[1],
-                           taper_start=ts, taper_end=te, taper_span=span)
+                           samples_per_seg=32, taper_start=ts, taper_end=te, taper_span=span, fit_tol=0.45)
     _trim_flat_ends(tmp, segs, sv, sh, ts, te, caps)
     _emit(g, tmp, cuts)
 
@@ -325,8 +325,10 @@ def arc(g, cx, cy, rx, ry, a0, a1, sv, sh, cuts=(), ts=1.0, te=1.0, span=0.16, f
     if ts == 1.0 and te == 1.0:
         tmp.stroke_arc(cx, cy, rx, ry, a0, a1, sv, sh)
     else:
-        tmp.stroke_cubic_chain(arc_to_cubics(cx, cy, rx, ry, a0, a1), sv, sh,
-                               taper_start=ts, taper_end=te, taper_span=span)
+        segs = arc_to_cubics(cx, cy, rx, ry, a0, a1)
+        tmp.stroke_cubic_chain(segs, sv, sh, samples_per_seg=32,
+                               taper_start=ts, taper_end=te, taper_span=span, fit_tol=0.45)
+        _trim_flat_ends(tmp, segs, sv, sh, ts, te, ("butt", "butt"))
     _emit(g, tmp, cuts)
 
 

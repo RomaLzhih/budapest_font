@@ -70,7 +70,7 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = GlyphCanvas(W)
     rx = (COR - COL) * 0.5
     ry = cap * 0.5 + ov
-    arc(g, cx + 8, cap * 0.5, rx - hv, ry - h * 0.5, 38, 322, v, h, ts=1.18, te=0.96, cuts=[LEFT(COR - 22)])
+    arc(g, cx + 8, cap * 0.5, rx - hv, ry - h * 0.5, 40, 320, v, h, ts=1.12, te=1.0, span=0.22)
     G["C"] = g
 
     # D
@@ -117,8 +117,8 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = GlyphCanvas(W)
     gy = cap * 0.47
     gcx = cx + 2
-    arc(g, gcx, cap * 0.5, rx - hv, ry - h * 0.5, 40, 354, v, h, ts=1.18, cuts=[LEFT(COR - 26)])
-    g.rect(cx + 14, gy - hb, COR - 26, gy)
+    arc(g, gcx, cap * 0.5, rx - hv, ry - h * 0.5, 40, 357, v, h, ts=1.12, span=0.22)
+    g.rect(cx + 14, gy - hb, gcx + rx - hv * 0.55, gy)
     G["G"] = g
 
     # H
@@ -258,7 +258,7 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     yb = ctrl_for(s_bot, 96, -ov * 0.8 + sh2 * 0.5, "min")
     stroke(g, [((sr - 10, cap - 96), (sr - 52, yt), (sl + 10, yt), (sl + 10, s_top)),
                ((sl + 10, s_top), (sl + 12, cap * 0.53), (sr - 6, cap * 0.55), (sr - 4, s_bot)),
-               ((sr - 4, s_bot), (sr - 2, yb), (sl + 48, yb), (sl + 2, 96))], sv2, sh2, ts=1.14, te=1.14, span=0.09)
+               ((sr - 4, s_bot), (sr - 2, yb), (sl + 48, yb), (sl + 2, 96))], sv2, sh2, ts=1.10, te=1.10, span=0.18)
     G["S"] = g
 
     # T

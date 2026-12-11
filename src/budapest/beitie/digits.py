@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from budapest.beitie.kit import LEFT, RIGHT, Bar, Proportions, beak, ctrl_for, wedge
+from budapest.beitie.kit import ABOVE, LEFT, RIGHT, Bar, Proportions, beak, ctrl_for, wedge
 from budapest.drawing import GlyphCanvas
 from budapest.metrics import StyleConfig
 
@@ -60,7 +60,8 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = GlyphCanvas(W)
     yt = ctrl_for(cap - 180, cap - 202, cap + ov * 0.8 - sh2 * 0.5, "max")
     stroke(g, [((sl + 8, cap - 180), (sl + 14, yt), (sr - 6, yt), (sr - 4, cap - 202)),
-               ((sr - 4, cap - 202), (sr - 4, cap - 348), (sl + 120, 196), (sl - 4, hb * 0.7))], sv2, sh2, ts=1.16, span=0.1)
+               ((sr - 4, cap - 202), (sr - 4, cap - 348), (sl + 110, 186), (L + sv2 * 0.42, 0.0))],
+           sv2, sh2, ts=1.12, span=0.18, cuts=[ABOVE(0.0), RIGHT(L)])
     g.rect(L, 0, R, hb)
     beak(g, R, 0, hb, -1, 1, 60, hb + 44)
     G["two"] = g
@@ -72,10 +73,10 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     beak(g, tl, cap, hb, 1, -1, 58, hb + 42)
     mid_y = cap * 0.575
     dw = v * 0.92
-    Bar((tr - dw * 0.5, cap - hb * 0.35), (cx - 4, mid_y - 6), dw).draw(g)
+    Bar((tr - dw * 0.5, cap - hb * 0.35), (cx - 4, mid_y - sh2 * 0.5), dw).draw(g)
     yb = ctrl_for(mid_y * 0.46, 134, -ov * 0.8 + sh2 * 0.5, "min")
-    stroke(g, [((cx - 50, mid_y - sh2 * 0.5), (cx + 40, mid_y - sh2 * 0.5), (sr, mid_y - 44), (sr, mid_y * 0.46)),
-               ((sr, mid_y * 0.46), (sr, yb), (sl + 50, yb), (sl + 2, 134))], sv2, sh2, te=1.14, span=0.1)
+    stroke(g, [((cx - 44, mid_y - sh2 * 0.5), (cx + 40, mid_y - sh2 * 0.5), (sr, mid_y - 44), (sr, mid_y * 0.46)),
+               ((sr, mid_y * 0.46), (sr, yb), (sl + 50, yb), (sl + 2, 134))], sv2, sh2, te=1.12, span=0.18)
     G["three"] = g
 
     # 4
@@ -94,10 +95,10 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     fl = L + 28
     g.rect(fl, cap - hb, R - 14, cap)
     beak(g, R - 14, cap, hb, -1, -1, 58, hb + 42)
-    g.rect(fl, cap * 0.50 - sh2 * 0.62, fl + v * 0.92, cap)
+    g.rect(fl, cap * 0.50 - sh2 * 0.36, fl + v * 0.92, cap)
     yb = ctrl_for(228, 130, -ov * 0.8 + sh2 * 0.5, "min")
-    stroke(g, [((fl + 4 + v * 0.45, cap * 0.50), (cx - 10, cap * 0.59), (sr, cap * 0.555), (sr, 228)),
-               ((sr, 228), (sr, yb), (sl + 46, yb), (sl + 2, 130))], sv2, sh2, te=1.14, span=0.1)
+    stroke(g, [((fl + v * 0.46, cap * 0.50), (cx - 10, cap * 0.585), (sr, cap * 0.555), (sr, 228)),
+               ((sr, 228), (sr, yb), (sl + 46, yb), (sl + 2, 130))], sv2, sh2, te=1.08, span=0.22)
     G["five"] = g
 
     # 6
@@ -106,8 +107,8 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     bry = 226.0 + ov
     brx = (R - L) * 0.5
     g.ring(cx, bcy, brx, bry, sv2, h * 0.97, k=p.k)
-    stroke(g, [((L + sv2 * 0.5, bcy + 30), (L + sv2 * 0.47, 514), (cx - 14, cap + ov), (R - 52, cap - 30))],
-           sv2, h * 0.97, te=1.16, span=0.12)
+    stroke(g, [((L + sv2 * 0.5, bcy), (L + sv2 * 0.5, 520), (cx - 12, cap + ov), (R - 52, cap - 30))],
+           sv2, h * 0.97, te=1.12, span=0.18)
     G["six"] = g
 
     # 7
@@ -133,8 +134,8 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = GlyphCanvas(W)
     bcy = cap - 226.0
     g.ring(cx, bcy, brx, bry, sv2, h * 0.97, k=p.k)
-    stroke(g, [((R - sv2 * 0.5, bcy - 30), (R - sv2 * 0.47, cap - 514), (cx + 14, -ov), (L + 52, 30))],
-           sv2, h * 0.97, te=1.16, span=0.12)
+    stroke(g, [((R - sv2 * 0.5, bcy), (R - sv2 * 0.5, cap - 520), (cx + 12, -ov), (L + 52, 30))],
+           sv2, h * 0.97, te=1.12, span=0.18)
     G["nine"] = g
 
     return G

@@ -27,37 +27,43 @@ def _cstroke(g: GlyphCanvas, s: StyleConfig, pts, ts=0.72, te=0.72, tension=0.52
         taper_start=ts,
         taper_end=te,
         tension=tension,
+        samples_per_seg=32,
     )
 
 
 def _straight_ascenders(s: StyleConfig) -> dict[str, GlyphCanvas]:
     out: dict[str, GlyphCanvas] = {}
 
-    # l - entry beak, straight slanted stem, clear exit tail to the right
+    # l - clean entry beak meeting a straight slanted stem and exit tail
     g = GlyphCanvas(s.advance)
-    _cstroke(g, s, [(236, 700), (334, 780), (376, 770), (306, 420), (262, 205),
-                    (240, 56), (308, 10), (462, 90)], ts=0.65, te=0.62)
+    _cstroke(g, s, [(238, 706), (312, 766), (366, 774)], ts=0.62, te=0.82)
+    _cstroke(g, s, [(366, 774), (308, 440), (262, 205),
+                    (240, 56), (308, 10), (462, 90)], ts=0.82, te=0.62)
     out["l"] = g
 
-    # b - entry beak, straight stem, same open cursive bowl as before
+    # b - clean entry beak, straight stem + lower curve, and overlapping upper bowl (zero self-intersection)
     g = GlyphCanvas(s.advance)
-    _cstroke(g, s, [(128, 706), (204, 780), (242, 770), (188, 520), (144, 290),
-                    (112, 100), (212, 6), (376, 78), (455, 255), (426, 445),
-                    (308, 518), (166, 420)], ts=0.65, te=0.75)
+    _cstroke(g, s, [(130, 710), (196, 768), (238, 774)], ts=0.62, te=0.82)
+    _cstroke(g, s, [(238, 774), (188, 520), (144, 290), (112, 100), (212, 6),
+                    (376, 78), (455, 255)], ts=0.82, te=0.75)
+    _cstroke(g, s, [(376, 78), (455, 255), (426, 445), (308, 518), (170, 424)], ts=0.75, te=0.72)
     out["b"] = g
 
-    # h - entry beak + straight stem; arch unchanged
+    # h - clean entry beak + straight stem; arch unchanged
     g = GlyphCanvas(s.advance)
-    _cstroke(g, s, [(124, 706), (200, 782), (238, 772), (190, 540), (138, 318), (94, 16)], ts=0.65, te=0.82)
+    _cstroke(g, s, [(126, 710), (192, 768), (234, 774)], ts=0.62, te=0.82)
+    _cstroke(g, s, [(234, 774), (190, 540), (138, 318), (94, 16)], ts=0.82, te=0.82)
     _cstroke(g, s, [(144, 290), (256, 495), (382, 526), (422, 410), (366, 118),
                     (396, 14), (524, 84)], ts=0.65, te=0.62)
     out["h"] = g
 
-    # k - entry beak + straight stem; ribbon knot unchanged
+    # k - clean entry beak + straight stem; ribbon knot split cleanly at the waist
     g = GlyphCanvas(s.advance)
-    _cstroke(g, s, [(118, 706), (194, 782), (232, 772), (184, 540), (132, 318), (88, 16)], ts=0.65, te=0.82)
+    _cstroke(g, s, [(120, 710), (186, 768), (228, 774)], ts=0.62, te=0.82)
+    _cstroke(g, s, [(228, 774), (184, 540), (132, 318), (88, 16)], ts=0.82, te=0.82)
     _cstroke(g, s, [(146, 265), (292, 488), (432, 524), (470, 435), (370, 310),
-                    (225, 255), (345, 165), (410, 22), (522, 86)], ts=0.68, te=0.62)
+                    (235, 255)], ts=0.68, te=0.82)
+    _cstroke(g, s, [(235, 255), (345, 165), (410, 22), (522, 86)], ts=0.82, te=0.62)
     out["k"] = g
 
     return out

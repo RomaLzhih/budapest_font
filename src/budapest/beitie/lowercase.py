@@ -79,12 +79,12 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     ax = SR - hv
     g.rect(SR - v, 0, SR, xh - 166)
     yt = ctrl_for(xh - 88, xh - 168, xh + ov * 0.6 - h * 0.5, "max")
-    stroke(g, [((aL + hv + 8, xh - 88), (aL + 98, yt), (ax, yt), (ax, xh - 168))], v, h, ts=1.2, span=0.2)
+    stroke(g, [((aL + hv + 8, xh - 88), (aL + 98, yt), (ax, yt), (ax, xh - 168))], v, h, ts=1.12, span=0.24)
     bt_ = xh * 0.565
     sv2, sh2 = v * 0.96, h * 0.98
     yb = -ov * 0.7 + sh2 * 0.5
     stroke(g, [((ax - 2, bt_), (aL + sv2 * 0.5, bt_ + 14), (aL + sv2 * 0.5, yb), (cx - 22, yb)),
-               ((cx - 22, yb), (ax - 46, yb), (ax - 8, 60), (ax, 136))], sv2, sh2, te=JT + 0.1, span=0.1)
+               ((cx - 22, yb), (ax - 62, yb), (ax - 12, 62), (ax, 136))], sv2, sh2, te=JT + 0.12, span=0.18)
     foot(g, SR - v, SR, 0, 0.0, e * 0.84)
     G["a"] = g
 
@@ -97,7 +97,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # ---------------------------------------------------------------- c
     g = GlyphCanvas(W)
-    arc(g, cx + 6, xh * 0.5, rx - hv, ry - h * 0.5, 36, 326, v, h, ts=1.3, te=1.0, span=0.12, cuts=[LEFT(OR - 26)])
+    arc(g, cx + 6, xh * 0.5, rx - hv, ry - h * 0.5, 38, 324, v, h, ts=1.14, te=1.0, span=0.22)
     G["c"] = g
 
     # ---------------------------------------------------------------- d
@@ -112,8 +112,8 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = GlyphCanvas(W)
     ey = xh * 0.525
     a0 = -math.degrees(math.asin((xh * 0.5 - (ey - hb * 0.5)) / (ry - h * 0.5)))
-    arc(g, cx, xh * 0.5, rx - hv, ry - h * 0.5, a0, 328, v, h, te=1.06, cuts=[LEFT(OR - 30)])
-    g.rect(OL + hv, ey - hb * 0.5, OR - hv * 0.7, ey + hb * 0.5)
+    arc(g, cx, xh * 0.5, rx - hv, ry - h * 0.5, a0, 326, v, h)
+    g.rect(OL + hv, ey - hb * 0.5, OR - hv * 0.35, ey + hb * 0.5)
     G["e"] = g
 
     # ---------------------------------------------------------------- f
@@ -121,7 +121,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     fx = cx - 38
     yc = ctrl_for(610, asc - 40, asc + ov * 0.4 - h * 0.5, "max")
     stroke(g, [((fx, 0), (fx, 250), (fx, 480), (fx, 610)),
-               ((fx, 610), (fx, yc), (fx + 112, yc), (fx + 240, asc - 40))], v, h, te=1.3, span=0.12,
+               ((fx, 610), (fx, yc), (fx + 112, yc), (fx + 240, asc - 40))], v, h, te=1.16, span=0.20,
            cuts=[LEFT(fx + 232)])
     g.rect(fx - hv - 108, xh - hb, fx + hv + 136, xh)
     bfoot(g, fx - hv, fx + hv, 0, 108, 108)
@@ -174,7 +174,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     j_turn = -70.0 if not bold else -36.0  # where the stem starts to turn: the bold needs more room
     j_pull = 0.0 if not bold else 26.0
     stroke(g, [((jx, xh), (jx, 260), (jx, 40), (jx, j_turn)),
-               ((jx, j_turn), (jx, yb), (cx - 6 - j_ext * 0.5 - j_pull, yb), (OL + 56 - j_ext, desc + 40))], v, h, te=1.3, span=0.1)
+               ((jx, j_turn), (jx, yb), (cx - 6 - j_ext * 0.5 - j_pull, yb), (OL + 56 - j_ext, desc + 40))], v, h, te=1.18, span=0.18)
     bflag(g, jx - hv, xh, 174 + j_ext)
     dot(g, jx - 2, 716)
     g.center_x_in_cell()
@@ -199,7 +199,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     lx = cx - 30
     yb = ctrl_for(190, 44, -ov * 0.6 + h * 0.5, "min")
     stroke(g, [((lx, asc), (lx, 560), (lx, 320), (lx, 190)),
-               ((lx, 190), (lx, yb), (lx + 96, yb), (lx + 222, 44))], v, h, te=1.32, span=0.1)
+               ((lx, 190), (lx, yb), (lx + 96, yb), (lx + 222, 44))], v, h, te=1.18, span=0.18)
     bflag(g, lx - hv, asc, 136)
     g.center_x_in_cell()
     G["l"] = g
@@ -280,7 +280,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     yb = ctrl_for(s_bot, 72, -ov * 0.7 + sh2 * 0.5, "min")
     stroke(g, [((sr - 8, xh - 76), (sr - 42, yt), (sl + 6, yt), (sl + 6, s_top)),
                ((sl + 6, s_top), (sl + 8, xh * s_k1), (sr - 4, xh * s_k2), (sr - 2, s_bot)),
-               ((sr - 2, s_bot), (sr, yb), (sl + 38, yb), (sl, 72))], sv2, sh2, ts=1.3, te=1.3, span=0.09)
+               ((sr - 2, s_bot), (sr, yb), (sl + 38, yb), (sl, 72))], sv2, sh2, ts=1.14, te=1.14, span=0.18)
     G["s"] = g
 
     # ---------------------------------------------------------------- t
@@ -288,7 +288,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     tx = cx - 44
     yb = ctrl_for(190, 46, -ov * 0.6 + h * 0.5, "min")
     stroke(g, [((tx, xh + 10), (tx, 420), (tx, 300), (tx, 190)),
-               ((tx, 190), (tx, yb), (tx + 98, yb), (tx + 228, 46))], v, h, te=1.32, span=0.12)
+               ((tx, 190), (tx, yb), (tx + 98, yb), (tx + 228, 46))], v, h, te=1.18, span=0.18)
     slope = 0.92
     g.polygon([(tx - hv - 56, xh - 6), (tx + hv, xh - 6 + (v + 56) * slope), (tx + hv, xh - 20), (tx - hv - 56, xh - 20)])
     g.rect(tx - hv - 116, xh - hb, tx + hv + 152, xh)
