@@ -41,16 +41,16 @@ def test_resolve_reports_all_missing(tmp_path, monkeypatch):  # Review Focus 3
     assert all(env in str(e.value) for env, _ in BEITIE_DONORS.values()) and "donors" in str(e.value)
 
 
-def test_check_original_donors(tmp_path, monkeypatch):  # Review Focus 3
+def test_check_plaque_donors(tmp_path, monkeypatch):  # Review Focus 3
     for name in ("DEFAULT_NF_REGULAR", "DEFAULT_NF_BOLD", "DEFAULT_NOTO_SANS_REG", "DEFAULT_NOTO_SANS_BOLD"):
         present = tmp_path / f"{name}.ttf"
         present.write_bytes(b"0")
         monkeypatch.setattr(merger, name, present)
     monkeypatch.setattr(merger, "DEFAULT_UKAI", tmp_path / "nowhere" / "ukai.ttc")
-    check_donors("original")  # UKai is optional, as it always was: the Italic then takes its Chinese from Noto
+    check_donors("plaque")  # UKai is optional, as it always was: the Italic then takes its Chinese from Noto
     monkeypatch.setattr(merger, "DEFAULT_NOTO_SANS_REG", tmp_path / "nowhere" / "NotoSansCJK-Medium.ttc")
     with pytest.raises(DonorNotFound) as e:
-        check_donors("original")
+        check_donors("plaque")
     assert "BUDAPEST_NOTO_MEDIUM" in str(e.value) and "NotoSansCJK-Medium.ttc" in str(e.value)
     assert "BUDAPEST_UKAI" not in str(e.value)
 

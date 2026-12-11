@@ -2,14 +2,14 @@
 """Build the Budapest Mono family into dist/ttf/ and dist/woff2/.
 
 The family has two members, each with four styles:
-  original  Budapest Mono          (BudapestMono-*.ttf)
+  plaque    Budapest Mono Plaque   (BudapestMonoPlaque-*.ttf)
   beitie    Budapest Mono Beitie   (BudapestMonoBeitie-*.ttf)
 
 By default builds both members complete (Latin + 2:1 Chinese CJK + 10,380+ Nerd
 Font v3 icons + 35+ programming ligatures) into dist/ttf/, plus lightweight
 Latin web fonts in dist/woff2/ for the browser specimen.
 
-  --member original|beitie|all   which member to build (default: all)
+  --member plaque|beitie|all     which member to build (default: all)
   --out-dir PATH                 write <PATH>/ttf and <PATH>/woff2 instead of dist/
   --lite                         skip CJK & Nerd Font merging for rapid Latin iteration
   --styles Regular Bold ...      only these styles
@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> None:
                 problems.append(str(exc))
         if problems:
             print("\n\n".join(problems))
-            print("\nNothing was built. Use --member original or --member beitie to build one member, or --lite for Latin only.")
+            print("\nNothing was built. Use --member plaque or --member beitie to build one member, or --lite for Latin only.")
             sys.exit(2)
 
     t0 = time.perf_counter()

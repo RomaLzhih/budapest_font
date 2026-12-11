@@ -1112,12 +1112,12 @@ class GlyphCanvas:
         thin_stem: float | None = None,
         start_cap: str = "butt",
         end_cap: str = "butt",
-        samples_per_seg: int = 16,
+        samples_per_seg: int = 32,
         taper_start: float = 1.0,
         taper_end: float = 1.0,
         taper_span: float = 0.22,
         closed: bool = False,
-        fit_tol: float = 0.85,
+        fit_tol: float = 0.45,
     ) -> None:
         """Expand a chain of cubic Bezier segments into minimal, G1-smooth contours.
 
@@ -1222,7 +1222,7 @@ class GlyphCanvas:
         taper_start: float = 1.0,
         taper_end: float = 1.0,
         taper_span: float = 0.22,
-        samples_per_seg: int = 16,
+        samples_per_seg: int = 32,
     ) -> None:
         segs = catmull_to_cubics(pts, tension=tension)
         self.stroke_cubic_chain(

@@ -49,17 +49,17 @@ def test_cell_overflow_and_italic_overflow(beitie_lite):
 
 def test_latin_glyph_names_on_a_shipped_font():
     # 458 minus nine native Powerline glyphs
-    assert len(qa.latin_glyph_names(TTFont(ROOT / "dist" / "ttf" / "BudapestMono-Regular.ttf"))) == 449
+    assert len(qa.latin_glyph_names(TTFont(ROOT / "dist" / "ttf" / "BudapestMonoPlaque-Regular.ttf"))) == 449
 
 
 @needs_raqm
-def test_shipped_originals_still_pass():
+def test_shipped_plaque_still_pass():
     for name in ("Regular", "Bold", "Italic", "BoldItalic"):
-        assert qa.audit_font(ROOT / "dist" / "ttf" / f"BudapestMono-{name}.ttf") == []
+        assert qa.audit_font(ROOT / "dist" / "ttf" / f"BudapestMonoPlaque-{name}.ttf") == []
 
 
 def test_qa_reports_missing_raqm(monkeypatch, capsys):  # Review Focus 4
     monkeypatch.setattr("PIL.features.check", lambda name: False)
     with pytest.raises(SystemExit) as e:
-        qa.main(["--member", "original"])
+        qa.main(["--member", "plaque"])
     assert e.value.code == 2 and "raqm" in capsys.readouterr().out

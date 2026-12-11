@@ -34,11 +34,11 @@ SYN_BLUE    = (166, 198, 235)
 BANNER      = BURGUNDY
 
 # --- family members -------------------------------------------------------
-# The constants above are the original member's. configure() points the module
+# The constants above are the Plaque member's. configure() points the module
 # at another member: its font files, its titles and (for Beitie) its palette.
-FONT_PREFIX = "BudapestMono"
+FONT_PREFIX = "BudapestMonoPlaque"
 OUT_PREFIX = ""
-TITLE = "BUDAPEST MONO"
+TITLE = "BUDAPEST MONO PLAQUE"
 SUBTITLE = "默认内置中英文严格 2:1 等宽（思源黑体正体 + 文鼎楷体斜体）· 10,380+ Nerd Font v3 图标"
 CARD1_TITLE = "01 · 四字重中英混排对比（正体黑体 · 斜体楷书）"
 
@@ -62,7 +62,7 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
     """Select the family member to render, and optionally where its fonts are and where the sheets go."""
     g = globals()
     g["FONT_PREFIX"] = MEMBERS[member]["Regular"].postscript_name.rsplit("-", 1)[0]
-    g["OUT_PREFIX"] = "" if member == "original" else f"{member}_"
+    g["OUT_PREFIX"] = "" if member == "plaque" else f"{member}_"
     if member == "beitie":
         g.update(BEITIE_THEME)
     if ttf_dir is not None:
@@ -73,7 +73,7 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
 
 def _parse_args(argv: list[str] | None, doc: str) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=doc)
-    ap.add_argument("--member", choices=sorted(MEMBERS), default="original", help="family member to render (default: original)")
+    ap.add_argument("--member", choices=sorted(MEMBERS), default="plaque", help="family member to render (default: plaque)")
     ap.add_argument("--ttf-dir", type=Path, default=None, help="folder with the member's .ttf files (default: dist/ttf)")
     ap.add_argument("--out-dir", type=Path, default=None, help="folder for the PNG sheets (default: specimen/renders)")
     return ap.parse_args(argv)

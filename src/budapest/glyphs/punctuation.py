@@ -82,17 +82,24 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g.ring(R - pr, pr, pr, pr * 1.08, v * 0.68, h * 0.85, k=0.57)
     glyphs["percent"] = g
 
-    # & (ampersand) — classic Viennese humanist ampersand
+    # & (ampersand) — classic Viennese humanist ampersand (split cleanly across top loop, zero self-intersection)
     g = GlyphCanvas(s.advance)
+    amp_top = ((L + 80, 565), (L + 82, cap + ov), (cx + 95, cap + ov), (cx + 92, 565))
     g.stroke_cubic_chain(
         [
             ((R + 10, 16), (cx + 95, 115), (L + 75, 420), (L + 80, 565)),
-            ((L + 80, 565), (L + 82, cap + ov), (cx + 95, cap + ov), (cx + 92, 565)),
+            amp_top,
+        ],
+        v * 0.86, h * 0.94, start_cap="soft", end_cap="butt",
+    )
+    g.stroke_cubic_chain(
+        [
+            amp_top,
             ((cx + 92, 565), (cx + 88, 430), (L + 8, 340), (L + 8, 178)),
             ((L + 8, 178), (L + 8, -ov), (cx + 55, -ov), (cx + 120, 90)),
             ((cx + 120, 90), (R - 18, 180), (R - 8, 285), (R + 6, 360)),
         ],
-        v * 0.86, h * 0.94, start_cap="soft", end_cap="soft",
+        v * 0.86, h * 0.94, start_cap="butt", end_cap="soft",
     )
     glyphs["ampersand"] = g
 

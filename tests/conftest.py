@@ -16,9 +16,15 @@ from helpers import build_lite  # noqa: E402
 
 
 @pytest.fixture(scope="session")
-def original_lite(tmp_path_factory) -> dict:
-    """The original member's four Latin-only fonts, built once from the working tree."""
-    return build_lite("original", tmp_path_factory.mktemp("original_lite"))
+def plaque_lite(tmp_path_factory) -> dict:
+    """The Plaque member's four Latin-only fonts, built once from the working tree."""
+    return build_lite("plaque", tmp_path_factory.mktemp("plaque_lite"))
+
+
+@pytest.fixture(scope="session")
+def original_lite(plaque_lite) -> dict:
+    """Backwards-compatible alias for plaque_lite."""
+    return plaque_lite
 
 
 @pytest.fixture(scope="session")

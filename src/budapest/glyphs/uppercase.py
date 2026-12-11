@@ -65,12 +65,12 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     flare(L + v * 0.5, 0, sf * 1.1, v * 0.5, top=False)
     glyphs["B"] = g
 
-    # C — full-width humanist oval arc with delicate engraved upper finial
+    # C — full-width humanist oval arc with smooth soft-capped terminals
     g = GlyphCanvas(s.advance)
     rx = (R - L) * 0.5
     ry = cap * 0.5 + ov
-    g.stroke_arc(cx, cap * 0.5, rx - v * 0.5, ry - h * 0.5, 38, 322, v, h, start_cap="butt", end_cap="butt")
-    g.rect(R - 72, cap - 158, R - 26, cap - 42)
+    g.stroke_arc(cx, cap * 0.5, rx - v * 0.5, ry - h * 0.5, 36, 324, v, h, start_cap="soft", end_cap="soft")
+    g.center_x_in_cell()
     glyphs["C"] = g
 
     # D — crisp stem with engraved left serifs + sweeping full-height oval bowl
@@ -107,14 +107,12 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g.arm_flare(R, cap, h, direction="down", side="right", width=52, drop=106)
     glyphs["F"] = g
 
-    # G — oval bowl + engraved upper finial + crisp horizontal spur
+    # G — smooth oval bowl + crisp flush crossbar
     g = GlyphCanvas(s.advance)
     rx = (R - L) * 0.5
     ry = cap * 0.5 + ov
-    g.stroke_arc(cx, cap * 0.5, rx - v * 0.5, ry - h * 0.5, 42, 355, v, h)
-    g.rect(R - v, 0, R, cap * 0.44)
-    g.rect(cx + 4, cap * 0.44 - h, R + 16, cap * 0.44)
-    g.rect(R - 72, cap - 162, R - 26, cap - 44)
+    g.stroke_arc(cx, cap * 0.5, rx - v * 0.5, ry - h * 0.5, 38, 356, v, h, start_cap="soft", end_cap="butt")
+    g.rect(cx + 4, cap * 0.44 - h, R - v * 0.25, cap * 0.44)
     glyphs["G"] = g
 
     # H — balanced twin stems with engraved flares
@@ -220,9 +218,9 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     rx = (R - L) * 0.5
     ry = cap * 0.5 + ov
     g.ring(cx, cap * 0.5, rx, ry, v, h, k=k)
-    g.stroke_catmull(
-        [(cx - 12, 92), (cx + 102, 42), (cx + 180, -58), (R - 22, -48)],
-        v * 0.78, h * 0.96, start_cap="soft", end_cap="soft", taper_end=0.68,
+    g.stroke_cubic_chain(
+        [((cx - 8, 92), (cx + 96, 62), (cx + 150, -48), (R - 20, -46))],
+        v * 0.78, h * 0.94, start_cap="soft", end_cap="soft", taper_end=0.72,
     )
     glyphs["Q"] = g
 
@@ -236,9 +234,9 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     bcy = (split + h * 0.5 + cap - h * 0.5) * 0.5
     bry = (cap - split - h) * 0.5
     g.stroke_arc(bx, bcy, max(R - bx - v * 0.5, 70), bry, -90, 90, v, h)
-    g.stroke_catmull(
-        [(cx + 16, split + h * 0.3), (R - 92, split * 0.55), (R - 56, 38), (R - 30, 12)],
-        v * 0.95, h, start_cap="butt", end_cap="soft", taper_end=0.72,
+    g.stroke_cubic_chain(
+        [((cx + 18, split + h * 0.25), (R - 94, split * 0.55), (R - 72, 60), (R - 30, 14))],
+        v * 0.95, h, start_cap="butt", end_cap="soft", taper_end=0.78,
     )
     flare(L + v * 0.5, cap, sf * 1.1, v * 0.5, top=True)
     flare(L + v * 0.5, 0, sf * 1.1, sf * 1.35, top=False)
@@ -248,11 +246,15 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = GlyphCanvas(s.advance)
     sl = L + v * 0.5
     sr = R - v * 0.5
+    s_top = cap - 166 if not s.is_bold else cap - 188
+    s_bot = 176.0 if not s.is_bold else 198.0
+    yt_S = cap + ov - h * 0.46
+    yb_S = -ov + h * 0.46
     g.stroke_cubic_chain(
         [
-            ((sr - 10, cap - 92), (sr - 52, cap + ov - h * 0.42), (sl + 10, cap + ov - h * 0.42), (sl + 10, cap - 154)),
-            ((sl + 10, cap - 154), (sl + 12, cap * 0.53), (sr - 6, cap * 0.55), (sr - 4, 168)),
-            ((sr - 4, 168), (sr - 2, -ov + h * 0.42), (sl + 48, -ov + h * 0.42), (sl + 2, 92)),
+            ((sr - 14, cap - 98), (sr - 58, yt_S), (sl + 12, yt_S), (sl + 12, s_top)),
+            ((sl + 12, s_top), (sl + 14, cap * 0.53), (sr - 8, cap * 0.55), (sr - 6, s_bot)),
+            ((sr - 6, s_bot), (sr - 4, yb_S), (sl + 56, yb_S), (sl + 6, 98)),
         ],
         v * 0.96, h * 0.96, start_cap="soft", end_cap="soft",
     )

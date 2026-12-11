@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automated font quality assurance for Budapest Mono (Latin + 2:1 CJK + Nerd Font v3).
 
-  --member original|beitie|all   which family member to audit (default: all)
+  --member plaque|beitie|all     which family member to audit (default: all)
   --ttf-dir PATH                 where the .ttf files are (default: dist/ttf)
 """
 
@@ -142,7 +142,7 @@ def italic_overflow(font: TTFont, advance: int = 600 * UPM_SCALE) -> tuple[float
     return (left / UPM_SCALE, right / UPM_SCALE)
 
 
-def audit_font(ttf_path: Path, expected_adv: int = 600 * UPM_SCALE, member: str = "original") -> list[str]:
+def audit_font(ttf_path: Path, expected_adv: int = 600 * UPM_SCALE, member: str = "plaque") -> list[str]:
     errors: list[str] = []
     font = TTFont(str(ttf_path))
 

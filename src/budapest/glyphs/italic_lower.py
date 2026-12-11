@@ -40,18 +40,19 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
             tension=tension,
         )
 
-    # a — single-story cursive oval + upward exit flick
+    # a — single-story cursive oval + upward exit flick (split cleanly, zero self-intersection)
     g = GlyphCanvas(s.advance)
-    cstroke(g, [(442, 445), (350, 535), (200, 495), (108, 315), (116, 125),
-                (220, 6), (355, 76), (446, 336), (478, 515)], ts=0.78, te=0.78)
+    cstroke(g, [(464, 462), (350, 535), (200, 495), (108, 315), (116, 125),
+                (220, 6), (355, 76), (446, 336)], ts=0.76, te=0.78)
     cstroke(g, [(478, 515), (430, 295), (392, 94), (425, 10), (522, 68)], ts=0.85, te=0.62)
     glyphs["a"] = g
 
-    # b — looped tall ascender + open cursive bowl
+    # b — looped tall ascender + open cursive bowl (split at loop apex & bottom, zero self-intersection)
     g = GlyphCanvas(s.advance)
-    cstroke(g, [(140, 500), (255, 685), (320, 795), (262, 812), (192, 675),
-                (142, 375), (108, 92), (212, 6), (376, 78), (455, 255),
-                (426, 445), (308, 518), (166, 420)], ts=0.65, te=0.75)
+    cstroke(g, [(140, 500), (255, 685), (320, 795), (262, 812), (192, 675)], ts=0.65, te=0.82)
+    cstroke(g, [(262, 812), (192, 675), (142, 375), (108, 92), (212, 6),
+                (376, 78), (455, 255)], ts=0.80, te=0.75)
+    cstroke(g, [(376, 78), (455, 255), (426, 445), (308, 518), (170, 424)], ts=0.75, te=0.72)
     glyphs["b"] = g
 
     # c — sweeping open crescent with upward exit
@@ -67,10 +68,10 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     cstroke(g, [(518, 798), (465, 520), (400, 108), (428, 10), (528, 72)], ts=0.78, te=0.62)
     glyphs["d"] = g
 
-    # e — open calligraphic loop with smooth exit
+    # e — open calligraphic loop with smooth exit (split cleanly, zero self-intersection)
     g = GlyphCanvas(s.advance)
-    cstroke(g, [(120, 232), (312, 294), (458, 404), (432, 522), (295, 532),
-                (142, 415), (102, 198), (166, 26), (326, 8), (492, 90)], ts=0.72, te=0.62)
+    cstroke(g, [(124, 234), (312, 294), (458, 404), (432, 522), (295, 532), (142, 415)], ts=0.72, te=0.78)
+    cstroke(g, [(295, 532), (142, 415), (102, 198), (166, 26), (326, 8), (492, 90)], ts=0.78, te=0.62)
     glyphs["e"] = g
 
     # f — iconic sweeping cursive f extending cleanly above & below baseline
@@ -80,19 +81,19 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     cstroke(g, [(142, 496), (325, 514), (470, 524)], ts=0.72, te=0.72)
     glyphs["f"] = g
 
-    # g — cursive oval + graceful closed descender ribbon loop
+    # g — cursive oval + graceful closed descender ribbon loop (split cleanly, zero self-intersection)
     g = GlyphCanvas(s.advance)
-    cstroke(g, [(450, 445), (355, 535), (205, 495), (116, 315), (130, 128),
-                (240, 22), (376, 105), (456, 360), (482, 516)], ts=0.75, te=0.78)
-    cstroke(g, [(482, 516), (425, 220), (365, -72), (265, -206), (132, -196),
-                (102, -104), (215, -34), (500, 96)], ts=0.85, te=0.60)
+    cstroke(g, [(468, 462), (355, 535), (205, 495), (116, 315), (130, 128),
+                (240, 22), (376, 105), (456, 360)], ts=0.75, te=0.78)
+    cstroke(g, [(482, 516), (425, 220), (365, -72), (265, -206), (132, -196)], ts=0.85, te=0.78)
+    cstroke(g, [(265, -206), (132, -196), (102, -104), (215, -34), (500, 96)], ts=0.78, te=0.60)
     glyphs["g"] = g
     glyphs["g.ss03"] = g.copy()
 
-    # h — looped tall ascender + flowing arch & exit flick
+    # h — looped tall ascender + flowing arch & exit flick (split at loop apex)
     g = GlyphCanvas(s.advance)
-    cstroke(g, [(132, 512), (255, 704), (316, 804), (254, 814), (192, 662),
-                (138, 318), (94, 16)], ts=0.65, te=0.82)
+    cstroke(g, [(132, 512), (255, 704), (316, 804), (254, 814), (192, 662)], ts=0.65, te=0.82)
+    cstroke(g, [(254, 814), (192, 662), (138, 318), (94, 16)], ts=0.80, te=0.82)
     cstroke(g, [(144, 290), (256, 495), (382, 526), (422, 410), (366, 118),
                 (396, 14), (524, 84)], ts=0.65, te=0.62)
     glyphs["h"] = g
@@ -113,16 +114,17 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # k — looped tall ascender + charming cursive ribbon knot & exit flick
     g = GlyphCanvas(s.advance)
-    cstroke(g, [(126, 512), (248, 704), (308, 804), (248, 814), (186, 662),
-                (132, 318), (88, 16)], ts=0.65, te=0.82)
+    cstroke(g, [(126, 512), (248, 704), (308, 804), (248, 814), (186, 662)], ts=0.65, te=0.82)
+    cstroke(g, [(248, 814), (186, 662), (132, 318), (88, 16)], ts=0.80, te=0.82)
     cstroke(g, [(146, 265), (292, 488), (432, 524), (470, 435), (370, 310),
-                (225, 255), (345, 165), (410, 22), (522, 86)], ts=0.68, te=0.62)
+                (235, 255)], ts=0.68, te=0.82)
+    cstroke(g, [(235, 255), (345, 165), (410, 22), (522, 86)], ts=0.82, te=0.62)
     glyphs["k"] = g
 
     # l — tall calligraphic loop descending to smooth exit flick
     g = GlyphCanvas(s.advance)
-    cstroke(g, [(165, 505), (296, 696), (358, 805), (294, 814), (232, 672),
-                (172, 294), (168, 74), (245, 8), (425, 90)], ts=0.65, te=0.62)
+    cstroke(g, [(165, 505), (296, 696), (358, 805), (294, 814), (232, 672)], ts=0.65, te=0.82)
+    cstroke(g, [(294, 814), (232, 672), (172, 294), (168, 74), (245, 8), (425, 90)], ts=0.80, te=0.62)
     glyphs["l"] = g
 
     # m — three fluid cursive arches
@@ -138,10 +140,12 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     cstroke(g, [(148, 290), (256, 495), (378, 526), (418, 414), (362, 118), (392, 14), (524, 84)], ts=0.65, te=0.62)
     glyphs["n"] = g
 
-    # o — tilted calligraphic oval with subtle top finial
+    # o — tilted calligraphic oval (two smoothly overlapping halves, zero closure bump)
     g = GlyphCanvas(s.advance)
-    cstroke(g, [(358, 528), (205, 492), (108, 310), (124, 114), (246, 8),
-                (398, 56), (478, 236), (458, 438), (358, 528)], ts=0.82, te=0.82)
+    cstroke(g, [(398, 494), (358, 528), (205, 492), (108, 310), (124, 114),
+                (246, 8), (398, 56)], ts=0.78, te=0.78)
+    cstroke(g, [(246, 8), (398, 56), (478, 236), (458, 438), (358, 528),
+                (205, 492)], ts=0.78, te=0.78)
     glyphs["o"] = g
 
     # p — slanted descender + flowing cursive bowl
@@ -153,8 +157,8 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # q — cursive oval + descender with subtle upward right flick
     g = GlyphCanvas(s.advance)
-    cstroke(g, [(448, 444), (354, 534), (204, 494), (112, 312), (122, 122),
-                (232, 12), (374, 92), (456, 355), (482, 515)], ts=0.75, te=0.78)
+    cstroke(g, [(468, 462), (354, 534), (204, 494), (112, 312), (122, 122),
+                (232, 12), (374, 92), (456, 355)], ts=0.75, te=0.78)
     cstroke(g, [(482, 515), (420, 180), (344, -202), (455, -145)], ts=0.84, te=0.62)
     glyphs["q"] = g
 
@@ -203,12 +207,12 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     cstroke(g, [(482, 488), (315, 265), (116, 14)], ts=0.72, te=0.72)
     glyphs["x"] = g
 
-    # y — cursive u-cup flowing into closed descender ribbon loop
+    # y — cursive u-cup flowing into closed descender ribbon loop (split cleanly)
     g = GlyphCanvas(s.advance)
     cstroke(g, [(102, 418), (184, 520), (154, 204), (174, 44), (276, 14),
                 (396, 150), (470, 516)], ts=0.65, te=0.78)
-    cstroke(g, [(470, 516), (412, 200), (346, -80), (246, -206), (124, -196),
-                (100, -106), (210, -34), (496, 96)], ts=0.82, te=0.60)
+    cstroke(g, [(470, 516), (412, 200), (346, -80), (246, -206), (124, -196)], ts=0.82, te=0.78)
+    cstroke(g, [(246, -206), (124, -196), (100, -106), (210, -34), (496, 96)], ts=0.78, te=0.60)
     glyphs["y"] = g
 
     # z — graceful cursive z with sweeping bottom tail

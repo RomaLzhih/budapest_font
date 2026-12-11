@@ -40,23 +40,27 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     def _right_bowl(g_: GlyphCanvas, x_stem_in: float, x_right: float, y0: float, y1: float) -> None:
         cy_b = (y0 + y1) * 0.5
         xr_c = x_right - hv * 0.96
+        top_y = y1 + ov - h * 0.48
+        bot_y = y0 - ov + h * 0.48
         g_.stroke_cubic_chain(
             [
-                ((x_stem_in, y1 - 85), (x_stem_in + 46, y1 + ov - h * 0.45), (xr_c, y1 + ov - h * 0.45), (xr_c, cy_b)),
-                ((xr_c, cy_b), (xr_c, y0 - ov + h * 0.45), (x_stem_in + 46, y0 - ov + h * 0.45), (x_stem_in, y0 + 85)),
+                ((x_stem_in, y1 - 92), (x_stem_in + 62, top_y), (xr_c, top_y), (xr_c, cy_b)),
+                ((xr_c, cy_b), (xr_c, bot_y), (x_stem_in + 62, bot_y), (x_stem_in, y0 + 92)),
             ],
-            v * 0.96, h * 0.96,
+            v * 0.96, h * 0.96, taper_start=0.80, taper_end=0.80, taper_span=0.14,
         )
 
     def _left_bowl(g_: GlyphCanvas, x_left: float, x_stem_in: float, y0: float, y1: float) -> None:
         cy_b = (y0 + y1) * 0.5
         xl_c = x_left + hv * 0.96
+        top_y = y1 + ov - h * 0.48
+        bot_y = y0 - ov + h * 0.48
         g_.stroke_cubic_chain(
             [
-                ((x_stem_in, y1 - 85), (x_stem_in - 46, y1 + ov - h * 0.45), (xl_c, y1 + ov - h * 0.45), (xl_c, cy_b)),
-                ((xl_c, cy_b), (xl_c, y0 - ov + h * 0.45), (x_stem_in - 46, y0 - ov + h * 0.45), (x_stem_in, y0 + 85)),
+                ((x_stem_in, y1 - 92), (x_stem_in - 62, top_y), (xl_c, top_y), (xl_c, cy_b)),
+                ((xl_c, cy_b), (xl_c, bot_y), (x_stem_in - 62, bot_y), (x_stem_in, y0 + 92)),
             ],
-            v * 0.96, h * 0.96,
+            v * 0.96, h * 0.96, taper_start=0.80, taper_end=0.80, taper_span=0.14,
         )
 
     # a — balanced two-story humanist 'a' strictly inside [L, R]
@@ -64,16 +68,17 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     stem_x = R - hv - 6
     g.rect(stem_x - hv, 0, stem_x + hv, xh - 172)
     g.stroke_cubic_chain(
-        [((L + hv + 10, xh - 78), (L + 98, xh + ov - h * 0.35), (stem_x, xh + ov - h * 0.35), (stem_x, xh - 172))],
+        [((L + hv + 12, xh - 82), (L + hv + 58, xh + ov - h * 0.42), (stem_x, xh + ov - h * 0.42), (stem_x, xh - 172))],
         v, h, start_cap="soft", end_cap="butt",
     )
     bowl_top = xh * 0.56
+    bowl_bot = -ov + h * 0.46
     g.stroke_cubic_chain(
         [
-            ((stem_x - 2, bowl_top), (L + hv, bowl_top + 16), (L + hv, -ov + h * 0.4), (cx - 14, -ov + h * 0.4)),
-            ((cx - 14, -ov + h * 0.4), (stem_x - 42, -ov + h * 0.4), (stem_x - 8, 56), (stem_x, 128)),
+            ((stem_x - 2, bowl_top), (L + hv, bowl_top + 14), (L + hv, bowl_bot), (cx - 16, bowl_bot)),
+            ((cx - 16, bowl_bot), (stem_x - 58, bowl_bot), (stem_x - 10, 62), (stem_x, 134)),
         ],
-        v * 0.95, h * 0.96,
+        v * 0.95, h * 0.96, taper_end=0.80, taper_span=0.16,
     )
     flare(stem_x, 0, hv, hv + 10, top=False)
     glyphs["a"] = g
@@ -134,10 +139,10 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     u_cy = 420.0
     u_ry = 150.0
     g.ring(u_cx, u_cy, u_rx, u_ry, v * 0.86, h * 0.86, k=0.575)
-    # Crisp upper-right ear ending cleanly inside R
+    # Crisp upper-right ear ending cleanly inside R (smooth curve, zero self-intersection)
     g.stroke_cubic_chain(
-        [((u_cx + u_rx * 0.62, 520), (u_cx + u_rx * 0.94, xh + 2), (R - 56, xh + 4), (R - 36, xh - 14))],
-        v * 0.72, h * 0.86, end_cap="soft",
+        [((u_cx + u_rx * 0.52, 526), (u_cx + u_rx * 0.84, xh - 4), (R - 64, xh - 2), (R - 36, xh - 8))],
+        v * 0.72, h * 0.80, end_cap="soft",
     )
     # Clean left neck curving seamlessly into the top of the lower loop!
     g.stroke_cubic_chain(
@@ -295,8 +300,8 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     rx_s = L + 92 + hv
     g.rect(rx_s - hv, 0, rx_s + hv, xh)
     g.stroke_cubic_chain(
-        [((rx_s, xh - 160), (rx_s + 22, xh + ov - h * 0.25), (R - 108, xh + ov - h * 0.25), (R - 72, xh - 38))],
-        v, h, start_cap="butt", end_cap="soft",
+        [((rx_s, xh - 165), (rx_s + 36, xh + ov - h * 0.36), (R - 104, xh + ov - h * 0.36), (R - 72, xh - 42))],
+        v, h, start_cap="butt", end_cap="soft", taper_start=0.80, taper_span=0.18,
     )
     g.wedge_top_left(rx_s - hv, xh, 64, drop=76)
     flare(rx_s, 0, 96, 134, top=False)
@@ -307,11 +312,17 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = GlyphCanvas(s.advance)
     sl = L + hv
     sr = R - hv
+    s_top = xh - 134 if not s.is_bold else xh - 154
+    s_bot = 142.0 if not s.is_bold else 160.0
+    s_k1 = 0.51 if not s.is_bold else 0.47
+    s_k2 = 0.55 if not s.is_bold else 0.59
+    yt_s = xh + ov - h * 0.46
+    yb_s = -ov + h * 0.46
     g.stroke_cubic_chain(
         [
-            ((sr - 8, xh - 72), (sr - 42, xh + ov - h * 0.42), (sl + 6, xh + ov - h * 0.42), (sl + 6, xh - 124)),
-            ((sl + 6, xh - 124), (sl + 8, xh * 0.52), (sr - 4, xh * 0.54), (sr - 2, 134)),
-            ((sr - 2, 134), (sr, -ov + h * 0.42), (sl + 38, -ov + h * 0.42), (sl, 68)),
+            ((sr - 10, xh - 76), (sr - 50, yt_s), (sl + 10, yt_s), (sl + 10, s_top)),
+            ((sl + 10, s_top), (sl + 12, xh * s_k1), (sr - 6, xh * s_k2), (sr - 4, s_bot)),
+            ((sr - 4, s_bot), (sr - 2, yb_s), (sl + 46, yb_s), (sl + 2, 74)),
         ],
         v * 0.96, h * 0.96, start_cap="soft", end_cap="soft",
     )
@@ -336,12 +347,13 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     x1 = stem_L + hv
     x2 = R - 10 - hv
     g.rect(R - 10 - v, 0, R - 10, xh)
+    u_spring = 154.0 if not s.is_bold else 168.0
     g.stroke_cubic_chain(
         [
-            ((x1, xh), (x1, 340), (x1, 220), (x1, 148)),
-            ((x1, 148), (x1 + 12, -ov + h * 0.3), (x2 - 16, -ov + h * 0.3), (x2, 148)),
+            ((x1, xh), (x1, 340), (x1, 220), (x1, u_spring)),
+            ((x1, u_spring), (x1 + 18, -ov + h * 0.38), (x2 - 22, -ov + h * 0.38), (x2, u_spring)),
         ],
-        v, h,
+        v, h, taper_end=0.80, taper_span=0.16,
     )
     g.wedge_top_left(stem_L, xh, wr)
     g.wedge_top_left(R - 10 - v, xh, wr)

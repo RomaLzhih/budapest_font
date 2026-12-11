@@ -67,8 +67,8 @@ class StyleConfig:
     strikeout_pos: int = 300
     strikeout_thickness: int = 56
 
-    # Which family member draws this style: "original" or "beitie" (see MEMBERS)
-    design: str = "original"
+    # Which family member draws this style: "plaque" or "beitie" (see MEMBERS)
+    design: str = "plaque"
 
     @property
     def slant_tan(self) -> float:
@@ -108,11 +108,11 @@ class StyleConfig:
         return 305.0
 
 
-STYLES: dict[str, StyleConfig] = {
+PLAQUE_STYLES: dict[str, StyleConfig] = {
     "Regular": StyleConfig(
-        family_name="Budapest Mono",
+        family_name="Budapest Mono Plaque",
         style_name="Regular",
-        postscript_name="BudapestMono-Regular",
+        postscript_name="BudapestMonoPlaque-Regular",
         weight_class=400,
         is_bold=False,
         is_italic=False,
@@ -134,9 +134,9 @@ STYLES: dict[str, StyleConfig] = {
         strikeout_thickness=64,
     ),
     "Bold": StyleConfig(
-        family_name="Budapest Mono",
+        family_name="Budapest Mono Plaque",
         style_name="Bold",
-        postscript_name="BudapestMono-Bold",
+        postscript_name="BudapestMonoPlaque-Bold",
         weight_class=700,
         is_bold=True,
         is_italic=False,
@@ -158,9 +158,9 @@ STYLES: dict[str, StyleConfig] = {
         strikeout_thickness=82,
     ),
     "Italic": StyleConfig(
-        family_name="Budapest Mono",
+        family_name="Budapest Mono Plaque",
         style_name="Italic",
-        postscript_name="BudapestMono-Italic",
+        postscript_name="BudapestMonoPlaque-Italic",
         weight_class=400,
         is_bold=False,
         is_italic=True,
@@ -182,9 +182,9 @@ STYLES: dict[str, StyleConfig] = {
         strikeout_thickness=62,
     ),
     "BoldItalic": StyleConfig(
-        family_name="Budapest Mono",
+        family_name="Budapest Mono Plaque",
         style_name="Bold Italic",
-        postscript_name="BudapestMono-BoldItalic",
+        postscript_name="BudapestMonoPlaque-BoldItalic",
         weight_class=700,
         is_bold=True,
         is_italic=True,
@@ -206,6 +206,8 @@ STYLES: dict[str, StyleConfig] = {
         strikeout_thickness=80,
     ),
 }
+
+STYLES: dict[str, StyleConfig] = PLAQUE_STYLES
 
 
 # ---------------------------------------------------------------------------
@@ -241,6 +243,6 @@ BEITIE_STYLES: dict[str, StyleConfig] = {
 
 # Family members by name. Scripts take `--member` and look their styles up here.
 MEMBERS: dict[str, dict[str, StyleConfig]] = {
-    "original": STYLES,
+    "plaque": PLAQUE_STYLES,
     "beitie": BEITIE_STYLES,
 }

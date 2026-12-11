@@ -61,8 +61,8 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     sr = R - v * 0.5
     g.stroke_cubic_chain(
         [
-            ((sl + 6, cap - 175), (sl + 12, cap + ov - h * 0.4), (sr - 4, cap + ov - h * 0.4), (sr - 2, cap - 195)),
-            ((sr - 2, cap - 195), (sr - 2, cap - 340), (sl + 115, 195), (sl + 2, h * 0.7)),
+            ((sl + 8, cap - 178), (sl + 16, cap + ov - h * 0.44), (sr - 6, cap + ov - h * 0.44), (sr - 2, cap - 198)),
+            ((sr - 2, cap - 198), (sr - 2, cap - 342), (sl + 105, 185), (L + v * 0.44, h * 0.42)),
         ],
         v * 0.96, h * 0.98, start_cap="soft", end_cap="butt",
     )
@@ -75,15 +75,15 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     mid_y = cap * 0.535
     g.stroke_cubic_chain(
         [
-            ((sl + 16, cap - 126), (sl + 62, cap + ov - h * 0.4), (sr - 12, cap + ov - h * 0.4), (sr - 12, cap - 165)),
-            ((sr - 12, cap - 165), (sr - 12, mid_y + 10), (cx + 10, mid_y), (cx - 48, mid_y)),
+            ((sl + 18, cap - 130), (sl + 66, cap + ov - h * 0.46), (sr - 14, cap + ov - h * 0.46), (sr - 14, cap - 172)),
+            ((sr - 14, cap - 172), (sr - 14, mid_y + 16), (cx + 12, mid_y), (cx - 48, mid_y)),
         ],
         v * 0.94, h * 0.96, start_cap="soft", end_cap="butt",
     )
     g.stroke_cubic_chain(
         [
-            ((cx - 48, mid_y), (cx + 28, mid_y), (sr, mid_y - 32), (sr, mid_y * 0.48)),
-            ((sr, mid_y * 0.48), (sr, -ov + h * 0.4), (sl + 48, -ov + h * 0.4), (sl + 4, 136)),
+            ((cx - 48, mid_y), (cx + 28, mid_y), (sr, mid_y - 38), (sr, mid_y * 0.48)),
+            ((sr, mid_y * 0.48), (sr, -ov + h * 0.46), (sl + 52, -ov + h * 0.46), (sl + 8, 138)),
         ],
         v * 0.98, h * 0.98, start_cap="butt", end_cap="soft",
     )
@@ -103,11 +103,11 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = GlyphCanvas(s.advance)
     g.rect(L + 22, cap - h, R - 8, cap)
     g.arm_flare(R - 8, cap, h, direction="down", side="right", width=48, drop=92)
-    g.rect(L + 22, cap * 0.48, L + 22 + v * 0.92, cap)
+    g.rect(L + 22, cap * 0.49 - h * 0.32, L + 22 + v * 0.92, cap)
     g.stroke_cubic_chain(
         [
-            ((L + 26 + v * 0.45, cap * 0.50), (cx - 10, cap * 0.58), (sr, cap * 0.54), (sr, 224)),
-            ((sr, 224), (sr, -ov + h * 0.4), (sl + 46, -ov + h * 0.4), (sl + 2, 128)),
+            ((L + 22 + v * 0.46, cap * 0.50), (cx - 10, cap * 0.58), (sr, cap * 0.54), (sr, 224)),
+            ((sr, 224), (sr, -ov + h * 0.46), (sl + 52, -ov + h * 0.46), (sl + 6, 132)),
         ],
         v * 0.96, h * 0.98, start_cap="butt", end_cap="soft",
     )
@@ -121,7 +121,7 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g.ring(cx, bowl_cy, bowl_rx, bowl_ry, v * 0.96, h * 0.96, k=k)
     g.stroke_cubic_chain(
         [
-            ((L + v * 0.48, bowl_cy + 30), (L + v * 0.45, 510), (cx - 10, cap + ov), (R - 44, cap - 34)),
+            ((L + v * 0.48, bowl_cy), (L + v * 0.48, 515), (cx - 10, cap + ov), (R - 44, cap - 34)),
         ],
         v * 0.96, h * 0.96, start_cap="butt", end_cap="soft",
     )
@@ -156,7 +156,7 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g.ring(cx, bowl_cy, bowl_rx, bowl_ry, v * 0.96, h * 0.96, k=k)
     g.stroke_cubic_chain(
         [
-            ((R - v * 0.48, bowl_cy - 30), (R - v * 0.45, 210), (cx + 10, -ov), (L + 44, 34)),
+            ((R - v * 0.48, bowl_cy), (R - v * 0.48, 205), (cx + 10, -ov), (L + 44, 34)),
         ],
         v * 0.96, h * 0.96, start_cap="butt", end_cap="soft",
     )

@@ -1,16 +1,18 @@
-"""The family has two members; the original's style table is left exactly as it was."""
+"""The family has two members: Plaque and Beitie."""
 
 from __future__ import annotations
 
 import pytest
 
-from budapest.metrics import BEITIE_STYLES, MEMBERS, STYLES
+from budapest.metrics import BEITIE_STYLES, MEMBERS, PLAQUE_STYLES, STYLES
 
 
-def test_original_untouched():
-    assert MEMBERS["original"] is STYLES and list(MEMBERS) == ["original", "beitie"]
-    assert all(s.design == "original" for s in STYLES.values())
-    assert (STYLES["Regular"].v_stem, STYLES["Regular"].h_stem) == (98.0, 84.0)
+def test_plaque_member():
+    assert MEMBERS["plaque"] is PLAQUE_STYLES is STYLES and list(MEMBERS) == ["plaque", "beitie"]
+    assert all(s.design == "plaque" for s in PLAQUE_STYLES.values())
+    assert (PLAQUE_STYLES["Regular"].v_stem, PLAQUE_STYLES["Regular"].h_stem) == (98.0, 84.0)
+    for key, s in PLAQUE_STYLES.items():
+        assert s.family_name == "Budapest Mono Plaque" and s.postscript_name == "BudapestMonoPlaque-" + key
 
 
 @pytest.mark.parametrize(

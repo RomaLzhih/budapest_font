@@ -8,14 +8,14 @@ This repository contains the design and build system for **Budapest Mono**, a co
 
 All design decisions below were iteratively reviewed and confirmed with the author (including real-terminal testing):
 
-### Single Unified Family, Two Members (`Budapest Mono` + `Budapest Mono Beitie`)
+### Single Unified Family, Two Members (`Budapest Mono Plaque` + `Budapest Mono Beitie`)
 - The family has **two members**, each with four styles (Regular, Bold, Italic, Bold Italic), and every style of each member ships all-in-one (Latin + 2:1 CJK + Nerd Font icons):
-  - **`Budapest Mono`**: the original design, `dist/ttf/BudapestMono-*.ttf`. Everything in this section outside the Beitie subsection describes it.
+  - **`Budapest Mono Plaque`** (铭牌): the original brass-plaque semi-serif design, `dist/ttf/BudapestMonoPlaque-*.ttf`. Everything in this section outside the Beitie subsection describes it.
   - **`Budapest Mono Beitie`** (碑帖): carved roman, written italic, `dist/ttf/BudapestMonoBeitie-*.ttf`. See *Budapest Mono Beitie (碑帖) Design Rules* below.
   - Both members share this repository, the build, QA, the docs and one `__version__`.
 - Do **not** split Chinese or Nerd Font support into separate font families. This rule is about CJK and icons, and it holds for both members.
-- **The two members must keep different font names.** Editors and terminals pick a font only by name + weight + slant, and the two members have exactly the same weights and slants. If they shared name ID 1, or if a typographic family (name ID 16) grouped all eight fonts, matchers such as fontconfig could not tell them apart, and a terminal set to `Budapest Mono` could get Beitie. So name ID 1 is `Budapest Mono` vs `Budapest Mono Beitie` (PostScript `BudapestMono-*` vs `BudapestMonoBeitie-*`), and Beitie sets no name ID 16 shared with the original. "One family" lives in the name prefix, the repository, the build, the docs and the version, the way Monaspace Neon and Argon are one family.
-- The default family **`Budapest Mono`** (`dist/ttf/BudapestMono-{Regular,Bold,Italic,BoldItalic}.ttf`) ships all-in-one with **32,730 glyphs per style**:
+- **The two members must keep different font names.** Editors and terminals pick a font only by name + weight + slant, and the two members have exactly the same weights and slants. If they shared name ID 1, or if a typographic family (name ID 16) grouped all eight fonts, matchers such as fontconfig could not tell them apart, and a terminal set to `Budapest Mono Plaque` could get Beitie. So name ID 1 is `Budapest Mono Plaque` vs `Budapest Mono Beitie` (PostScript `BudapestMonoPlaque-*` vs `BudapestMonoBeitie-*`), and neither sets a shared name ID 16. "One family" lives in the name prefix, the repository, the build, the docs and the version, the way Monaspace Neon and Argon are one family.
+- **`Budapest Mono Plaque`** (`dist/ttf/BudapestMonoPlaque-{Regular,Bold,Italic,BoldItalic}.ttf`) ships all-in-one with **32,730 glyphs per style**:
   1. **Original Latin & Coding Symbols** (ASCII + Hungarian/Central European Latin + Math/Typographic + Box Drawing + Block Elements + Powerline + 35+ OpenType `calt` programming ligatures).
   2. **Built-in 2:1 Chinese (CJK)** (`21,891` glyphs: Unified Ideographs + fullwidth Simplified Chinese punctuation + Kana):
      - `Regular` → **Noto Sans CJK SC Medium** (matches Latin `v_stem = 98` optical gray)
@@ -23,7 +23,7 @@ All design decisions below were iteratively reviewed and confirmed with the auth
      - `Italic` → **AR PL UKai CN (`文鼎楷体`)** with a subtle `-5°` calligraphic lean, echoing the fountain-pen cursive English italic (falls back to Noto Sans CJK SC for rare characters outside UKai)
      - `Bold Italic` → **Noto Sans CJK SC Bold** with `-8°` lean
   3. **Built-in Nerd Font v3 Icons** (`10,381` icons: Devicons, Seti-UI, Font Awesome + Ext, Codicons, Octicons, Pomicons, Weather, Font Logos, Powerline Extra, IEC Power, and Material Design Icons in supplementary Plane 15 `U+F0001–F1AF0` via `cmap` Format 12).
-- `dist/woff2/BudapestMono-*.woff2` remains a lightweight Latin-only webfont (~19–24 KB) for the browser playground (`specimen/index.html`).
+- `dist/woff2/BudapestMonoPlaque-*.woff2` remains a lightweight Latin-only webfont (~19–24 KB) for the browser playground (`specimen/index.html`).
 - **`Budapest Mono Beitie`** ships the same way with **32,746 glyphs per style**. The 16 extra glyphs are CJK `U+9FF0–9FFF`, which Source Han Serif has and Noto Sans CJK does not. Its Latin-only webfonts `dist/woff2/BudapestMonoBeitie-*.woff2` (~18–24 KB) serve `specimen/beitie.html`, which loads Chinese from the TTFs through `unicode-range`.
 
 ### Upright Aesthetic: Viennese Engraved Semi-Serif (Option 2)
@@ -71,7 +71,7 @@ Carved roman, written italic: the upright is cut like an inscription, the italic
 - **Still binding for Beitie:** fixed pitch; the sidebearing rule (upright alphanumerics `LSB, RSB >= 30`, Bold `>= 24`, `|LSB - RSB| <= 36`), met by reshaping or moving glyphs, never by loosening thresholds; printable ASCII of the upright inside `[0, 1200]`; no polyline facets.
 - **Italic capitals and figures** are the upright ones slanted, as in the original, so they overhang the cell: worst cases Italic 29 left / 49 right, Bold Italic 35.5 / 55.5 (original 20 / 40 and 22.5 / 42.5). The author decided this needs no limit; `qa.py` prints the worst values and never fails on them.
 - **Stroke machinery:** `drawing.py` is shared with the original. Beitie changes it only through pen styles (`CARVED` for the upright: lozenge dots, butt caps, mitred joins; `CARVED_ITALIC`: lozenge dots) and through `beitie/kit.py`, which trims stroke ends flat and clips outlines exactly, so curves stay cubic. A change to shared code that moves one point of the original fails `tests/test_original_unchanged.py`.
-- Beitie stores hmtx `lsb = xMin` of the compiled outline for every glyph; the original keeps its historical lsb values.
+- Both members store hmtx `lsb = xMin` of the compiled outline for every glyph, keeping `head.flags = 0x0003` (bit 1 set).
 
 ### Strict Monospace & Optical Rhythm Rules (Hard-Won Lessons!)
 - **Design space vs Compiled UPM:**
@@ -83,7 +83,7 @@ Carved roman, written italic: the upright is cut like an inscription, the italic
   - **Balanced `a` vs `g`:** `g` width must stay within `0.85–1.20×` of `a` width (currently `a = 947, g = 958` in 2000 UPM).
 - **HiDPI Curve Quality Rules:**
   - Elliptical arcs (`e, c, C, G, B, D, P, R`) use **exact analytical inner/outer cubic arcs** in `drawing.py` (~32–60 pts, zero facets).
-  - General stroked curves (`s, S, a, b, d, g, r`, all cursive italic) run **inner-bend bowtie/self-intersection removal** followed by **Philip Schneider least-squares cubic Bézier fitting** (`fit_tol = 0.85`), keeping floating-point precision all the way into `Cu2QuPen(RoundingPen(TTGlyphPen), max_err=0.45)`.
+  - General stroked curves (`s, S, a, b, d, g, r`, all cursive italic) run **inner-bend bowtie/self-intersection removal** followed by **Philip Schneider least-squares cubic Bézier fitting** (`samples_per_seg = 32`, `fit_tol = 0.45`), keeping floating-point precision all the way into `Cu2QuPen(RoundingPen(TTGlyphPen), max_err=0.45)`.
   - `head.flags = 0x0003` (do **not** set bit 3 `force integer ppem`), `gasp = {0xFFFF: 0x000A}` (symmetric grayscale + subpixel smoothing), `OS/2` version `4` with `USE_TYPO_METRICS` (`1 << 7`) and `panose.bProportion = 9`, `post.isFixedPitch = 1`.
 - **Programming Ligatures (`calt`):**
   - Always use the **fixed-pitch `LIG` spacer technique** (`advance = 1200`, artwork spanning `[-(N-1)*1200, 1200]`) so `isFixedPitch = 1` and terminal cursor column alignment stay 100% intact.
@@ -101,7 +101,7 @@ budapest_font/
 ├── donors/                          # Donor fonts for complete builds (git-ignored: never commit donor fonts)
 ├── src/budapest/
 │   ├── __init__.py                  # Version string (__version__)
-│   ├── metrics.py                   # StyleConfig, STYLES, BEITIE_STYLES and MEMBERS (original, beitie)
+│   ├── metrics.py                   # StyleConfig, PLAQUE_STYLES (STYLES), BEITIE_STYLES and MEMBERS (plaque, beitie)
 │   ├── drawing.py                   # GlyphCanvas, analytical arcs, bowtie cleanup, Schneider cubic fitter, PenStyle
 │   ├── features.py                  # OpenType FEA generator (35+ calt ligatures, ss01-ss03, zero)
 │   ├── builder.py                   # Core 2000-UPM TrueType & WOFF2 compiler (Cu2Qu, gasp, OS/2, GSUB)
@@ -139,7 +139,7 @@ budapest_font/
 │   └── renders/                     # Compiled-font visual review PNGs (overview, code, grid, cn_nf, hidpi; beitie_* for Beitie)
 ├── tests/                           # pytest: Beitie glyph rules, kit, QA checks, CLI, merger, original regression
 └── dist/
-    ├── ttf/                         # Unified BudapestMono-*.ttf (32,730 glyphs) and BudapestMonoBeitie-*.ttf (32,746)
+    ├── ttf/                         # Unified BudapestMonoPlaque-*.ttf (32,730 glyphs) and BudapestMonoBeitie-*.ttf (32,746)
     └── woff2/                       # Lightweight Latin webfonts for specimen/index.html and specimen/beitie.html
 ```
 
@@ -201,9 +201,9 @@ For a full unified build (`scripts/build.py` without `--lite`), install these op
 
 Downloads: `https://github.com/adobe-fonts/source-han-serif/raw/release/OTF/SimplifiedChinese/<file>` and `https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/<file>`; the Nerd Font comes from the Nerd Fonts v3.4.0 release (`JetBrainsMono.zip`).
 
-All nine environment variables: Beitie `BUDAPEST_SONG_REGULAR`, `BUDAPEST_SONG_BOLD`, `BUDAPEST_KAI_REGULAR`, `BUDAPEST_KAI_BOLD`; both members `BUDAPEST_NF_REGULAR`, `BUDAPEST_NF_BOLD`; original `BUDAPEST_NOTO_MEDIUM`, `BUDAPEST_NOTO_BOLD`, `BUDAPEST_UKAI`.
+All nine environment variables: Beitie `BUDAPEST_SONG_REGULAR`, `BUDAPEST_SONG_BOLD`, `BUDAPEST_KAI_REGULAR`, `BUDAPEST_KAI_BOLD`; both members `BUDAPEST_NF_REGULAR`, `BUDAPEST_NF_BOLD`; Plaque `BUDAPEST_NOTO_MEDIUM`, `BUDAPEST_NOTO_BOLD`, `BUDAPEST_UKAI`.
 
-A complete `python3 scripts/build.py` (`--member all`, the default) checks the donors of both members before writing anything and stops if one is missing; build a single member with `--member original` or `--member beitie`. UKai stays optional for the original member: without it, its Italic takes the Chinese from Noto Sans CJK SC. A font that `fc-match` offers only as a fallback for a family it does not have never counts as a donor.
+A complete `python3 scripts/build.py` (`--member all`, the default) checks the donors of both members before writing anything and stops if one is missing; build a single member with `--member plaque` or `--member beitie`. UKai stays optional for the Plaque member: without it, its Italic takes the Chinese from Noto Sans CJK SC. A font that `fc-match` offers only as a fallback for a family it does not have never counts as a donor.
 
 ---
 
@@ -212,18 +212,18 @@ A complete `python3 scripts/build.py` (`--member all`, the default) checks the d
 ### Fast Iteration Loop (Latin / Ligatures / Metrics — seconds)
 When tuning glyph outlines, weights, kerning/sidebearings, or ligatures, iterate on one member with a Latin-only build written **outside the repository**:
 ```bash
-python3 scripts/build.py --member beitie --lite --out-dir /tmp/bm      # or --member original
+python3 scripts/build.py --member beitie --lite --out-dir /tmp/bm      # or --member plaque
 python3 scripts/qa.py --member beitie --ttf-dir /tmp/bm/ttf
 python3 scripts/render_specimen.py --member beitie --ttf-dir /tmp/bm/ttf --out-dir /tmp/bm
 python3 -m pytest tests
 ```
 > `--lite` without `--out-dir` writes into `dist/` and replaces the complete all-in-one fonts there with Latin-only ones. If that happens, rebuild them complete before committing.
 
-- **Run `python3 -m pytest tests` after every change.** `tests/test_original_unchanged.py` builds the original member from the sources of `BASELINE_REF` and from the working tree and requires identical bytes. Update `BASELINE_REF` only when you change the original's design on purpose.
+- **Run `python3 -m pytest tests` after every change.** `tests/test_original_unchanged.py` builds the Plaque member from the sources of `BASELINE_REF` and from the working tree and requires every non-`name` table (all outlines, metrics, cmap, GSUB, OS/2, etc.) to match identically.
 - Pen-style switches (`PenStyle` in `drawing.py`) and stroke groups (`GlyphCanvas.strokes`) are read by glyph modules both members share. After touching either, render and look at the specimens of **both** members.
 
 ### Full Unified Production Build (Latin + 2:1 CJK + Nerd Font v3)
-Without `--member` each command builds that style of both members; add `--member original` or `--member beitie` for one. A single process takes a few minutes per member; run all 4 styles in parallel (~60–75 seconds on multi-core CPUs):
+Without `--member` each command builds that style of both members; add `--member plaque` or `--member beitie` for one. A single process takes a few minutes per member; run all 4 styles in parallel (~60–75 seconds on multi-core CPUs):
 ```bash
 python3 scripts/build.py --styles Regular &
 python3 scripts/build.py --styles Bold &

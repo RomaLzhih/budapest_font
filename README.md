@@ -4,23 +4,23 @@ A monospaced coding typeface inspired by *The Grand Budapest Hotel* — pairing 
 
 The family has two members. They share the grid, the build, QA and the version number, and install side by side under different names:
 
-- **Budapest Mono**, the original: Viennese engraved semi-serif upright, fountain-pen cursive italic, Noto Sans CJK SC and AR PL UKai Chinese.
+- **Budapest Mono Plaque** (铭牌): the original brass-plaque design — Viennese engraved semi-serif upright, fountain-pen cursive italic, Noto Sans CJK SC and AR PL UKai Chinese.
 - **Budapest Mono Beitie** (碑帖): carved roman, written italic. Wedge serifs, chisel-cut stroke ends and lozenge dots on a high-contrast upright, the same cursive italic, Source Han Serif SC and LXGW WenKai Chinese. See [Budapest Mono Beitie](#budapest-mono-beitie-碑帖).
 
-![Budapest Mono Overview](specimen/renders/specimen_overview.png)
-![Budapest Mono Code & Terminal TUI](specimen/renders/specimen_code.png)
-![Budapest Mono Chinese & Nerd Font](specimen/renders/specimen_cn_nf.png)
+![Budapest Mono Plaque Overview](specimen/renders/specimen_overview.png)
+![Budapest Mono Plaque Code & Terminal TUI](specimen/renders/specimen_code.png)
+![Budapest Mono Plaque Chinese & Nerd Font](specimen/renders/specimen_cn_nf.png)
 
 ## Family Files
 
-Each member has 4 styles, and every style includes **English/Central European Latin + 21,890+ Chinese CJK (2:1) + 10,380+ Nerd Font v3 icons + Box Drawing + 35+ Ligatures** by default. **Budapest Mono** is the original design. **Budapest Mono Beitie** is the carved-roman member, with Song (宋体) Chinese in the upright and Kaiti (楷体) Chinese in the italic; in font menus and editor settings it is called `Budapest Mono Beitie`:
+Each member has 4 styles, and every style includes **English/Central European Latin + 21,890+ Chinese CJK (2:1) + 10,380+ Nerd Font v3 icons + Box Drawing + 35+ Ligatures** by default. **Budapest Mono Plaque** is the brass-plaque semi-serif member (`Budapest Mono Plaque` in font menus). **Budapest Mono Beitie** is the carved-roman member, with Song (宋体) Chinese in the upright and Kaiti (楷体) Chinese in the italic (`Budapest Mono Beitie` in font menus):
 
 | Style | Weight | Desktop / Terminal (`.ttf`) | Web Lite (`.woff2`) |
 |---|---|---|---|
-| **Budapest Mono Regular** | 400 | `dist/ttf/BudapestMono-Regular.ttf` | `dist/woff2/BudapestMono-Regular.woff2` |
-| **Budapest Mono Bold** | 700 | `dist/ttf/BudapestMono-Bold.ttf` | `dist/woff2/BudapestMono-Bold.woff2` |
-| **Budapest Mono Italic** *(Cursive + 楷体)* | 400 | `dist/ttf/BudapestMono-Italic.ttf` | `dist/woff2/BudapestMono-Italic.woff2` |
-| **Budapest Mono Bold Italic** *(Cursive)* | 700 | `dist/ttf/BudapestMono-BoldItalic.ttf` | `dist/woff2/BudapestMono-BoldItalic.woff2` |
+| **Budapest Mono Plaque Regular** *(menu: `Budapest Mono Plaque`)* | 400 | `dist/ttf/BudapestMonoPlaque-Regular.ttf` | `dist/woff2/BudapestMonoPlaque-Regular.woff2` |
+| **Budapest Mono Plaque Bold** *(menu: `Budapest Mono Plaque`)* | 700 | `dist/ttf/BudapestMonoPlaque-Bold.ttf` | `dist/woff2/BudapestMonoPlaque-Bold.woff2` |
+| **Budapest Mono Plaque Italic** *(Cursive + 楷体; menu: `Budapest Mono Plaque`)* | 400 | `dist/ttf/BudapestMonoPlaque-Italic.ttf` | `dist/woff2/BudapestMonoPlaque-Italic.woff2` |
+| **Budapest Mono Plaque Bold Italic** *(Cursive; menu: `Budapest Mono Plaque`)* | 700 | `dist/ttf/BudapestMonoPlaque-BoldItalic.ttf` | `dist/woff2/BudapestMonoPlaque-BoldItalic.woff2` |
 | **Budapest Mono Beitie Regular** *(menu: `Budapest Mono Beitie`)* | 400 | `dist/ttf/BudapestMonoBeitie-Regular.ttf` | `dist/woff2/BudapestMonoBeitie-Regular.woff2` |
 | **Budapest Mono Beitie Bold** *(menu: `Budapest Mono Beitie`)* | 700 | `dist/ttf/BudapestMonoBeitie-Bold.ttf` | `dist/woff2/BudapestMonoBeitie-Bold.woff2` |
 | **Budapest Mono Beitie Italic** *(Cursive + 霞鹜文楷; menu: `Budapest Mono Beitie`)* | 400 | `dist/ttf/BudapestMonoBeitie-Italic.ttf` | `dist/woff2/BudapestMonoBeitie-Italic.woff2` |
@@ -56,16 +56,16 @@ Each member has 4 styles, and every style includes **English/Central European La
 - The italic keeps the original's fountain-pen cursive with lozenge dots; the ascender loops of `b h k l` are straightened into an entry beak and a straight stem. Italic punctuation stays round.
 - Box-drawing strokes reach 20 design units past the cell edge, so neighbouring cells overlap and no hairline gaps show between them.
 
-**Stylistic sets.** The feature tags are the original's, but the zeros trade places: `ss02` is the diamond-dot zero in Budapest Mono and the round-dot zero in Beitie.
+**Stylistic sets.** The feature tags are shared, with the zeros trading places: `ss02` is the diamond-dot zero in Budapest Mono Plaque and the round-dot zero in Beitie.
 
-| Feature | Budapest Mono | Budapest Mono Beitie |
+| Feature | Budapest Mono Plaque | Budapest Mono Beitie |
 |---|---|---|
 | default `0` | round-dot zero | lozenge-core zero |
 | `ss01` / `zero` | slashed zero | slashed zero |
 | `ss02` | Art Deco diamond-dot zero | round-dot zero |
 | `ss03` | single-story `g` | single-story `g` |
 
-**Made for high-DPI screens.** The wedge serifs and the thin horizontals (about 65% of the stems) are drawn for displays at 150% scaling or more, such as a 4K panel at 175%. At 100% scaling and 12–14 px the horizontals fall under one pixel and turn grey; the original Budapest Mono is the better choice there.
+**Made for high-DPI screens.** The wedge serifs and the thin horizontals (about 65% of the stems) are drawn for displays at 150% scaling or more, such as a 4K panel at 175%. At 100% scaling and 12–14 px the horizontals fall under one pixel and turn grey; **Budapest Mono Plaque** is the better choice there.
 
 **Chinese pairing** (strict 2:1, like the original):
 
@@ -99,13 +99,13 @@ cp dist/ttf/*.ttf ~/.local/share/fonts/budapest-mono/
 fc-cache -fv
 ```
 
-This installs both members. Copy `dist/ttf/BudapestMono-*.ttf` or `dist/ttf/BudapestMonoBeitie-*.ttf` to install only one.
+This installs both members. Copy `dist/ttf/BudapestMonoPlaque-*.ttf` or `dist/ttf/BudapestMonoBeitie-*.ttf` to install only one.
 
 ### VS Code (`settings.json`)
 
 ```json
 {
-  "editor.fontFamily": "'Budapest Mono', monospace",
+  "editor.fontFamily": "'Budapest Mono Plaque', monospace",
   "editor.fontLigatures": "'calt' 1"
 }
 ```
@@ -124,11 +124,11 @@ Requires Python 3.10+ with `fonttools`, `brotli`, and `pillow` (plus `pytest` an
 
 ```bash
 python3 scripts/build.py                          # Build both members complete (Latin + CJK + NF); needs every donor
-python3 scripts/build.py --member beitie          # Build one member: original, beitie or all (default)
+python3 scripts/build.py --member beitie          # Build one member: plaque, beitie or all (default)
 python3 scripts/build.py --member beitie --lite --out-dir /tmp/bm  # Fast Latin-only build outside dist/ for glyph iteration
 python3 scripts/qa.py                             # Run full QA on all 8 fonts (fixed-pitch, symmetry, CJK 2:1, NF, calt, facets)
-python3 -m pytest tests                           # Unit tests, plus a byte-for-byte regression check of the original member
-python3 scripts/render_specimen.py                # Render core specimens (--member beitie for Beitie's)
+python3 -m pytest tests                           # Unit tests, plus a glyph/metric regression check of the Plaque member
+python3 scripts/render_specimen.py                # Render Plaque specimens (--member beitie for Beitie's)
 python3 scripts/render_cn_nf_specimen.py          # Render bilingual Chinese + Nerd Font specimen (--member beitie)
 ```
 
@@ -151,6 +151,6 @@ Open [specimen/index.html](specimen/index.html) in a browser to test live typing
 
 ## Credits & Licensing
 
-- Original Budapest Mono Latin, symbols, box drawing, and ligature outlines: Budapest Mono Project.
+- Budapest Mono Plaque Latin, symbols, box drawing, and ligature outlines: Budapest Mono Project.
 - Built-in icon and CJK coverage incorporates glyphs from **Nerd Fonts** (MIT / SIL OFL), **Noto Sans CJK SC** (SIL OFL 1.1), and **AR PL UKai CN** (Arphic Public License).
 - Budapest Mono Beitie takes its Chinese from **Source Han Serif SC** (思源宋体, SIL OFL 1.1) and **LXGW WenKai** (霞鹜文楷, SIL OFL 1.1), and its icons from **Nerd Fonts** (MIT / SIL OFL).

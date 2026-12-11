@@ -139,8 +139,8 @@ def _canvas_to_ttglyph(canvas: GlyphCanvas, scale: float = UPM_SCALE):
 
 # Name table description (name ID 10) of each family member.
 _DESCRIPTIONS: dict[str, str] = {
-    "original": (
-        "A Viennese Engraved Semi-Serif monospace coding typeface with "
+    "plaque": (
+        "Budapest Mono Plaque: a Viennese Engraved Semi-Serif monospace coding typeface with "
         "fountain-pen cursive italic and programming ligatures."
     ),
     "beitie": (
@@ -172,11 +172,10 @@ def build_font(s: StyleConfig, out_ttf: Path, out_woff2: Path | None = None) -> 
         tt_glyphs[name] = tt_g
         b = canvas.bounds()
         lsb = int(round(b[0] * sc)) if b else 0
-        if s.design == "beitie" and tt_g.numberOfContours > 0:
-            # A renderer shifts the outline by (hmtx lsb - glyf xMin). The line above takes the lsb from
-            # the cubic control polygon, which can lie left of the compiled outline; the original member
-            # is shipped that way and keeps it. Beitie stores the compiled outline's own left edge, so
-            # every glyph is rendered exactly where it was drawn.
+        if tt_g.numberOfContours > 0:
+            # A renderer shifts the outline by (hmtx lsb - glyf xMin). Storing the compiled
+            # outline's own xMin guarantees every glyph renders exactly where it was drawn
+            # and keeps head.flags bit 1 (lsb at x=0) set.
             tt_g.recalcBounds(None)
             lsb = tt_g.xMin
         metrics[name] = (int(canvas.width * sc), lsb)

@@ -239,7 +239,7 @@ def check_donors(member: str) -> None:
     if member == "beitie":
         resolve_beitie_donors()
         return
-    if member != "original":
+    if member != "plaque":
         raise ValueError(f"unknown family member: {member!r}")
     wanted = [
         ("BUDAPEST_NF_REGULAR", DEFAULT_NF_REGULAR),
@@ -250,7 +250,7 @@ def check_donors(member: str) -> None:
     missing = [f"  {path}  (environment variable {env_var})" for env_var, path in wanted if not Path(path).is_file()]
     if missing:
         raise DonorNotFound(
-            "Budapest Mono needs donor fonts that were not found:\n"
+            "Budapest Mono Plaque needs donor fonts that were not found:\n"
             + "\n".join(missing)
             + "\nSet the environment variables to where the files are."
         )
@@ -672,7 +672,7 @@ def _build_beitie_variant(
     include_nf: bool,
     include_cjk: bool,
     family_name: str | None,
-    ps_prefix: str,
+    ps_prefix: str | None,
 ) -> dict:
     """build_variant for the Beitie member: its own donors, placement and name strings."""
     donors = resolve_beitie_donors()
@@ -697,8 +697,7 @@ def _build_beitie_variant(
         desc_parts.append("2:1 Chinese CJK (Source Han Serif SC + LXGW WenKai italic)")
     if include_nf:
         desc_parts.append("Nerd Font v3 icons")
-    if ps_prefix == "BudapestMono":  # the default belongs to the original member
-        ps_prefix = s.postscript_name.rsplit("-", 1)[0]
+    ps_prefix = ps_prefix or s.postscript_name.rsplit("-", 1)[0]
     _update_names(
         font,
         s,
@@ -739,7 +738,7 @@ def build_variant(
     include_nf: bool = True,
     include_cjk: bool = True,
     family_name: str | None = None,
-    ps_prefix: str = "BudapestMono",
+    ps_prefix: str | None = None,
 ) -> dict:
     """Enrich a compiled Budapest Mono TTF with Nerd Font v3 icons and 2:1 Chinese CJK."""
     if s.design == "beitie":
@@ -755,7 +754,8 @@ def build_variant(
         cjk_count = inject_cjk(font, s)
 
     fam = family_name or s.family_name
-    desc_parts = ["Viennese Engraved Semi-Serif coding font with fountain-pen cursive italic"]
+    ps_prefix = ps_prefix or s.postscript_name.rsplit("-", 1)[0]
+    desc_parts = ["Budapest Mono Plaque: Viennese Engraved Semi-Serif coding font with fountain-pen cursive italic"]
     if include_cjk:
         desc_parts.append("2:1 Chinese CJK (Noto Sans CJK SC + AR PL UKai italic)")
     if include_nf:

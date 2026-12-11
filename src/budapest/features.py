@@ -50,15 +50,15 @@ LIGATURE_SEQUENCES: list[tuple[tuple[str, ...], str]] = [
 
 # UI name of stylistic set 2: its zero differs between the family members.
 _SS02_NAMES: dict[str, str] = {
-    "original": "Art Deco Diamond Zero",
+    "plaque": "Art Deco Diamond Zero",
     "beitie": "Round-Dot Zero",
 }
 
 
-def generate_fea(design: str = "original") -> str:
+def generate_fea(design: str = "plaque") -> str:
     """Generate Adobe FEA OpenType feature code for Budapest Mono.
 
-    `design` is the family member ("original" or "beitie"); only the UI name of ss02 depends on it.
+    `design` is the family member ("plaque" or "beitie"); only the UI name of ss02 depends on it.
 
     Uses contextual alternates (calt) with fixed-pitch LIG spacers so every
     glyph maintains its exact 600-unit monospace advance width.

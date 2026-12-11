@@ -31,7 +31,7 @@ def test_names(beitie_lite, original_lite, key):  # Review Focus 1
     ]
     assert n.getDebugName(4) == ("Budapest Mono Beitie" if key == "Regular" else "Budapest Mono Beitie " + s.style_name)
     assert all(n.getDebugName(i) is None for i in (16, 17, 21, 22))
-    assert TTFont(original_lite[key])["name"].getDebugName(1) == "Budapest Mono"
+    assert TTFont(original_lite[key])["name"].getDebugName(1) == "Budapest Mono Plaque"
 
 
 @pytest.mark.parametrize("key", STYLE_KEYS)
@@ -46,11 +46,11 @@ def test_fixed_pitch_and_metrics(beitie_lite, key):
 
 
 def test_fea_labels():
-    assert generate_fea() == generate_fea("original") and '"Art Deco Diamond Zero"' in generate_fea()
+    assert generate_fea() == generate_fea("plaque") and '"Art Deco Diamond Zero"' in generate_fea()
     assert generate_fea("beitie") == generate_fea().replace("Art Deco Diamond Zero", "Round-Dot Zero")
 
 
-@pytest.mark.parametrize("member", ["original", "beitie"])
+@pytest.mark.parametrize("member", ["plaque", "beitie"])
 @pytest.mark.parametrize("key", STYLE_KEYS)
 def test_calt_and_stylistic_sets(request, member, key):  # all 38 ligatures, ss01-ss03, zero
     path = request.getfixturevalue(member + "_lite")[key]
