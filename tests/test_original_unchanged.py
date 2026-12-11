@@ -18,9 +18,9 @@ from fontTools.ttLib import TTFont
 
 from helpers import ROOT, STYLE_KEYS, build_lite
 
-# The last commit before the Beitie member was added. Move it only when the
+# Commit where Budapest Mono Plaque was finalized. Move it only when the
 # Plaque design's outlines or metrics are changed on purpose.
-BASELINE_REF = "4e494eb84995e6d80b1529bba990bfa42150d5e2"
+BASELINE_REF = "3516f43d2b011862a6ad30c0c1911f857cc27b82"
 
 
 def _git(*args: str) -> subprocess.CompletedProcess:
