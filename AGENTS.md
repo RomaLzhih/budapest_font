@@ -239,6 +239,8 @@ python3 scripts/render_zoom.py --member beitie
 ```
 The render scripts default to the original member. Its tracked sheets (`specimen_*.png`, `glyph_grid.png`, `hidpi_curves_zoom.png`) can come out with different bytes on another machine, so re-render and commit them only when the original changed.
 
+**Reproducible builds.** A complete build of unchanged sources reproduces the committed TTF byte for byte, except the timestamps and checksum in `head`. Checked on 2026-12-11 for Beitie Bold with Python 3.14, fontTools 4.61.1 and no `uharfbuzz` in the build environment. When `uharfbuzz` is installed, fontTools packs `GSUB` in a different order (same content), so build releases without it. Rebuild only the styles whose sources changed, and when in doubt rebuild an unchanged style and compare it with the committed file. Donor glyphs with more than one contour carry `OVERLAP_SIMPLE`, like the native ones (`_copy_glyph_to_tt` in `merger.py`): FreeType oversamples flagged glyphs, so a build that drops the flag changes the pixels of about 30,000 Chinese and icon glyphs.
+
 ### Local Terminal Installation (Linux)
 ```bash
 mkdir -p ~/.local/share/fonts/budapest-mono
@@ -246,6 +248,7 @@ cp dist/ttf/*.ttf ~/.local/share/fonts/budapest-mono/
 fc-cache -fv
 # Restart your terminal emulator to reload the updated TTFs
 ```
+A running terminal keeps the installed font files mapped. To update them, copy each file to a temporary name in the same folder and `mv` it over the old one. Do not overwrite the files in place.
 
 ---
 

@@ -76,6 +76,21 @@ def test_find_font_rejects_a_fallback_from_fc_match(tmp_path, monkeypatch):  # R
     assert merger._find_font("BUDAPEST_X", [nowhere], "Noto Sans CJK SC:style=Medium") == noto
 
 
+def test_merged_glyphs_with_several_contours_carry_the_overlap_flag(beitie_lite):
+    """Donor glyphs follow the rule of the native ones (builder._canvas_to_ttglyph).
+
+    The fonts shipped in dist/ carry OVERLAP_SIMPLE on every merged glyph with more than one
+    contour. FreeType then oversamples the glyph instead of adding up the coverage of each
+    contour, which shows in icons whose parts overlap.
+    """
+    gs = TTFont(beitie_lite["Regular"]).getGlyphSet()
+    same_place = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+    ring = merger._copy_glyph_to_tt(gs, "o", same_place, is_cff=False)
+    dot = merger._copy_glyph_to_tt(gs, "period", same_place, is_cff=False)
+    assert ring.numberOfContours == 2 and ring.flags[0] & 0x40
+    assert dot.numberOfContours == 1 and not dot.flags[0] & 0x40
+
+
 # 帖 达 佩 斯 ， 。 and a mark the Kaiti donor lacks
 SAMPLE = [0x5E16, 0x8FBE, 0x4F69, 0x65AF, 0xFF0C, 0x3002, 0x3031]
 

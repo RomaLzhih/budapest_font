@@ -366,6 +366,11 @@ def _copy_glyph_to_tt(
     glyph = tt_pen.glyph()
     if glyph.numberOfContours > 0:
         glyph.recalcBounds(None)
+    if glyph.numberOfContours > 1:
+        # The rule of builder._canvas_to_ttglyph, for donor glyphs too: the parts of many icons
+        # overlap, and without the flag FreeType adds up the coverage of each contour. The fonts
+        # shipped in dist/ carry it on every merged glyph with more than one contour.
+        glyph.flags[0] |= 0x40  # OVERLAP_SIMPLE
     return glyph
 
 
