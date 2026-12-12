@@ -298,7 +298,7 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = GlyphCanvas(W)
     WL = 44.0 if not bold else 39.0
     WR = W - WL
-    wv, wh = v * 0.84, v * 0.64
+    wv, wh = v * 0.84, v * (0.70 if not bold else 0.64)  # the non-bold thin diagonals were 0.64
     q1 = WL + (WR - WL) * 0.262
     q3 = WL + (WR - WL) * 0.738
     peak = cap * 0.70

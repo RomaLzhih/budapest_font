@@ -28,7 +28,7 @@ All design decisions below were iteratively reviewed and confirmed with the auth
 
 ### Upright Aesthetic: Viennese Engraved Semi-Serif (Option 2)
 - Inspired by Central European hotel brass plaques & Viennese Secession typography, disciplined for coding:
-  - **Refined coding-safe stroke contrast:** `Regular` `v_stem=98 / h_stem=84` (~86% ratio), `Bold` `134 / 114`, `Italic` `94 / 78` (`thin=58`), `BoldItalic` `128 / 104` (`thin=76`). Never drop horizontal contrast too thin (<75%), or small 12–14px terminals turn faint gray. *(Original member only: Beitie runs ~65% on purpose.)*
+  - **Refined coding-safe stroke contrast:** `Regular` `v_stem=98 / h_stem=84` (~86% ratio), `Bold` `134 / 114`, `Italic` `94 / 78` (`thin=58`), `BoldItalic` `128 / 104` (`thin=76`). Never drop horizontal contrast too thin (<75%), or small 12–14px terminals turn faint gray. *(Beitie: Regular and Italic keep this floor at about 79% since 2026-12-11; its Bold styles stay near 67% on purpose. See the Beitie rules.)*
   - **Screen-crisp chiseled serifs:** Top-left angled wedge serifs (`b, d, h, i, j, k, l, m, n, p, r, u, 1`) and solid beveled flared feet (`tip_h = 54` in Regular, `66` in Bold — never use subpixel thin tips like `26` that fuzz out on 1x monitors). *(Original member only: Beitie's wedge tips are 16, Bold 20, on purpose.)*
   - **Signature letterforms:** Two-story humanist `a`, full-width balanced two-story spectacle `g` (matches `a` width!), graceful curved `R` leg and calligraphic `Q` tail, rounded-dot `0` by default (plus `ss01` slashed zero, `ss02` Art Deco diamond zero, `ss03` single-story `g`).
   - **Generous coding dots:** Punctuation dots (`. , : ; ! ?`) use `r = 64` (Bold `76`), tittles (`i, j`) use `r = 60` (Bold `72`, Italic `56`/`68`), centered cleanly above baseline (`y = 66`).
@@ -43,11 +43,18 @@ Carved roman, written italic: the upright is cut like an inscription, the italic
 
   | Style | `v_stem` | `h_stem` | `thin_stem` |
   |---|---|---|---|
-  | Regular | 96 | 62 | 58 |
+  | Regular | 96 | 76 | 58 |
   | Bold | 132 | 88 | 76 |
-  | Italic | 92 | 60 | 57 |
+  | Italic | 92 | 74 | 57 |
   | Bold Italic | 126 | 84 | 74 |
 
+- **Thin strokes are sized for the terminal (2026-12-11).** The Regular and Italic `h_stem` were 62 and 60. The author then reported that English text looked frayed (毛躁) in the terminal. The cause, measured:
+  - Ghostty at 10 pt on the author's screen (3840×2160, scale 1.5, text scaling 1.23) renders at 24.58 px per em, with grayscale antialiasing and light hinting (FreeType fits vertically only and does not round stroke widths).
+  - A 62-unit stroke is then 1.5 px: one solid row of pixels and one half-lit row, the worst case. Ghostty's default text blending behaves like blending in gamma space, so on a dark theme the half-lit row gives about 29% of the light. Thin strokes looked dim and uneven next to the stems (2.36 px, never the problem).
+  - Ruled out by measurement: hinting, overlapping contours, the wedge serifs and the join thinning (0.58).
+  - The fix: `h_stem` 76 and 74, so thin bars are 1.83 px there (Italic 1.78). The thin diagonals that do not follow `h_stem` went up with it in the non-bold styles: `w` 0.60 → 0.68 × `v_stem`, `x` 0.70 → 0.78, the arm of `k` 0.80 → 0.86, `W` 0.64 → 0.70. Bold and Bold Italic were already at 2 px or more and did not change, and the cursive italic lowercase (drawn with `thin_stem`) did not change either.
+  - `tests/test_members.py` keeps the thin bars of every style at 1.75 px or more at 24.58 px per em. Do not thin them again.
+  - These values come from rendering measurements. The author has not reviewed them in the terminal yet.
 - **Upright geometry** (Regular / Bold, `Proportions` in `beitie/kit.py`): lowercase stems' outer edges at x = 98 / 80, lowercase rounds at 76 / 60; capital stems at 82 / 66, capital rounds at 60 / 46. Wedge serifs reach out 56 / 44, stand 64 / 74 high and end in a tip 16 / 20 thick; the head flags of narrow letters reach 58 / 46; a capital stem at the cell edge takes a shorter outer serif (0.9 × reach). Blade arms are 0.64 × `v_stem` at the root and 0.38 × `v_stem` at the end; thin bars are 0.98 × `h_stem`. Arches and bowls thin to 0.58 where they join a stem. Bold keeps only 0.45 of the Regular's flare at stroke ends.
 - **Dots:** the `i`/`j` dots are lozenges with half-diagonals 66 × 74 (Bold 80 × 88). Under the `CARVED` pen style every other round dot of radius r (punctuation, diaeresis, dot accent) is drawn by `GlyphCanvas.dot_oval` as a lozenge 1.16r × 1.30r.
 - **Signature forms. Never "normalize" them:**
@@ -63,11 +70,11 @@ Carved roman, written italic: the upright is cut like an inscription, the italic
 - **Chinese pairing** (`inject_cjk_beitie` in `merger.py`): Regular takes Source Han Serif SC SemiBold and Bold takes Source Han Serif SC Bold, scaled 2.04, centred in the 2400 cell, `dy = 640 − 382 × 2.04` (the original's Noto placement). Italic takes LXGW WenKai Regular and Bold Italic takes LXGW WenKai Medium, scaled 2.06, leaning 5°, glyph centre at y = 628. The four code points WenKai lacks (`U+302E U+302F U+3031 U+3032`) fall back to upright Source Han Serif. No Han ideograph may leave its 2400 × [−480, 1760] box.
 - **Box-drawing bleed:** every point on a cell edge (x = 0 or 600, y = descender or ascender) of `U+2500–259F` moves 20 units outwards (`bleed_box` in `beitie/extras.py`) so neighbouring cells overlap without hairline gaps. Diagonals `U+2571–2573` and shades `U+2591–2593` are left alone. Beitie only.
 - **Deliberate. Do not "fix":**
-  - contrast of about 65% (62/96, 88/132), below the original's 75% floor;
+  - contrast of the Bold styles, about 67% (88/132, 84/126), below the original's 75% floor. The Regular and Italic had about 65% (62/96) until 2026-12-11 and now run about 79% (76/96, 74/92): see the thin-stroke rule above;
   - wedge tips 16 thick (Bold 20), far thinner than the original's `tip_h = 54`;
   - lozenge dots instead of round ones;
   - body widths: rounds are narrower (`o` ≈ 448), serifed letters wider (`n` ≈ 518), and narrow letters fill the cell with blades and tails. What remains of the original rule is its purpose, no fake mid-word spaces: `i l t f r I 1`, blades and tails included, stay at least 380 wide, `j` at least 340.
-  The price: at 100% scaling and 12–14 px the thin horizontals fall under a pixel and turn grey. Beitie targets screens at 150% scaling or more.
+  The price: at 100% scaling and 12–13 px the thin horizontals are still under a pixel (76 units is 0.97 px at 13 px) and the wedge tips are far thinner, so they turn grey. Beitie targets screens at 150% scaling or more.
 - **Still binding for Beitie:** fixed pitch; the sidebearing rule (upright alphanumerics `LSB, RSB >= 30`, Bold `>= 24`, `|LSB - RSB| <= 36`), met by reshaping or moving glyphs, never by loosening thresholds; printable ASCII of the upright inside `[0, 1200]`; no polyline facets.
 - **Italic capitals and figures** are the upright ones slanted, as in the original, so they overhang the cell: worst cases Italic 29 left / 49 right, Bold Italic 35.5 / 55.5 (original 20 / 40 and 22.5 / 42.5). The author decided this needs no limit; `qa.py` prints the worst values and never fails on them.
 - **Stroke machinery:** `drawing.py` is shared with the original. Beitie changes it only through pen styles (`CARVED` for the upright: lozenge dots, butt caps, mitred joins; `CARVED_ITALIC`: lozenge dots) and through `beitie/kit.py`, which trims stroke ends flat and clips outlines exactly, so curves stay cubic. A change to shared code that moves one point of the original fails `tests/test_original_unchanged.py`.

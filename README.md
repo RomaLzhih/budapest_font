@@ -47,7 +47,7 @@ Each member has 4 styles, and every style includes **English/Central European La
 
 **Signature forms**
 
-- Triangular wedge serifs with flat feet, chisel-cut flat stroke ends, thick verticals against thin horizontals (`96 / 62` in Regular, where the original has `98 / 84`).
+- Triangular wedge serifs with flat feet, chisel-cut flat stroke ends, thick verticals against thin horizontals (`96 / 76` in Regular, where the original has `98 / 84`).
 - Lozenge dots everywhere: `i j . , : ; ! ?`, the diaeresis and the dot accent.
 - `l` with a right tail and a blade flag, `1` with a nose and a blade base, `I` with blades at top and bottom, so `I l 1 |` never blur together.
 - `t` with a slanted cut top, `y` with a straight tail and a flat foot, a two-story `a`, and a two-story spectacle `g` with a flat blade ear.

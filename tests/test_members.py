@@ -17,11 +17,30 @@ def test_plaque_member():
 
 @pytest.mark.parametrize(
     "key,v,h,thin",
-    [("Regular", 96, 62, 58), ("Bold", 132, 88, 76), ("Italic", 92, 60, 57), ("BoldItalic", 126, 84, 74)],
+    [("Regular", 96, 76, 58), ("Bold", 132, 88, 76), ("Italic", 92, 74, 57), ("BoldItalic", 126, 84, 74)],
 )
 def test_beitie_weights(key, v, h, thin):
     s = BEITIE_STYLES[key]
     assert (s.v_stem, s.h_stem, s.thin_stem, s.design) == (v, h, thin, "beitie")
+
+
+# Pixels per em in the author's terminal: Ghostty at 10 pt on a 3840x2160 screen
+# at scale 1.5 with a text-scaling factor of 1.23 (177 dpi).
+AUTHOR_TERMINAL_PPEM = 24.58
+
+
+@pytest.mark.parametrize("key", ["Regular", "Bold", "Italic", "BoldItalic"])
+def test_beitie_thin_bars_hold_in_the_authors_terminal(key):
+    """A thin bar near 1.5 px is one solid row of pixels and one half-lit row.
+
+    Grayscale antialiasing on a dark theme shows that as a dim, frayed stroke
+    next to solid stems. The Regular's first thin strokes (h_stem 62) were
+    1.5 px here. Thin bars must stay at 1.75 px or more.
+    """
+    from budapest.beitie.kit import Proportions
+
+    thin_bar_px = Proportions(BEITIE_STYLES[key]).hb * AUTHOR_TERMINAL_PPEM / 1000
+    assert thin_bar_px >= 1.75
 
 
 def test_beitie_names_and_cell():

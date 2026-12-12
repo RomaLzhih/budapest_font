@@ -186,7 +186,9 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     flag(g, SL, asc)
     foot(g, SL, SL + v, 0, e, e * 0.6)
     join_y = xh * 0.44
-    arm = Bar((SR - 30, xh), (SL + v * 0.84, join_y - 26), v * 0.80)
+    # the arm, like the thin diagonals of w and x, does not follow h_stem: the non-bold one is
+    # sturdier than its first cut (0.80) so that it holds up at terminal sizes
+    arm = Bar((SR - 30, xh), (SL + v * 0.84, join_y - 26), v * (0.86 if not bold else 0.80))
     leg = Bar((cx - 38, join_y + 34), (SR - 24 if not bold else SR - 40, 0.0), v * 1.04)
     arm.draw(g)
     leg.draw(g)
@@ -322,7 +324,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     w_e = 17.0 if not bold else 16.0  # reach of the two outer serifs
     wR = W - wL
     wv = v * 0.82
-    wh = v * 0.60
+    wh = v * (0.68 if not bold else 0.60)  # thin diagonals; the non-bold ones were 0.60, faint at terminal sizes
     q1 = wL + (wR - wL) * 0.262
     q3 = wL + (wR - wL) * 0.738
     peak = xh * 0.80
@@ -339,7 +341,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # ---------------------------------------------------------------- x
     g = GlyphCanvas(W)
     xL, xR = 82.0, W - 82.0
-    xw, xn = v * 1.0, v * 0.70
+    xw, xn = v * 1.0, v * (0.78 if not bold else 0.70)  # the non-bold thin diagonal was 0.70
     a = Bar((xL + xw * 0.5, xh), (xR - xw * 0.5, 0.0), xw)
     b = Bar((xR - xn * 0.5, xh), (xL + xn * 0.5, 0.0), xn)
     a.draw(g)

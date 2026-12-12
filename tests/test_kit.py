@@ -64,7 +64,7 @@ def test_wedge_and_proportions():
     assert (r.SL, r.SR, r.OL, r.OR, r.CL, r.CR, r.COL, r.COR) == (98, 502, 76, 524, 82, 518, 60, 540)
     assert (r.e, r.H, r.T, r.fr, r.dot, r.flare) == (56, 64, 16, 58, (66, 74), 1.0)
     assert (b.SL, b.OL, b.CL, b.COL, b.e, b.H, b.T, b.fr, b.dot, b.flare) == (80, 60, 66, 46, 44, 74, 20, 46, (80, 88), 0.45)
-    assert (r.bt, r.bt2, r.hb, r.hv) == pytest.approx((96 * 0.64, 96 * 0.38, 62 * 0.98, 48))
+    assert (r.bt, r.bt2, r.hb, r.hv) == pytest.approx((96 * 0.64, 96 * 0.38, 76 * 0.98, 48))
 
 
 def _spur_past_the_start(contour, tip, tangent):

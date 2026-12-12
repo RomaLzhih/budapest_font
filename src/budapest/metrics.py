@@ -222,9 +222,13 @@ STYLES: dict[str, StyleConfig] = PLAQUE_STYLES
 
 _BEITIE_WEIGHTS: dict[str, tuple[float, float, float]] = {
     # style key: (v_stem, h_stem, thin_stem)
-    "Regular": (96.0, 62.0, 58.0),
+    # The Regular and Italic h_stem were 62 and 60. At 24.58 px per em (the
+    # author's terminal) that is 1.5 px: one solid row of pixels and one
+    # half-lit row, so thin strokes looked dim and frayed next to the stems.
+    # Keep thin bars (0.98 * h_stem) at 1.75 px or more at that size.
+    "Regular": (96.0, 76.0, 58.0),
     "Bold": (132.0, 88.0, 76.0),
-    "Italic": (92.0, 60.0, 57.0),
+    "Italic": (92.0, 74.0, 57.0),
     "BoldItalic": (126.0, 84.0, 74.0),
 }
 
