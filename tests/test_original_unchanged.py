@@ -20,7 +20,7 @@ from helpers import ROOT, STYLE_KEYS, build_lite
 # The commit where each member's design was finished. Move it only when that member's outlines
 # or metrics are changed on purpose: commit the new design first, then name that commit here.
 BASELINE_REFS = {
-    "plaque": "3516f43d2b011862a6ad30c0c1911f857cc27b82",
+    "plaque": "274b5a8d22ea4e2e8de0ae2426d3942ecde6dbbd",
     "beitie": "4f8a3f781d496c276b46bd5aeb513e77376442a6",
 }
 
