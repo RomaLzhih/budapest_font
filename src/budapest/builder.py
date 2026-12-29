@@ -15,19 +15,6 @@ from fontTools.ttLib import newTable
 from budapest import __version__
 from budapest.drawing import GlyphCanvas
 from budapest.features import generate_fea
-from budapest.glyphs.box_drawing import build_box_drawing_and_powerline
-from budapest.glyphs.digits import build_digits
-from budapest.glyphs.italic_lower import build_italic_lowercase
-from budapest.glyphs.italic_upper import (
-    build_italic_digits,
-    build_italic_punctuation,
-    build_italic_uppercase,
-)
-from budapest.glyphs.latin_ext import build_latin_ext_and_symbols
-from budapest.glyphs.ligatures import build_ligatures
-from budapest.glyphs.lowercase import build_lowercase
-from budapest.glyphs.punctuation import build_punctuation
-from budapest.glyphs.uppercase import build_uppercase
 from budapest.metrics import StyleConfig
 
 # Standard printable ASCII codepoint -> glyph name map
@@ -83,44 +70,18 @@ for _c in range(26):
 
 def assemble_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, str]]:
     """Generate all glyphs and Unicode cmap for one style."""
+    # imported here: both modules import this one
     if s.design == "beitie":
-        from budapest.beitie.assemble import assemble_beitie_glyphs  # imported here: it imports this module
+        from budapest.beitie.assemble import assemble_beitie_glyphs
 
         return assemble_beitie_glyphs(s)
+    from budapest.plaque.assemble import assemble_plaque_glyphs
 
-    glyphs: dict[str, GlyphCanvas] = {}
-    cmap: dict[int, str] = dict(ASCII_CMAP)
-
-    if s.is_italic:
-        glyphs.update(build_italic_punctuation(s))
-        glyphs.update(build_italic_uppercase(s))
-        glyphs.update(build_italic_lowercase(s))
-        glyphs.update(build_italic_digits(s))
-    else:
-        glyphs.update(build_punctuation(s))
-        glyphs.update(build_uppercase(s))
-        glyphs.update(build_lowercase(s))
-        glyphs.update(build_digits(s))
-
-    # Extended Latin (Hungarian / Central European / Latin-1) & typographic symbols
-    ext_glyphs, ext_cmap = build_latin_ext_and_symbols(s, glyphs)
-    glyphs.update(ext_glyphs)
-    cmap.update(ext_cmap)
-
-    # Box Drawing, Block Elements & Powerline (always upright for seamless tiling)
-    box_glyphs, box_cmap = build_box_drawing_and_powerline(s)
-    glyphs.update(box_glyphs)
-    cmap.update(box_cmap)
-
-    # Programming ligatures
-    liga_glyphs = build_ligatures(s, glyphs)
-    glyphs.update(liga_glyphs)
-
-    return glyphs, cmap
+    return assemble_plaque_glyphs(s)
 
 
 # Compile at 2x scale (UPM = 2000) for HiDPI/4K TrueType sub-unit curve precision
-# while keeping exact integer scaling on 600-unit cells -> 1200-unit advance!
+# while keeping exact integer scaling: 660-unit cells -> 1320, 600-unit cells -> 1200.
 UPM_SCALE = 2
 
 
@@ -140,7 +101,7 @@ def _canvas_to_ttglyph(canvas: GlyphCanvas, scale: float = UPM_SCALE):
 # Name table description (name ID 10) of each family member.
 _DESCRIPTIONS: dict[str, str] = {
     "plaque": (
-        "Budapest Mono Plaque: a Viennese Engraved Semi-Serif monospace coding typeface with "
+        "Budapest Mono Plaque: a wide monospace coding typeface after engraved calling cards, with "
         "fountain-pen cursive italic and programming ligatures."
     ),
     "beitie": (

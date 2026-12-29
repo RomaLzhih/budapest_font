@@ -17,21 +17,21 @@ STYLE_KEYS = ["Regular", "Bold", "Italic", "BoldItalic"]
 
 
 @pytest.mark.parametrize("key", STYLE_KEYS)
-def test_same_glyph_set_and_cmap_as_original(beitie_lite, original_lite, key):
-    b, o = TTFont(beitie_lite[key]), TTFont(original_lite[key])
+def test_same_glyph_set_and_cmap_as_plaque(beitie_lite, plaque_lite, key):
+    b, o = TTFont(beitie_lite[key]), TTFont(plaque_lite[key])
     assert b.getGlyphOrder() == o.getGlyphOrder() and len(b.getGlyphOrder()) == 458
     assert b.getBestCmap() == o.getBestCmap()
 
 
 @pytest.mark.parametrize("key", STYLE_KEYS)
-def test_names(beitie_lite, original_lite, key):  # Review Focus 1
+def test_names(beitie_lite, plaque_lite, key):  # Review Focus 1
     n, s = TTFont(beitie_lite[key])["name"], BEITIE_STYLES[key]
     assert [n.getDebugName(i) for i in (1, 2, 5, 6)] == [
         "Budapest Mono Beitie", s.style_name, "Version 0.3.1", "BudapestMonoBeitie-" + key,
     ]
     assert n.getDebugName(4) == ("Budapest Mono Beitie" if key == "Regular" else "Budapest Mono Beitie " + s.style_name)
     assert all(n.getDebugName(i) is None for i in (16, 17, 21, 22))
-    assert TTFont(original_lite[key])["name"].getDebugName(1) == "Budapest Mono Plaque"
+    assert TTFont(plaque_lite[key])["name"].getDebugName(1) == "Budapest Mono Plaque"
 
 
 @pytest.mark.parametrize("key", STYLE_KEYS)
@@ -47,7 +47,8 @@ def test_fixed_pitch_and_metrics(beitie_lite, key):
 
 def test_fea_labels():
     assert generate_fea() == generate_fea("plaque") and '"Art Deco Diamond Zero"' in generate_fea()
-    assert generate_fea("beitie") == generate_fea().replace("Art Deco Diamond Zero", "Round-Dot Zero")
+    beitie = generate_fea().replace("Art Deco Diamond Zero", "Round-Dot Zero").replace("Two-Story g", "Single-Story g")
+    assert generate_fea("beitie") == beitie
 
 
 @pytest.mark.parametrize("member", ["plaque", "beitie"])
@@ -60,11 +61,6 @@ def test_calt_and_stylistic_sets(request, member, key):  # all 38 ligatures, ss0
     assert shape(path, "0g") == ["zero", "g"]
     assert shape(path, "0", {"ss01": True}) == ["zero.ss01"] and shape(path, "0", {"zero": True}) == ["zero.ss01"]
     assert shape(path, "0", {"ss02": True}) == ["zero.ss02"] and shape(path, "g", {"ss03": True}) == ["g.ss03"]
-
-
-def test_box_and_powerline_identical_to_original(beitie_lite, original_lite):
-    b, o = TTFont(beitie_lite["Regular"])["glyf"], TTFont(original_lite["Regular"])["glyf"]
-    assert all(b[n] == o[n] for n in ("uni2571", "uni2591", "uniE0B0"))
 
 
 @pytest.mark.parametrize("key", ["Italic", "BoldItalic"])

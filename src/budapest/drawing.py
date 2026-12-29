@@ -31,12 +31,13 @@ class PenStyle:
     """How the shared primitives finish a stroke.
 
     The glyph modules that both family members share (accents, symbols,
-    ligatures) draw through these primitives, so switching the style lets the
-    Beitie member re-cut their dots, stroke ends and corners without a second
-    copy of that code. The default reproduces the original Budapest Mono.
+    ligatures) draw through these primitives, so switching the style lets each
+    member cut their dots, stroke ends and corners in its own way without a
+    second copy of that code.
     """
 
-    dot: str = "oval"  # "oval" | "lozenge": what GlyphCanvas.dot_oval draws
+    dot: str = "oval"  # "oval" | "lozenge" | "square": what GlyphCanvas.dot_oval draws
+    dot_slant: float = 0.0  # degrees a square dot leans to the right
     soft_cap: str = "soft"  # "soft" | "butt": what the cap style "soft" resolves to
     joint: str = "soft"  # "soft" | "mitre": how GlyphCanvas.strokes joins segments
 
@@ -44,6 +45,8 @@ class PenStyle:
 SOFT = PenStyle()
 CARVED = PenStyle(dot="lozenge", soft_cap="butt", joint="mitre")  # Beitie upright
 CARVED_ITALIC = PenStyle(dot="lozenge")  # Beitie italic: written strokes, cut dots
+ENGRAVED = PenStyle(dot="square", soft_cap="butt", joint="mitre")  # Plaque upright
+ENGRAVED_ITALIC = PenStyle(dot="square", dot_slant=11.0, soft_cap="butt", joint="mitre")  # Plaque italic
 
 _active_pen_style: PenStyle = SOFT
 
@@ -952,7 +955,7 @@ class GlyphCanvas:
         )
 
     # ------------------------------------------------------------------
-    # Viennese Engraved Semi-Serif ornament primitives
+    # Ornament primitives
     # ------------------------------------------------------------------
 
     def wedge_top_left(
@@ -971,67 +974,14 @@ class GlyphCanvas:
             ]
         )
 
-    def flared_serif(
-        self,
-        x_center: float,
-        y: float,
-        stem_w: float,
-        left_ext: float,
-        right_ext: float,
-        top: bool = False,
-        tip_h: float = 48.0,
-        flare_h: float = 70.0,
-    ) -> None:
-        hw = stem_w * 0.5
-        lx = x_center - max(hw, left_ext)
-        rx = x_center + max(hw, right_ext)
-        if top:
-            self.polygon(
-                [
-                    (lx, y),
-                    (rx, y),
-                    (rx, y - tip_h),
-                    (x_center + hw, y - flare_h),
-                    (x_center - hw, y - flare_h),
-                    (lx, y - tip_h),
-                ]
-            )
-        else:
-            self.polygon(
-                [
-                    (lx, y),
-                    (rx, y),
-                    (rx, y + tip_h),
-                    (x_center + hw, y + flare_h),
-                    (x_center - hw, y + flare_h),
-                    (lx, y + tip_h),
-                ]
-            )
-
-    def arm_flare(
-        self,
-        x_tip: float,
-        y_edge: float,
-        h_stem: float,
-        direction: str = "down",
-        side: str = "right",
-        width: float = 52.0,
-        drop: float = 104.0,
-    ) -> None:
-        sx = -1.0 if side == "right" else 1.0
-        dy = -1.0 if direction == "down" else 1.0
-        self.polygon(
-            [
-                (x_tip, y_edge),
-                (x_tip + sx * width * 0.50, y_edge),
-                (x_tip + sx * width, y_edge + dy * h_stem),
-                (x_tip, y_edge + dy * drop),
-            ]
-        )
-
     def dot_oval(self, cx: float, cy: float, r: float = 48.0) -> None:
         if _active_pen_style.dot == "lozenge":
             self.diamond(cx, cy, r * 1.16, r * 1.30)
+            return
+        if _active_pen_style.dot == "square":
+            w, h = r * 0.90, r * 0.82
+            lean = h * math.tan(math.radians(_active_pen_style.dot_slant))
+            self.polygon([(cx - w - lean, cy - h), (cx - w + lean, cy + h), (cx + w + lean, cy + h), (cx + w - lean, cy - h)])
             return
         self.oval(cx, cy, r * 0.94, r * 1.04, k=0.565)
 

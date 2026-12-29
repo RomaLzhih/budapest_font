@@ -18,17 +18,19 @@
 @font-face { font-family: "Beitie"; font-weight: 700; font-style: italic; src: url("../dist/woff2/BudapestMonoBeitie-BoldItalic.woff2") format("woff2"); }
 @font-face { font-family: "Beitie"; font-weight: 700; font-style: italic; src: url("../dist/ttf/BudapestMonoBeitie-BoldItalic.ttf") format("truetype");
              unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
-@font-face { font-family: "Orig"; font-weight: 400; font-style: normal; src: url("../dist/woff2/BudapestMonoPlaque-Regular.woff2") format("woff2"); }
-@font-face { font-family: "Orig"; font-weight: 400; font-style: normal; src: url("../dist/ttf/BudapestMonoPlaque-Regular.ttf") format("truetype");
+/* "Orig" is the family's first design, before Plaque was redrawn in December 2026. The page compares its Regular only. */
+@font-face { font-family: "Orig"; font-weight: 400; font-style: normal; src: url("fonts/BudapestMono-FirstDesign-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Plaque"; font-weight: 400; font-style: normal; src: url("../dist/woff2/BudapestMonoPlaque-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Plaque"; font-weight: 400; font-style: normal; src: url("../dist/ttf/BudapestMonoPlaque-Regular.ttf") format("truetype");
              unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
-@font-face { font-family: "Orig"; font-weight: 400; font-style: italic; src: url("../dist/woff2/BudapestMonoPlaque-Italic.woff2") format("woff2"); }
-@font-face { font-family: "Orig"; font-weight: 400; font-style: italic; src: url("../dist/ttf/BudapestMonoPlaque-Italic.ttf") format("truetype");
+@font-face { font-family: "Plaque"; font-weight: 400; font-style: italic; src: url("../dist/woff2/BudapestMonoPlaque-Italic.woff2") format("woff2"); }
+@font-face { font-family: "Plaque"; font-weight: 400; font-style: italic; src: url("../dist/ttf/BudapestMonoPlaque-Italic.ttf") format("truetype");
              unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
-@font-face { font-family: "Orig"; font-weight: 700; font-style: normal; src: url("../dist/woff2/BudapestMonoPlaque-Bold.woff2") format("woff2"); }
-@font-face { font-family: "Orig"; font-weight: 700; font-style: normal; src: url("../dist/ttf/BudapestMonoPlaque-Bold.ttf") format("truetype");
+@font-face { font-family: "Plaque"; font-weight: 700; font-style: normal; src: url("../dist/woff2/BudapestMonoPlaque-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Plaque"; font-weight: 700; font-style: normal; src: url("../dist/ttf/BudapestMonoPlaque-Bold.ttf") format("truetype");
              unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
-@font-face { font-family: "Orig"; font-weight: 700; font-style: italic; src: url("../dist/woff2/BudapestMonoPlaque-BoldItalic.woff2") format("woff2"); }
-@font-face { font-family: "Orig"; font-weight: 700; font-style: italic; src: url("../dist/ttf/BudapestMonoPlaque-BoldItalic.ttf") format("truetype");
+@font-face { font-family: "Plaque"; font-weight: 700; font-style: italic; src: url("../dist/woff2/BudapestMonoPlaque-BoldItalic.woff2") format("woff2"); }
+@font-face { font-family: "Plaque"; font-weight: 700; font-style: italic; src: url("../dist/ttf/BudapestMonoPlaque-BoldItalic.ttf") format("truetype");
              unicode-range: U+2E80-2EFF, U+3000-30FF, U+31C0-31EF, U+4E00-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6; }
 :root { --ink:#15120f; --paper:#f3ecdf; --card:#faf6ed; --rule:#d6cab5; --muted:#857a68; --red:#b3372b; --body:#2b251e; }
 * { box-sizing: border-box; }
@@ -36,6 +38,7 @@ html { background: var(--paper); }
 body { margin: 0; font-family: "Beitie", monospace; color: var(--ink); font-size: 15px; line-height: 1.95;
        font-synthesis: none; font-kerning: none; min-width: 1180px; }
 .orig { font-family: "Orig", monospace; }
+.plaque { font-family: "Plaque", monospace; }
 i, em { font-style: italic; }
 .wrap { width: 1120px; margin: 0 auto; }
 
@@ -93,12 +96,12 @@ i, em { font-style: italic; }
 .set { font-size: 33px; line-height: 1.5; white-space: pre; font-feature-settings: 'calt' 0; }
 .set.it { font-style: italic; } .set.bd { font-weight: 700; } .set.bi { font-weight: 700; font-style: italic; }
 
-.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.panes { display: grid; grid-template-columns: 11fr 10fr; gap: 18px; }  /* the ratio of the two cells, 660 and 600 */
 .pane { background: var(--ink); color: #e6dece; border-radius: 6px; overflow: hidden; }
 .pane .bar { font-size: 12.5px; line-height: 30px; padding: 0 22px; color: #9a907e; border-bottom: 1px solid #2a2520; display: flex; }
 .pane .bar b { font-weight: 400; color: #e9dfcb; margin-right: 10px; }
 .pane pre { margin: 0; padding: 16px 22px 20px; font: inherit; font-size: 13px; line-height: 18px; white-space: pre; tab-size: 4; }
-.pane.orig pre { font-family: "Orig", monospace; }
+.pane.plaque pre { font-family: "Plaque", monospace; }
 .c { color: #8f8675; font-style: italic; } .k { color: #e67f69; font-style: italic; } .t { color: #9fc4b3; }
 .s { color: #d8b56d; } .n { color: #dc9f72; } .f { color: #f6eedc; } .d { color: #fff7e6; font-weight: 700; } .o { color: #b4ab9a; }
 .pane.light { background: var(--card); color: #211c16; border: 1px solid var(--rule); margin-top: 18px; }
@@ -163,7 +166,7 @@ i, em { font-style: italic; }
   <div class="thesis">
     <p class="q">原版说自己是雕版字，<br>可它的正体里<b>没有一刀</b>。</p>
     <div>
-      <p>Budapest Mono 在源码里管自己叫 Viennese Engraved Semi-Serif，维也纳雕版半衬线。可它的正体其实是一款偏胖、近乎等线的人文无衬线，只在笔画末端鼓出一点不留意就看不见的小脚。雕刻感停在了说明文字里，真正有胆量的设计全押在斜体那套连笔草书上。</p>
+      <p>原版指铭牌体的第一稿，也就是 2026 年 12 月改版之前的 Budapest Mono。它在源码里管自己叫 Viennese Engraved Semi-Serif，维也纳雕版半衬线。可它的正体其实是一款偏胖、近乎等线的人文无衬线，只在笔画末端鼓出一点不留意就看不见的小脚。雕刻感停在了说明文字里，真正有胆量的设计全押在斜体那套连笔草书上。</p>
       <p>碑帖把那句话兑现。正体的每一笔都按「刀」来画：三角的楔形衬线，平口的凿切笔端，菱形的点，竖粗横细。斜体继续按「笔」来写，原版的草书骨架原样留下。</p>
       <p>中文照同一个道理来配。宋体本来就是雕版刻出来的字，配正体；楷体是手写的字，配斜体。名字也从这里来：碑是刻的，帖是写的。</p>
     </div>
@@ -174,7 +177,7 @@ i, em { font-style: italic; }
   <div class="sh"><span class="no">02</span><h2>同一行字</h2><span class="en">side by side</span></div>
   <div class="cmp"><span class="tag">原版</span><div class="big orig">Quiet lift, floor 13</div></div>
   <div class="cmp"><span class="tag new">碑帖</span><div class="big">Quiet lift, floor 13</div></div>
-  <p class="lead" style="margin:14px 0 0">格子宽度、行高、x 高、大写高都没有动，换上去不会改变任何排版。变的是每一笔的画法。</p>
+  <p class="lead" style="margin:14px 0 0">和原版比，格子宽度、行高、x 高、大写高都没有动，变的是每一笔的画法。</p>
 </div></section>
 
 <section class="sec"><div class="wrap">
@@ -204,15 +207,18 @@ i, em { font-style: italic; }
 
 <section class="sec"><div class="wrap">
   <div class="sh"><span class="no">05</span><h2>在编辑器里</h2><span class="en">at work</span></div>
-  <p class="lead">13px，和你编辑器里现在的字号一样。注释和关键字用斜体，中文注释落在霞鹜文楷上，字符串里的中文落在思源宋体上。</p>
+  <p class="lead">13px，和你编辑器里现在的字号一样。左边是改版后的铭牌，它的格子比碑帖宽一成。碑帖的注释和关键字用斜体，中文注释落在霞鹜文楷上，字符串里的中文落在思源宋体上。</p>
   <div class="panes">
-    <div class="pane orig"><div class="bar"><b>铭牌</b>Budapest Mono Plaque · 思源黑体 / 文鼎楷体</div><pre><span class="c">// 前台：给客人分房。常客优先，套房留到最后。</span>
+    <div class="pane plaque"><div class="bar"><b>铭牌</b>Budapest Mono Plaque · 思源黑体 / 文鼎楷体</div><pre><span class="c">// 前台：给客人分房。常客优先，套房留到最后。</span>
 <span class="k">use</span> hotel<span class="o">::</span><span class="o">{</span><span class="t">Guest</span><span class="o">,</span> <span class="t">Lobby</span><span class="o">,</span> <span class="t">Room</span><span class="o">,</span> <span class="t">State</span><span class="o">}</span><span class="o">;</span>
 
 <span class="k">const</span> <span class="n">SUITE_FLOOR</span><span class="o">:</span> <span class="t">u8</span> <span class="o">=</span> <span class="n">13</span><span class="o">;</span>
 <span class="k">const</span> <span class="n">MAX_RATE</span><span class="o">:</span> <span class="t">u32</span> <span class="o">=</span> <span class="n">0x10FF</span><span class="o">;</span>
 
-<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span> lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>
+    guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span>
+    lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">,</span>
+<span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
     <span class="k">let</span> floor <span class="o">=</span> <span class="k">if</span> guest<span class="o">.</span>nights <span class="o">&gt;=</span> <span class="n">7</span> <span class="o">{</span> <span class="n">SUITE_FLOOR</span> <span class="o">}</span> <span class="k">else</span> <span class="o">{</span> <span class="n">4</span> <span class="o">}</span><span class="o">;</span>
     <span class="k">for</span> room <span class="k">in</span> lobby<span class="o">.</span>rooms<span class="o">.</span><span class="f">iter_mut</span><span class="o">(</span><span class="o">)</span> <span class="o">{</span>
         <span class="c">// 0 和 O、1 和 l，在这里必须一眼分清</span>
@@ -234,7 +240,10 @@ i, em { font-style: italic; }
 <span class="k">const</span> <span class="n">SUITE_FLOOR</span><span class="o">:</span> <span class="t">u8</span> <span class="o">=</span> <span class="n">13</span><span class="o">;</span>
 <span class="k">const</span> <span class="n">MAX_RATE</span><span class="o">:</span> <span class="t">u32</span> <span class="o">=</span> <span class="n">0x10FF</span><span class="o">;</span>
 
-<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span> lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>
+    guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span>
+    lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">,</span>
+<span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
     <span class="k">let</span> floor <span class="o">=</span> <span class="k">if</span> guest<span class="o">.</span>nights <span class="o">&gt;=</span> <span class="n">7</span> <span class="o">{</span> <span class="n">SUITE_FLOOR</span> <span class="o">}</span> <span class="k">else</span> <span class="o">{</span> <span class="n">4</span> <span class="o">}</span><span class="o">;</span>
     <span class="k">for</span> room <span class="k">in</span> lobby<span class="o">.</span>rooms<span class="o">.</span><span class="f">iter_mut</span><span class="o">(</span><span class="o">)</span> <span class="o">{</span>
         <span class="c">// 0 和 O、1 和 l，在这里必须一眼分清</span>
@@ -312,7 +321,7 @@ The quick brown fox jumps over the lazy dog.</div>
   <div class="sh"><span class="no">10</span><h2>交代几件事</h2><span class="en">fine print</span></div>
   <div class="notes">
     <div><h3>和原版相同的</h3><ul>
-      <li>格子：每个字符 600 宽，中文占两格。行高、x 高、大写高和原版一致，两个成员可以互换而不改变排版。</li>
+      <li>格子：每个字符 600 宽，中文占两格。行高、x 高、大写高和原版一致。铭牌改版后是 660 宽，两个成员互换时行高不变，折行会变。</li>
       <li>斜体小写的草书骨架。只把 b、h、k、l 升部的圈拉直了，入笔处留一个小喙。</li>
       <li>连字、ss01 到 ss03、框线字符、Nerd Font 图标。框线在碑帖里向格子外多伸出一点，拼接处不留发丝缝。</li>
     </ul></div>

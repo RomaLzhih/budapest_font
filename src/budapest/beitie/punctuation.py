@@ -5,7 +5,7 @@ ends, lozenge dots), then the marks that need a shape of their own are redrawn:
 sharp-mitred < > ^, a six-cut asterisk, wedge quotes and a one-cut grave.
 
 The italic styles do not use this module: their punctuation stays soft and
-pen-like (glyphs.italic_upper.build_italic_punctuation).
+pen-like (glyphs.punctuation.build_italic_punctuation).
 """
 
 from __future__ import annotations

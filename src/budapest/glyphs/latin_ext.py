@@ -11,8 +11,9 @@ from budapest.metrics import StyleConfig
 
 
 def _build_accent(kind: str, s: StyleConfig, is_upper: bool) -> GlyphCanvas:
-    """Create a Viennese-styled diacritic mark positioned cleanly above xh or cap."""
+    """Create a diacritic mark positioned cleanly above xh or cap."""
     g = GlyphCanvas(s.advance)
+    k = s.advance / 600.0  # wide marks stretch with the cell
     cx = s.cx + (34.0 if s.is_italic and is_upper else (24.0 if s.is_italic else 0.0))
     y0 = (s.cap_height + 46.0) if is_upper else (s.x_height + 54.0)
     h = s.h_stem * 0.88
@@ -33,34 +34,34 @@ def _build_accent(kind: str, s: StyleConfig, is_upper: bool) -> GlyphCanvas:
         ])
     elif kind == "hungarumlaut":
         # Signature Hungarian double acute (ő / ű / Ő / Ű)!
-        for dx in (-68, 56):
+        for dx in (-68 * k, 56 * k):
             g.polygon([
                 (cx + dx - 22, y0), (cx + dx + 18, y0),
                 (cx + dx + 74, y0 + top_h), (cx + dx + 14, y0 + top_h),
             ])
     elif kind == "dieresis":
         dy = y0 + dot_r + 4
-        g.dot_oval(cx - 98, dy, r=dot_r)
-        g.dot_oval(cx + 98, dy, r=dot_r)
+        g.dot_oval(cx - 98 * k, dy, r=dot_r)
+        g.dot_oval(cx + 98 * k, dy, r=dot_r)
     elif kind == "circumflex":
         g.strokes([
-            ((cx - 108, y0 + 10), (cx, y0 + top_h - 6)),
-            ((cx + 108, y0 + 10), (cx, y0 + top_h - 6)),
+            ((cx - 108 * k, y0 + 10), (cx, y0 + top_h - 6)),
+            ((cx + 108 * k, y0 + 10), (cx, y0 + top_h - 6)),
         ], h * 0.85)
     elif kind == "caron":
         g.strokes([
-            ((cx - 104, y0 + top_h - 6), (cx, y0 + 10)),
-            ((cx + 104, y0 + top_h - 6), (cx, y0 + 10)),
+            ((cx - 104 * k, y0 + top_h - 6), (cx, y0 + 10)),
+            ((cx + 104 * k, y0 + top_h - 6), (cx, y0 + 10)),
         ], h * 0.85)
     elif kind == "tilde":
         g.stroke_cubic_chain(
-            [((cx - 122, y0 + 26), (cx - 48, y0 + top_h + 18), (cx + 48, y0 - 16), (cx + 122, y0 + top_h - 24))],
+            [((cx - 122 * k, y0 + 26), (cx - 48 * k, y0 + top_h + 18), (cx + 48 * k, y0 - 16), (cx + 122 * k, y0 + top_h - 24))],
             v * 0.78, h * 0.90, start_cap="soft", end_cap="soft",
         )
     elif kind == "macron":
-        g.rect(cx - 120, y0 + 20, cx + 120, y0 + 20 + h * 0.85)
+        g.rect(cx - 120 * k, y0 + 20, cx + 120 * k, y0 + 20 + h * 0.85)
     elif kind == "breve":
-        g.stroke_arc(cx, y0 + 78, 92, 62, 195, 345, v * 0.78, h * 0.85, start_cap="soft", end_cap="soft")
+        g.stroke_arc(cx, y0 + 78, 92 * k, 62, 195, 345, v * 0.78, h * 0.85, start_cap="soft", end_cap="soft")
     elif kind == "ring":
         rr = 56.0 if is_upper else 64.0
         g.ring(cx, y0 + rr - 6, rr, rr, h * 0.56, h * 0.56, k=0.56)
@@ -85,27 +86,19 @@ def _build_accent(kind: str, s: StyleConfig, is_upper: bool) -> GlyphCanvas:
     return g
 
 
-def _build_dotless_i(base_glyphs: dict[str, GlyphCanvas], s: StyleConfig) -> GlyphCanvas:
-    """Build dotless 'ı' matching the active style (upright or cursive)."""
+def _cursive_dotless_i(s: StyleConfig) -> GlyphCanvas:
+    """The dotless 'ı' of a cursive italic whose base set has none (Beitie, in its 600 cell)."""
     g = GlyphCanvas(s.advance)
-    if s.is_italic:
-        g.stroke_catmull(
-            [(145, 422), (268, 520), (310, 514), (238, 215), (222, 54), (295, 10), (445, 86)],
-            v_stem=s.v_stem, nib_angle_deg=s.nib_angle_deg, thin_stem=s.thin_stem,
-            start_cap="round", end_cap="round", taper_start=0.65, taper_end=0.62,
-        )
-    else:
-        v = s.v_stem
-        ix = s.cx + 18
-        g.rect(ix - v * 0.5, 0, ix + v * 0.5, s.x_height)
-        g.wedge_top_left(ix - v * 0.5, s.x_height, 176, drop=78)
-        g.flared_serif(ix, 0, v, 214, 206, top=False, tip_h=s.serif_tip_h, flare_h=s.serif_height)
-        g.center_x_in_cell()
+    g.stroke_catmull(
+        [(145, 422), (268, 520), (310, 514), (238, 215), (222, 54), (295, 10), (445, 86)],
+        v_stem=s.v_stem, nib_angle_deg=s.nib_angle_deg, thin_stem=s.thin_stem,
+        start_cap="round", end_cap="round", taper_start=0.65, taper_end=0.62,
+    )
     return g
 
 
 # (codepoint, glyph_name, base_glyph_name, accent_kind, is_upper)
-_DIACRITIC_SPECS: list[tuple[int, str, str, str, bool]] = [
+DIACRITIC_SPECS: list[tuple[int, str, str, str, bool]] = [
     # Latin-1 Uppercase
     (0x00C0, "Agrave", "A", "grave", True),
     (0x00C1, "Aacute", "A", "acute", True),
@@ -241,6 +234,7 @@ def build_latin_ext_and_symbols(
     cx = s.cx
     om = s.op_mid
     dot_r = 62.0 if not s.is_bold else 74.0
+    k = s.advance / 600.0  # wide symbols stretch with the cell
 
     # Non-breaking space (U+00A0)
     glyphs["nbspace"] = GlyphCanvas(s.advance)
@@ -248,14 +242,14 @@ def build_latin_ext_and_symbols(
 
     # Dotless i (U+0131)
     # A member that draws its own dotless i puts it in the base set; the accented i's follow it.
-    dotlessi = base_glyphs["dotlessi"] if "dotlessi" in base_glyphs else _build_dotless_i(base_glyphs, s)
+    dotlessi = base_glyphs["dotlessi"] if "dotlessi" in base_glyphs else _cursive_dotless_i(s)
     glyphs["dotlessi"] = dotlessi
     cmap[0x0131] = "dotlessi"
 
     # Compose all diacritic letters cleanly
     lookup = dict(base_glyphs)
     lookup["dotlessi"] = dotlessi
-    for cp, name, base_name, acc_kind, is_upper in _DIACRITIC_SPECS:
+    for cp, name, base_name, acc_kind, is_upper in DIACRITIC_SPECS:
         if base_name not in lookup:
             continue
         g = lookup[base_name].copy()
@@ -346,7 +340,7 @@ def build_latin_ext_and_symbols(
     # Ellipsis … (U+2026)
     g = GlyphCanvas(s.advance)
     er = 48.0 if not s.is_bold else 56.0
-    for dx in (-186, 0, 186):
+    for dx in (-186 * k, 0, 186 * k):
         g.dot_oval(cx + dx, 64, r=er)
     glyphs["ellipsis"] = g
     cmap[0x2026] = "ellipsis"
@@ -379,9 +373,9 @@ def build_latin_ext_and_symbols(
     # Guillemets « » (U+00AB, U+00BB)
     for cp, name, sign in ((0x00AB, "guillemotleft", -1), (0x00BB, "guillemotright", 1)):
         g = GlyphCanvas(s.advance)
-        for off in (-92, 92):
-            tip = cx + off + sign * 66
-            back = cx + off - sign * 66
+        for off in (-92 * k, 92 * k):
+            tip = cx + off + sign * 66 * k
+            back = cx + off - sign * 66 * k
             g.strokes([
                 ((back, om + 140), (tip, om)),
                 ((back, om - 140), (tip, om)),
@@ -414,9 +408,9 @@ def build_latin_ext_and_symbols(
 
     # Math operators: ± × ÷ ≠ ≤ ≥ ≈ ∞
     g = GlyphCanvas(s.advance)
-    g.rect(cx - 178, om + 92 - h * 0.45, cx + 178, om + 92 + h * 0.45)
+    g.rect(cx - 178 * k, om + 92 - h * 0.45, cx + 178 * k, om + 92 + h * 0.45)
     g.rect(cx - h * 0.48, om + 92 - 150, cx + h * 0.48, om + 92 + 150)
-    g.rect(cx - 178, om - 148 - h * 0.45, cx + 178, om - 148 + h * 0.45)
+    g.rect(cx - 178 * k, om - 148 - h * 0.45, cx + 178 * k, om - 148 + h * 0.45)
     glyphs["plusminus"] = g
     cmap[0x00B1] = "plusminus"
 
@@ -467,8 +461,8 @@ def build_latin_ext_and_symbols(
     cmap[0x2248] = "approxequal"
 
     g = GlyphCanvas(s.advance)
-    g.ring(cx - 118, om, 126, 118, v * 0.68, h * 0.84, k=0.56)
-    g.ring(cx + 118, om, 126, 118, v * 0.68, h * 0.84, k=0.56)
+    g.ring(cx - 118 * k, om, 126 * k, 118, v * 0.68, h * 0.84, k=0.56)
+    g.ring(cx + 118 * k, om, 126 * k, 118, v * 0.68, h * 0.84, k=0.56)
     glyphs["infinity"] = g
     cmap[0x221E] = "infinity"
 

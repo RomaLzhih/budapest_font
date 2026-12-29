@@ -10,9 +10,19 @@ from budapest.metrics import BEITIE_STYLES, MEMBERS, PLAQUE_STYLES, STYLES
 def test_plaque_member():
     assert MEMBERS["plaque"] is PLAQUE_STYLES is STYLES and list(MEMBERS) == ["plaque", "beitie"]
     assert all(s.design == "plaque" for s in PLAQUE_STYLES.values())
-    assert (PLAQUE_STYLES["Regular"].v_stem, PLAQUE_STYLES["Regular"].h_stem) == (98.0, 84.0)
     for key, s in PLAQUE_STYLES.items():
         assert s.family_name == "Budapest Mono Plaque" and s.postscript_name == "BudapestMonoPlaque-" + key
+        assert (s.advance, s.ascender, s.descender, s.cap_height, s.x_height) == (660, 880, -240, 700, 530)
+
+
+@pytest.mark.parametrize(
+    "key,v,h,thin",
+    [("Regular", 95, 86, 70), ("Bold", 134, 114, 92), ("Italic", 92, 83, 72), ("BoldItalic", 130, 110, 92)],
+)
+def test_plaque_weights(key, v, h, thin):
+    s = PLAQUE_STYLES[key]
+    assert (s.v_stem, s.h_stem, s.thin_stem) == (v, h, thin)
+    assert s.h_stem >= 0.75 * s.v_stem
 
 
 @pytest.mark.parametrize(
@@ -41,6 +51,14 @@ def test_beitie_thin_bars_hold_in_the_authors_terminal(key):
 
     thin_bar_px = Proportions(BEITIE_STYLES[key]).hb * AUTHOR_TERMINAL_PPEM / 1000
     assert thin_bar_px >= 1.75
+
+
+@pytest.mark.parametrize("key", ["Regular", "Bold", "Italic", "BoldItalic"])
+def test_plaque_thin_strokes_hold_in_the_authors_terminal(key):
+    """The same limit for Plaque: its thinnest bars (the arches of m) and the upstrokes of its cursive."""
+    s = PLAQUE_STYLES[key]
+    thinnest = min(0.90 * s.h_stem, s.thin_stem) if s.is_italic else 0.90 * s.h_stem
+    assert thinnest * AUTHOR_TERMINAL_PPEM / 1000 >= 1.75
 
 
 def test_beitie_names_and_cell():

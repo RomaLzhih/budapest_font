@@ -122,6 +122,43 @@ def width(font, ch: str) -> float:
     return (glyph.xMax - glyph.xMin) / 2
 
 
+def light_lines(path: Path, chars: str, sizes, zoom: int = 8) -> list[tuple[str, int]]:
+    """(character, px) wherever a small rendering is lighter inside a stroke that is solid when drawn big.
+
+    Pillow renders like the author's terminal: FreeType, grayscale, auto-hinted. Two outlines that
+    only just meet come apart there. Drawn `zoom` times bigger and scaled down, the same place is black.
+    """
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+    def draw(ch: str, size: int, scale: int):
+        im = Image.new("L", (2 * size * scale, 2 * size * scale), 0)
+        font = ImageFont.truetype(str(path), size * scale)
+        ImageDraw.Draw(im).text((size // 2 * scale, size * 3 // 2 * scale), ch, font=font, fill=255, anchor="ls")
+        return im
+
+    found = []
+    for size in sizes:
+        for ch in chars:
+            # pixels whose neighbours are solid too: away from every edge, which hinting may move
+            inside = draw(ch, size, zoom).reduce(zoom).filter(ImageFilter.MinFilter(3)).point(lambda v: 255 * (v >= 250))
+            light = draw(ch, size, 1).point(lambda v: 255 * (v < 215))
+            if ImageChops.multiply(inside, light).histogram()[255] >= 2:
+                found.append((ch, size))
+    return found
+
+
+def shared_box_glyphs(style) -> dict:
+    """Box drawing, blocks and Powerline as the module both members share draws them in this style's cell."""
+    from budapest.builder import _canvas_to_ttglyph
+    from budapest.glyphs.box_drawing import build_box_drawing_and_powerline
+
+    glyphs, _ = build_box_drawing_and_powerline(style)
+    out = {name: _canvas_to_ttglyph(canvas) for name, canvas in glyphs.items()}
+    for glyph in out.values():
+        glyph.recalcBounds(None)
+    return out
+
+
 def stroke_folds(build, style, samples=48):
     """Build glyphs with build(style) and list where a stroke is wider than its bend allows.
 

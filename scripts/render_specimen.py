@@ -46,7 +46,10 @@ GUIDE_LINE  = (235, 210, 215)
 FONT_PREFIX = "BudapestMonoPlaque"
 OUT_PREFIX = ""
 TITLE = "BUDAPEST MONO PLAQUE"
-SUBTITLE = "Viennese Engraved Semi-Serif  ·  Fountain-Pen Cursive Italic  ·  600 em Fixed-Pitch"
+SUBTITLE = "Engraved Calling Card  ·  Fountain-Pen Cursive Italic  ·  660 em Fixed-Pitch"
+CELL = MEMBERS["plaque"]["Regular"].advance
+LADDER = (13, 15, 17, 20, 24, 28)  # px; in a 660 cell the line at 30 px is wider than the card
+TUI_SIZE = 27.25  # px; the cell is just under 18 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
 
 BEITIE_THEME = {
     "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
@@ -60,6 +63,9 @@ BEITIE_THEME = {
     "INK_MUTED": (133, 122, 104),    # secondary text #857a68
     "TITLE": "BUDAPEST MONO BEITIE",
     "SUBTITLE": "Carved Roman  ·  Written Cursive Italic  ·  600 em Fixed-Pitch",
+    "CELL": MEMBERS["beitie"]["Regular"].advance,
+    "LADDER": (13, 15, 17, 20, 25, 30),
+    "TUI_SIZE": 28,
     "GRID_LINE": (226, 216, 198),
     "GUIDE_LINE": (214, 202, 181),
 }
@@ -86,7 +92,7 @@ def _parse_args(argv: list[str] | None, doc: str) -> argparse.Namespace:
     return ap.parse_args(argv)
 
 
-def load_fonts(size: int) -> dict[str, ImageFont.FreeTypeFont]:
+def load_fonts(size: float) -> dict[str, ImageFont.FreeTypeFont]:
     return {
         "regular": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Regular.ttf"), size),
         "bold": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Bold.ttf"), size),
@@ -226,14 +232,14 @@ def render_code_showcase(out_path: Path) -> None:
 
     # Right pane: Terminal Box Drawing + Block Elements + Powerline mockup!
     dr.rounded_rectangle([1180, 144, W - 48, 1080], radius=14, fill=CARD_DARK, outline=GOLD_BRASS, width=2)
-    f28 = load_fonts(28)
+    f_tui = load_fonts(TUI_SIZE)
     tui_lines = [
         ("╭───────────────────────────╮", SYN_GOLD),
         ("│  GRAND BUDAPEST TERMINAL  │", SYN_CREAM),
         ("├───────────────────────────┤", SYN_GOLD),
         ("│  main   build   [PASS]  │", SYN_MINT),
         ("│  1932   glyphs:  458    │", SYN_PINK),
-        ("│  600    fixed-pitch OK  │", SYN_BLUE),
+        (f"│  {CELL}    fixed-pitch OK  │", SYN_BLUE),
         ("├───┬───────────────┬───────┤", SYN_GOLD),
         ("│ # │ Style         │ Wt    │", SYN_CREAM),
         ("├───┼───────────────┼───────┤", SYN_GOLD),
@@ -250,26 +256,26 @@ def render_code_showcase(out_path: Path) -> None:
     ]
     y = 180
     for line, col in tui_lines:
-        dr.text((1216, y), line, fill=col, font=f28["regular"])
+        dr.text((1216, y), line, fill=col, font=f_tui["regular"])
         # Exact line-height = 1.12 * font_size so box drawing tiles seamlessly!
-        y += int(round(28 * 1.12))
+        y += int(round(TUI_SIZE * 1.12))
     # Also draw Powerline pill demo below
-    dr.text((1216, y + 36), "", fill=BURGUNDY, font=f28["regular"])
-    pw = int(round(f28["regular"].getlength("")))
+    dr.text((1216, y + 36), "", fill=BURGUNDY, font=f_tui["regular"])
+    pw = int(round(f_tui["regular"].getlength("")))
     tag = "  budapest "
-    tw = int(round(f28["regular"].getlength(tag)))
-    dr.rectangle([1216 + pw, y + 36, 1216 + pw + tw, y + 36 + int(round(28 * 1.12))], fill=BURGUNDY)
-    dr.text((1216 + pw, y + 36), tag, fill=SYN_CREAM, font=f28["bold"])
-    dr.text((1216 + pw + tw, y + 36), "", fill=BURGUNDY, font=f28["regular"])
+    tw = int(round(f_tui["regular"].getlength(tag)))
+    dr.rectangle([1216 + pw, y + 36, 1216 + pw + tw, y + 36 + int(round(TUI_SIZE * 1.12))], fill=BURGUNDY)
+    dr.text((1216 + pw, y + 36), tag, fill=SYN_CREAM, font=f_tui["bold"])
+    dr.text((1216 + pw + tw, y + 36), "", fill=BURGUNDY, font=f_tui["regular"])
 
-    # Bottom card: Multi-size legibility ladder (13px to 32px)
+    # Bottom card: Multi-size legibility ladder
     dr.rounded_rectangle([48, 1108, W - 48, H - 36], radius=14, fill=CARD_LIGHT, outline=ROSE_PINK, width=2)
     dr.text((80, 1126), "SCREEN LEGIBILITY LADDER — Standard & HiDPI Coding Sizes", fill=BURGUNDY, font=load_fonts(20)["bold"])
 
     sample_u = "fn guest(id: 01) -> Result<bool> { if age != 0 => [a, g, l, I] }  "
     sample_i = "// mendl's pastry box"
     y = 1172
-    for sz in (13, 15, 17, 20, 25, 30):
+    for sz in LADDER:
         fs = load_fonts(sz)
         dr.text((80, y + 2), f"{sz:2d}px", fill=INK_MUTED, font=load_fonts(16)["bold"])
         dr.text((150, y), sample_u, fill=INK_DARK, font=fs["regular"])

@@ -22,12 +22,6 @@ def plaque_lite(tmp_path_factory) -> dict:
 
 
 @pytest.fixture(scope="session")
-def original_lite(plaque_lite) -> dict:
-    """Backwards-compatible alias for plaque_lite."""
-    return plaque_lite
-
-
-@pytest.fixture(scope="session")
 def beitie_lite(tmp_path_factory) -> dict:
     """The Beitie member's four Latin-only fonts, built once from the working tree."""
     return build_lite("beitie", tmp_path_factory.mktemp("beitie_lite"))

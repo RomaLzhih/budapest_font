@@ -117,17 +117,17 @@ def _outline_bounds(font: TTFont, name: str) -> tuple[float, float, float, float
     return pen.bounds
 
 
-def cell_overflow(font: TTFont, names: Iterable[str], advance: int = 600 * UPM_SCALE) -> list[str]:
-    """Names of glyphs whose outline leaves the cell on the left or the right."""
+def cell_overflow(font: TTFont, names: Iterable[str]) -> list[str]:
+    """Names of glyphs whose outline leaves their cell on the left or the right."""
     out: list[str] = []
     for name in names:
         b = _outline_bounds(font, name)
-        if b and (b[0] < 0 or b[2] > advance):
+        if b and (b[0] < 0 or b[2] > font["hmtx"][name][0]):
             out.append(name)
     return out
 
 
-def italic_overflow(font: TTFont, advance: int = 600 * UPM_SCALE) -> tuple[float, float]:
+def italic_overflow(font: TTFont) -> tuple[float, float]:
     """Worst overflow of A-Z and 0-9 past the left and the right cell edge, in design units (each >= 0).
 
     Reported, not judged: slanted capitals lean out of the cell by design.
@@ -138,15 +138,30 @@ def italic_overflow(font: TTFont, advance: int = 600 * UPM_SCALE) -> tuple[float
         b = _outline_bounds(font, cmap[ord(ch)])
         if b:
             left = max(left, -b[0])
-            right = max(right, b[2] - advance)
+            right = max(right, b[2] - font["hmtx"][cmap[ord(ch)]][0])
     return (left / UPM_SCALE, right / UPM_SCALE)
 
 
-def audit_font(ttf_path: Path, expected_adv: int = 600 * UPM_SCALE, member: str = "plaque") -> list[str]:
+def han_overflow(font: TTFont) -> list[str]:
+    """Han ideographs that leave their double cell or the line, control points included."""
+    glyf, hmtx = font["glyf"], font["hmtx"]
+    top, bottom = font["hhea"].ascent, font["hhea"].descent
+    out: list[str] = []
+    for cp, name in font.getBestCmap().items():
+        if not any(lo <= cp <= hi for lo, hi in CJK_IDEOGRAPH_RANGES):
+            continue
+        g = glyf[name]
+        if g.numberOfContours and (g.xMin < 0 or g.xMax > hmtx[name][0] or g.yMin < bottom or g.yMax > top):
+            out.append(chr(cp))
+    return out
+
+
+def audit_font(ttf_path: Path, member: str = "plaque") -> list[str]:
     errors: list[str] = []
     font = TTFont(str(ttf_path))
+    expected_adv = MEMBERS[member]["Regular"].advance * UPM_SCALE
 
-    # 1. Fixed/dual-pitch check (halfwidth = 1200, fullwidth CJK = 2400)
+    # 1. Fixed/dual-pitch check (halfwidth = one cell, fullwidth CJK = two)
     if font["post"].isFixedPitch != 1:
         errors.append("post.isFixedPitch is not 1")
     if font["OS/2"].panose.bProportion != 9:
@@ -260,11 +275,16 @@ def audit_font(ttf_path: Path, expected_adv: int = 600 * UPM_SCALE, member: str 
     if facets:
         errors.append(f"Polyline facets (flattened curves): {', '.join(facets[:8])}")
 
-    # 7. Beitie upright: every printable ASCII glyph stays inside its cell
-    if member == "beitie" and "Italic" not in ttf_path.name:
-        outside = cell_overflow(font, [cmap[cp] for cp in range(0x21, 0x7F) if cp in cmap], expected_adv)
+    # 7. Upright: every printable ASCII glyph stays inside its cell
+    if "Italic" not in ttf_path.name:
+        outside = cell_overflow(font, [cmap[cp] for cp in range(0x21, 0x7F) if cp in cmap])
         if outside:
             errors.append(f"Glyphs outside the cell: {', '.join(outside)}")
+
+    # 8. Han ideographs stay inside their double cell and inside the line
+    han = han_overflow(font)
+    if han:
+        errors.append(f"{len(han)} Han ideographs leave their box: {''.join(han[:8])}")
 
     font.close()
     return errors
@@ -290,7 +310,7 @@ def main(argv: list[str] | None = None) -> None:
             all_ok = False
             print(f"[FAIL] {p.name}:\n   - file not found in {ttf_dir}")
             continue
-        errs = audit_font(p, expected_adv=cfg.advance * UPM_SCALE, member=member)
+        errs = audit_font(p, member)
         if errs:
             all_ok = False
             print(f"[FAIL] {p.name}:")
@@ -309,7 +329,7 @@ def main(argv: list[str] | None = None) -> None:
                 extras.append("CJK 2:1")
             tag = " + ".join(["fixed-pitch", "calt"] + extras)
             if cfg.is_italic:
-                over_l, over_r = italic_overflow(font, cfg.advance * UPM_SCALE)
+                over_l, over_r = italic_overflow(font)
                 tag += f" | italic overflow L={over_l:g} R={over_r:g}"
             print(f"[PASS] {p.name:28s} | {len(font.getGlyphOrder()):5d} glyphs | a={wa} g={wg} | {tag}")
             font.close()

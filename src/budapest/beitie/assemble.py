@@ -10,9 +10,9 @@ from budapest.beitie.punctuation import build_punctuation
 from budapest.beitie.uppercase import build_uppercase
 from budapest.drawing import CARVED, CARVED_ITALIC, GlyphCanvas, pen_style
 from budapest.glyphs.box_drawing import build_box_drawing_and_powerline
-from budapest.glyphs.italic_upper import build_italic_punctuation
 from budapest.glyphs.latin_ext import build_latin_ext_and_symbols
 from budapest.glyphs.ligatures import build_ligatures
+from budapest.glyphs.punctuation import build_italic_punctuation
 from budapest.metrics import StyleConfig
 
 

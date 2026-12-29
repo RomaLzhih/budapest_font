@@ -1,4 +1,4 @@
-"""The QA script's added checks: polyline facets, glyphs outside the cell, italic overflow."""
+"""The QA script's added checks: polyline facets, glyphs outside the cell, italic overflow, Han boxes."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from fontTools.ttLib import TTFont
 
 import qa
 from helpers import ROOT, needs_raqm, one_glyph_font
-from qa import cell_overflow, facet_runs, italic_overflow
+from qa import cell_overflow, facet_runs, han_overflow, italic_overflow
 
 
 def _poly(pts):
@@ -47,6 +47,16 @@ def test_cell_overflow_and_italic_overflow(beitie_lite):
     assert left >= 0 and right > 0
 
 
+def test_han_overflow_flags_a_character_below_the_line():
+    def han_font(low):
+        f = one_glyph_font(_poly([(100, low), (900, low), (500, 900)]))
+        for table in f["cmap"].tables:
+            table.cmap = {0x6C38: "x"}
+        return f
+
+    assert han_overflow(han_font(-481)) == ["永"] and han_overflow(han_font(-480)) == []
+
+
 def test_latin_glyph_names_on_a_shipped_font():
     # 458 minus nine native Powerline glyphs
     assert len(qa.latin_glyph_names(TTFont(ROOT / "dist" / "ttf" / "BudapestMonoPlaque-Regular.ttf"))) == 449
@@ -55,7 +65,7 @@ def test_latin_glyph_names_on_a_shipped_font():
 @needs_raqm
 def test_shipped_plaque_still_pass():
     for name in ("Regular", "Bold", "Italic", "BoldItalic"):
-        assert qa.audit_font(ROOT / "dist" / "ttf" / f"BudapestMonoPlaque-{name}.ttf") == []
+        assert qa.audit_font(ROOT / "dist" / "ttf" / f"BudapestMonoPlaque-{name}.ttf", "plaque") == []
 
 
 def test_qa_reports_missing_raqm(monkeypatch, capsys):  # Review Focus 4

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "budapest-font"
 version = "0.1.0"
-description = "Budapest Mono — a Grand Budapest Hotel inspired geometric Art Deco coding font with cursive italic and programming ligatures."
+description = "Budapest Mono — Grand Budapest Hotel inspired monospaced coding fonts with cursive italic, 2:1 Chinese, icons and programming ligatures."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

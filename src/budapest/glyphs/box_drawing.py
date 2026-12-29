@@ -351,12 +351,14 @@ def build_box_drawing_and_powerline(s: StyleConfig) -> tuple[dict[str, GlyphCanv
     # U+E0A0 Git branch icon
     g = GlyphCanvas(s.advance)
     bw = 56.0
-    g.rect(145 - bw * 0.5, 110, 145 + bw * 0.5, 620)
-    g.ring(145, 630, 80, 80, bw * 0.85, bw * 0.85)
-    g.ring(145, 95, 80, 80, bw * 0.85, bw * 0.85)
-    g.ring(445, 510, 80, 80, bw * 0.85, bw * 0.85)
+    k = W / 600.0  # the symbols U+E0A0..E0A2 are drawn for a 600 cell
+    x0, x1 = 145 * k, 445 * k
+    g.rect(x0 - bw * 0.5, 110, x0 + bw * 0.5, 620)
+    g.ring(x0, 630, 80, 80, bw * 0.85, bw * 0.85)
+    g.ring(x0, 95, 80, 80, bw * 0.85, bw * 0.85)
+    g.ring(x1, 510, 80, 80, bw * 0.85, bw * 0.85)
     g.stroke_cubic_chain(
-        [((445, 435), (445, 250), (145, 320), (145, 175))],
+        [((x1, 435), (x1, 250), (x0, 320), (x0, 175))],
         bw, bw,
     )
     glyphs["uniE0A0"] = g
@@ -364,18 +366,18 @@ def build_box_drawing_and_powerline(s: StyleConfig) -> tuple[dict[str, GlyphCanv
 
     # U+E0A1 LN (Line number)
     g = GlyphCanvas(s.advance)
-    g.rect(70, 120, 125, 620)
-    g.rect(70, 120, 265, 175)
-    g.rect(320, 120, 375, 620)
-    g.rect(495, 120, 550, 620)
-    g.diag_bar(352, 620, 518, 120, 56)
+    g.rect(70 * k, 120, 70 * k + 55, 620)
+    g.rect(70 * k, 120, 265 * k, 175)
+    g.rect(320 * k, 120, 320 * k + 55, 620)
+    g.rect(550 * k - 55, 120, 550 * k, 620)
+    g.diag_bar(320 * k + 32, 620, 550 * k - 32, 120, 56)
     glyphs["uniE0A1"] = g
     cmap[0xE0A1] = "uniE0A1"
 
     # U+E0A2 Padlock
     g = GlyphCanvas(s.advance)
-    g.round_rect(105, 40, 495, 390, 40)
-    g.stroke_arc(cx, 390, 125, 190, 0, 180, 56, 56)
+    g.round_rect(105 * k, 40, 495 * k, 390, 40)
+    g.stroke_arc(cx, 390, 125 * k, 190, 0, 180, 56, 56)
     g.oval(cx, 225, 42, 42, hole=True)
     glyphs["uniE0A2"] = g
     cmap[0xE0A2] = "uniE0A2"

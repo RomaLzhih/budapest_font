@@ -1,4 +1,4 @@
-"""True cursive handwriting lowercase a-z for Budapest Mono Italic & Bold Italic.
+"""Cursive handwriting lowercase a-z, the skeleton of Budapest Mono Beitie's italic styles.
 
 Inspired by European fountain-pen hotel guestbook calligraphy (Mendl's boxes &
 Monsieur Gustave's handwritten notes), engineered to fill a 600-unit monospace

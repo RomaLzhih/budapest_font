@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render Chinese (CJK 2:1) + Nerd Font v3 specimen & run extended QA."""
+"""Render the Chinese (CJK 2:1) + Nerd Font v3 specimen sheet."""
 
 from __future__ import annotations
 
@@ -7,11 +7,11 @@ import argparse
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from budapest.builder import UPM_SCALE  # noqa: E402
 from budapest.metrics import MEMBERS  # noqa: E402
 
 TTF_DIR = ROOT / "dist" / "ttf"
@@ -41,6 +41,8 @@ OUT_PREFIX = ""
 TITLE = "BUDAPEST MONO PLAQUE"
 SUBTITLE = "默认内置中英文严格 2:1 等宽（思源黑体正体 + 文鼎楷体斜体）· 10,380+ Nerd Font v3 图标"
 CARD1_TITLE = "01 · 四字重中英混排对比（正体黑体 · 斜体楷书）"
+CELL = MEMBERS["plaque"]["Regular"].advance * UPM_SCALE
+CODE_SIZE = 25.75  # px; the cell is just under 17 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
 
 BEITIE_THEME = {
     "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
@@ -55,6 +57,8 @@ BEITIE_THEME = {
     "TITLE": "BUDAPEST MONO BEITIE",
     "SUBTITLE": "默认内置中英文严格 2:1 等宽（思源宋体正体 + 霞鹜文楷斜体）· 10,380+ Nerd Font v3 图标",
     "CARD1_TITLE": "01 · 四字重中英混排对比（正体宋体 · 斜体楷书）",
+    "CELL": MEMBERS["beitie"]["Regular"].advance * UPM_SCALE,
+    "CODE_SIZE": 26,
 }
 
 
@@ -79,51 +83,8 @@ def _parse_args(argv: list[str] | None, doc: str) -> argparse.Namespace:
     return ap.parse_args(argv)
 
 
-def run_extended_qa() -> None:
-    print("=== Running Extended NF + CN QA ===")
-    for variant_dir, prefix, expect_cjk in [
-        (NF_DIR, "BudapestMonoNF", False),
-        (CN_DIR, "BudapestMonoCN", True),
-    ]:
-        for style in ("Regular", "Bold", "Italic", "BoldItalic"):
-            p = variant_dir / f"{prefix}-{style}.ttf"
-            assert p.exists(), f"Missing {p}"
-            ft = TTFont(str(p))
-            cm = ft.getBestCmap()
-            hmtx = ft["hmtx"]
-
-            # 1. Verify Nerd Font icons across BMP & Supplementary Plane (Format 12)
-            for cp, label in [
-                (0xE73C, "Devicons Python"),
-                (0xE7A8, "Devicons Rust"),
-                (0xF07B, "FontAwesome Folder"),
-                (0xF17C, "FontAwesome Linux"),
-                (0xF02A2, "MaterialDesign Git (plane 15)"),
-            ]:
-                assert cp in cm, f"{p.name}: missing {label} U+{cp:04X}"
-                assert hmtx[cm[cp]][0] == 1200, f"{p.name}: NF icon {label} adv != 1200"
-
-            # 2. Verify calt ligatures preserved
-            pil = ImageFont.truetype(str(p), 32)
-            assert abs(pil.getlength("->") - pil.getlength("ab")) < 0.5, f"{p.name}: calt -> broken"
-            assert abs(pil.getlength("===") - pil.getlength("abc")) < 0.5, f"{p.name}: calt === broken"
-
-            # 3. Verify strict 2:1 CJK ratio if CN variant
-            if expect_cjk:
-                for ch in "布达佩斯大饭店编程字体，。！？":
-                    cp = ord(ch)
-                    assert cp in cm, f"{p.name}: missing CJK '{ch}' U+{cp:04X}"
-                    assert hmtx[cm[cp]][0] == 2400, f"{p.name}: CJK '{ch}' adv != 2400"
-                w_lat = pil.getlength("1234567890")
-                w_cjk = pil.getlength("布达佩斯大")
-                assert abs(w_lat - w_cjk) < 1.0, f"{p.name}: 2:1 mismatch lat={w_lat} cjk={w_cjk}"
-
-            print(f"[PASS] {p.name:34s} | glyphs={len(ft.getGlyphOrder()):5d} | NF+calt{'+CJK(2:1)' if expect_cjk else ''} OK")
-            ft.close()
-
-
 def render_cn_nf_specimen(out_path: Path) -> None:
-    def lf(sz: int) -> dict[str, ImageFont.FreeTypeFont]:
+    def lf(sz: float) -> dict[str, ImageFont.FreeTypeFont]:
         return {
             "regular": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Regular.ttf"), sz),
             "bold": ImageFont.truetype(str(TTF_DIR / f"{FONT_PREFIX}-Bold.ttf"), sz),
@@ -191,9 +152,9 @@ def render_cn_nf_specimen(out_path: Path) -> None:
 
     # Card 3: Realistic Dark Terminal / Neovim Bilingual + Nerd Font Mockup
     dr.rounded_rectangle([52, 1108, W - 52, H - 40], radius=14, fill=CARD_DARK, outline=GOLD_BRASS, width=2)
-    f26 = lf(26)
+    f_code = lf(CODE_SIZE)
     # Top Neovim bufferline mockup with Nerd Font icons!
-    dr.text((84, 1134), " \ue7a8 concierge.rs  │  \ue73c mendl_box.py  │  \uf07b docs/布达佩斯.md        \ue725 main  \uf00c 0 err ", fill=SYN_GOLD, font=f26["bold"])
+    dr.text((84, 1134), " \ue7a8 concierge.rs  │  \ue73c mendl_box.py  │  \uf07b docs/布达佩斯.md        \ue725 main  \uf00c 0 err ", fill=SYN_GOLD, font=f_code["bold"])
     dr.line([(84, 1176), (W - 84, 1176)], fill=(90, 66, 94), width=2)
 
     code_lines: list[list[tuple[str, str, tuple[int, int, int]]]] = [
@@ -207,15 +168,15 @@ def render_cn_nf_specimen(out_path: Path) -> None:
         [("}", "regular", SYN_CREAM)],
         [("", "regular", SYN_CREAM)],
         [("╭─────────────────────────────────────────────────────────────╮", "regular", SYN_GOLD)],
-        [("│ \uf17c Linux  \ue725 main  \ue7a8 budapest  │ 英文 1200 · 中文 2400 (2:1) │", "regular", SYN_CREAM)],
+        [(f"│ \uf17c Linux  \ue725 main  \ue7a8 budapest  │ 英文 {CELL} · 中文 {2 * CELL} (2:1) │", "regular", SYN_CREAM)],
         [("╰─────────────────────────────────────────────────────────────╯", "regular", SYN_GOLD)],
     ]
     y = 1198
     for ln, parts in enumerate(code_lines, start=1):
-        dr.text((84, y), f"{ln:2d}", fill=(110, 88, 118), font=f26["regular"])
+        dr.text((84, y), f"{ln:2d}", fill=(110, 88, 118), font=f_code["regular"])
         x = 142
         for text, st, col in parts:
-            ft = f26[st]
+            ft = f_code[st]
             dr.text((x, y), text, fill=col, font=ft)
             x += int(round(ft.getlength(text)))
         y += 40

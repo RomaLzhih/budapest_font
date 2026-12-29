@@ -3,24 +3,23 @@
 from __future__ import annotations
 
 from budapest.drawing import CARVED, GlyphCanvas, pen_style
-from budapest.glyphs.digits import build_digits
+from budapest.beitie.italic import build_italic_digits, build_italic_lowercase, build_italic_uppercase
 from budapest.glyphs.latin_ext import build_latin_ext_and_symbols
 from budapest.glyphs.ligatures import build_ligatures
-from budapest.glyphs.lowercase import build_lowercase
-from budapest.glyphs.punctuation import build_punctuation
-from budapest.glyphs.uppercase import build_uppercase
-from budapest.metrics import STYLES
+from budapest.glyphs.punctuation import build_italic_punctuation
+from budapest.metrics import BEITIE_STYLES
 
 
 def _base(s):
+    """A base set with neither a dotless i nor a sharp s of its own."""
     g = {}
-    for build in (build_punctuation, build_uppercase, build_lowercase, build_digits):
+    for build in (build_italic_punctuation, build_italic_uppercase, build_italic_lowercase, build_italic_digits):
         g.update(build(s))
     return g
 
 
 def test_latin_ext_takes_dotlessi_and_germandbls_from_the_base_set():
-    s = STYLES["Regular"]
+    s = BEITIE_STYLES["Italic"]
     base = _base(s)
     mark_i, mark_ss = GlyphCanvas(600), GlyphCanvas(600)
     mark_i.rect(250, 0, 350, 560)
@@ -34,7 +33,7 @@ def test_latin_ext_takes_dotlessi_and_germandbls_from_the_base_set():
 
 
 def test_joined_strokes_become_one_mitred_shape_under_the_carved_pen():
-    s = STYLES["Regular"]
+    s = BEITIE_STYLES["Regular"]
     base = _base(s)
     with pen_style(CARVED):
         ext, _ = build_latin_ext_and_symbols(s, base)

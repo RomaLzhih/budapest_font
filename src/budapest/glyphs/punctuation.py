@@ -22,11 +22,12 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     dot_r = 64.0 if not s.is_bold else 76.0
     dot_y = 66.0 if not s.is_bold else 76.0
     bar_t = h * 0.95
+    k = s.advance / 600.0  # .notdef and @ are drawn for a 600 cell
 
     # .notdef — crisp Art Deco framed diamond
     g = GlyphCanvas(s.advance)
-    g.rect(70, 0, 530, cap)
-    g.rect(120, 50, 480, cap - 50, hole=True)
+    g.rect(70 * k, 0, 530 * k, cap)
+    g.rect(120 * k, 50, 480 * k, cap - 50, hole=True)
     g.diamond(cx, cap * 0.5, 95, 135)
     glyphs[".notdef"] = g
 
@@ -219,17 +220,17 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # Outer C-like spiral wrapping around inner 'a'
     g.stroke_cubic_chain(
         [
-            ((cx + 150, 20), (cx - 10, -48), (44, 70), (44, acy)),
-            ((44, acy), (44, 625), (175, 725), (320, 725)),
-            ((320, 725), (495, 725), (558, 570), (558, 340)),
-            ((558, 340), (558, 175), (485, 115), (432, 130)),
-            ((432, 130), (398, 140), (388, 195), (402, 315)),
+            ((cx + 150 * k, 20), (cx - 10 * k, -48), (44 * k, 70), (44 * k, acy)),
+            ((44 * k, acy), (44 * k, 625), (175 * k, 725), (320 * k, 725)),
+            ((320 * k, 725), (495 * k, 725), (558 * k, 570), (558 * k, 340)),
+            ((558 * k, 340), (558 * k, 175), (485 * k, 115), (432 * k, 130)),
+            ((432 * k, 130), (398 * k, 140), (388 * k, 195), (402 * k, 315)),
         ],
         v * 0.64, h * 0.78, start_cap="soft", end_cap="butt",
     )
     # Inner 'a' bowl
-    g.ring(286, 338, 116, 138, v * 0.66, h * 0.78, k=0.57)
-    g.rect(368, 195, 368 + v * 0.64, 476)
+    g.ring(286 * k, 338, 116 * k, 138, v * 0.66, h * 0.78, k=0.57)
+    g.rect(368 * k, 195, 368 * k + v * 0.64, 476)
     glyphs["at"] = g
 
     # [ (bracketleft)
@@ -323,3 +324,27 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     glyphs["asciitilde"] = g
 
     return glyphs
+
+
+# Punctuation that takes the slant of the italic styles
+_SLANTED = {
+    "exclam", "quotedbl", "numbersign", "dollar", "percent", "ampersand",
+    "quotesingle", "comma", "period", "colon", "semicolon", "question",
+    "at", "grave", "parenleft", "parenright", "braceleft", "braceright",
+    "bracketleft", "bracketright",
+}
+
+
+def slant_punctuation(glyphs: dict[str, GlyphCanvas], s: StyleConfig) -> dict[str, GlyphCanvas]:
+    """Lean the upright punctuation of an italic style, in place."""
+    pivot_y = s.x_height * 0.5
+    for name in _SLANTED:
+        if name in glyphs:
+            # Gentler slant on brackets so paired code delimiters stay clean
+            ang = s.italic_angle * (0.55 if "paren" in name or "bracket" in name or "brace" in name else 0.90)
+            glyphs[name].shear(ang, pivot_y=pivot_y)
+    return glyphs
+
+
+def build_italic_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
+    return slant_punctuation(build_punctuation(s), s)
