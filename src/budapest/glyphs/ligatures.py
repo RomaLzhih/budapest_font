@@ -7,10 +7,9 @@ artwork spans x in [-(N-1)*advance, advance] over the preceding (N-1) empty LIG 
 
 from __future__ import annotations
 
-import math
-
 from budapest.drawing import GlyphCanvas
-from budapest.metrics import StyleConfig
+from budapest.edges import Tool
+from budapest.glyphs.latin_ext import or_equal
 
 
 def _make_liga(advance: int, cells: int, draw_fn) -> GlyphCanvas:
@@ -22,10 +21,36 @@ def _make_liga(advance: int, cells: int, draw_fn) -> GlyphCanvas:
     return g
 
 
+def _pair(g: GlyphCanvas, closer: float, gap: float = 44.0) -> GlyphCanvas:
+    """Two copies of a sign across two cells, each moved towards the other by `closer`, but no nearer than `gap`."""
+    adv, (x0, _, x1, _) = g.width, g.bounds()
+    dx = min(closer, max(0.0, (adv - (x1 - x0) - gap) / 2))
+    out = GlyphCanvas(adv)
+    out.merge(g, dx=dx - adv)
+    out.merge(g, dx=-dx)
+    return out
+
+
+def _wave_arrow(p: Tool) -> GlyphCanvas:
+    """~>: a wave from crest to crest that runs into the head of the other arrows."""
+    s = p.s
+    g, om, W, t, size = p.canvas(), s.op_mid, 2 * p.W, p.h * 0.93, 198.0
+    x, tip = s.lsb + 8, W - s.lsb - 14
+    span = tip - 46 - x
+    p.trace(g, [
+        (x, om - 34, 46, t), (x + span * 0.150, om + 32, 0, t), (x + span * 0.465, om - 30, 0, t),
+        (x + span * 0.780, om + 32, 0, t), (x + span, om, -14, t),
+    ], square=1.0)
+    g.strokes([((tip - size * 1.05, om + size), (tip, om)), ((tip - size * 1.05, om - size), (tip, om))], p.h * 0.98)
+    g.translate(p.W - W, 0.0)
+    return g
+
+
 def build_ligatures(
-    s: StyleConfig,
+    p: Tool,
     base_glyphs: dict[str, GlyphCanvas],
 ) -> dict[str, GlyphCanvas]:
+    s = p.s
     glyphs: dict[str, GlyphCanvas] = {}
     adv = s.advance
     k = adv / 600.0  # the distances below were set in a 600 cell and stretch with it
@@ -78,22 +103,7 @@ def build_ligatures(
 
     glyphs["equal_greater.liga"] = _make_liga(adv, 2, _fat_r_arrow)
 
-    # ~>
-    def _wave_r_arrow(g: GlyphCanvas, W: float) -> None:
-        tip = W - L - 14
-        end_x = tip - 46
-        mid1 = L + (end_x - L) * 0.33
-        mid2 = L + (end_x - L) * 0.67
-        g.stroke_cubic_chain(
-            [
-                ((L + 8, om - 28), (L + 115 * k, om + 110), (mid1 + 25 * k, om - 110), (mid2, om + 28)),
-                ((mid2, om + 28), (mid2 + 95 * k, om + 95), (end_x - 65 * k, om - 45), (end_x, om)),
-            ],
-            v * 0.80, h * 0.96, start_cap="soft", end_cap="butt",
-        )
-        _arrow_head_right(g, tip, om, 198.0)
-
-    glyphs["asciitilde_greater.liga"] = _make_liga(adv, 2, _wave_r_arrow)
+    glyphs["asciitilde_greater.liga"] = _wave_arrow(p)
 
     # ---- Long Arrows (3-cell) ----
     # -->
@@ -161,29 +171,7 @@ def build_ligatures(
 
     glyphs["exclam_equal_equal.liga"] = _make_liga(adv, 3, _neq3)
 
-    # <=
-    def _lte(g: GlyphCanvas, W: float) -> None:
-        cx_m = W * 0.5
-        hw = 270.0 * k
-        g.strokes([
-            ((cx_m + hw, om + 235), (cx_m - hw, om + 62)),
-            ((cx_m + hw, om - 110), (cx_m - hw, om + 62)),
-        ], bar_t * 1.04)
-        g.rect(cx_m - hw, om - 224, cx_m + hw, om - 224 + bar_t * 0.96)
-
-    glyphs["less_equal.liga"] = _make_liga(adv, 2, _lte)
-
-    # >=
-    def _gte(g: GlyphCanvas, W: float) -> None:
-        cx_m = W * 0.5
-        hw = 270.0 * k
-        g.strokes([
-            ((cx_m - hw, om + 235), (cx_m + hw, om + 62)),
-            ((cx_m - hw, om - 110), (cx_m + hw, om + 62)),
-        ], bar_t * 1.04)
-        g.rect(cx_m - hw, om - 224, cx_m + hw, om - 224 + bar_t * 0.96)
-
-    glyphs["greater_equal.liga"] = _make_liga(adv, 2, _gte)
+    glyphs["less_equal.liga"], glyphs["greater_equal.liga"] = or_equal(p, 2)
 
     # <> (diamond)
     def _diamond_op(g: GlyphCanvas, W: float) -> None:
@@ -269,12 +257,9 @@ def build_ligatures(
     glyphs["colon_colon_colon.liga"] = _make_liga(adv, 3, _col3)
 
     # ---- Logic, Math, Ranges & Comments ----
-    # && (tightly coupled double ampersand)
-    def _amp2(g: GlyphCanvas, W: float) -> None:
-        g.merge(base_glyphs["ampersand"], dx=55 * k)
-        g.merge(base_glyphs["ampersand"], dx=adv - 55 * k)
-
-    glyphs["ampersand_ampersand.liga"] = _make_liga(adv, 2, _amp2)
+    # && ?? ** (tightly coupled pairs)
+    for name, closer in (("ampersand", 80.0), ("question", 80.0), ("asterisk", 55.0)):
+        glyphs[f"{name}_{name}.liga"] = _pair(base_glyphs[name], closer * k)
 
     # || (paired vertical bars)
     def _bar2(g: GlyphCanvas, W: float) -> None:
@@ -283,13 +268,6 @@ def build_ligatures(
             g.rect(xx - bw, -165, xx + bw, 795)
 
     glyphs["bar_bar.liga"] = _make_liga(adv, 2, _bar2)
-
-    # ?? (nullish coalescing — crisp paired questions)
-    def _q2(g: GlyphCanvas, W: float) -> None:
-        g.merge(base_glyphs["question"], dx=52 * k)
-        g.merge(base_glyphs["question"], dx=adv - 52 * k)
-
-    glyphs["question_question.liga"] = _make_liga(adv, 2, _q2)
 
     # ?. (optional chaining — gently closer dot)
     def _qdot(g: GlyphCanvas, W: float) -> None:
@@ -311,13 +289,6 @@ def build_ligatures(
         g.rect(L + 12, om - bar_t * 0.48, W - L - 12, om + bar_t * 0.48)
 
     glyphs["hyphen_hyphen.liga"] = _make_liga(adv, 2, _minus2)
-
-    # ** (tightly paired Viennese stars)
-    def _star2(g: GlyphCanvas, W: float) -> None:
-        g.merge(base_glyphs["asterisk"], dx=55 * k)
-        g.merge(base_glyphs["asterisk"], dx=adv - 55 * k)
-
-    glyphs["asterisk_asterisk.liga"] = _make_liga(adv, 2, _star2)
 
     # // (paired slanted comment slashes)
     def _slash2(g: GlyphCanvas, W: float) -> None:

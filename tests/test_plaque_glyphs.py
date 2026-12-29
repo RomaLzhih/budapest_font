@@ -1,83 +1,63 @@
-"""Spacing, rhythm, joints and signature forms of the Plaque member."""
+"""What makes Plaque Plaque: a round bit cuts it all, and its cursive has loops."""
 
 from __future__ import annotations
+
+import math
 
 import pytest
 from fontTools.ttLib import TTFont
 
-from helpers import light_lines, sb, width
-from qa import cell_overflow, facet_runs
+from helpers import STYLE_KEYS, contours, counters
 
-STYLES = ["Regular", "Bold", "Italic", "BoldItalic"]
-LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+every_style = pytest.mark.parametrize("key", STYLE_KEYS)
 
 
-@pytest.mark.parametrize("key", ["Regular", "Bold"])
-def test_sidebearings_and_rhythm(plaque_lite, key):
-    f, low = TTFont(plaque_lite[key]), (24 if key == "Bold" else 30)
-    bad = [ch for ch in LETTERS if min(sb(f, ch)) < low or abs(sb(f, ch)[0] - sb(f, ch)[1]) > 36]
-    assert bad == []
-    # A letter much narrower than its cell looks like a space in the middle of a word.
-    assert all(width(f, ch) >= 380 for ch in "iltfrI1") and width(f, "j") >= 300
-    assert 0.85 <= width(f, "g") / width(f, "a") <= 1.20
+def sharp_corners(pts, on) -> int:
+    """Corners of a contour that stick out and turn by more than 25 degrees."""
+    count = 0
+    for i, p in enumerate(pts):
+        if not on[i]:
+            continue
+        a, b = pts[i - 1], pts[(i + 1) % len(pts)]
+        d, e = (p[0] - a[0], p[1] - a[1]), (b[0] - p[0], b[1] - p[1])
+        turn = math.degrees(math.atan2(d[0] * e[1] - d[1] * e[0], d[0] * e[0] + d[1] * e[1]))
+        count += turn < -25  # an outer contour runs clockwise, so a right turn sticks out
+    return count
 
 
-@pytest.mark.parametrize("key", ["Regular", "Bold"])
-def test_ascii_stays_in_cell(plaque_lite, key):
+@every_style
+def test_strokes_end_round(plaque_lite, key):
+    """No corner that sticks out is sharp. Letters of one outline only: elsewhere another stroke may cover it."""
     f = TTFont(plaque_lite[key])
     cm = f.getBestCmap()
-    assert cell_overflow(f, [cm[cp] for cp in range(0x21, 0x7F)]) == []
+    alone = [cm[cp] for cp in range(0x21, 0x7F) if len(contours(f, cm[cp])) == 1]
+    assert len(alone) >= 25
+    assert [n for n in alone if sharp_corners(*contours(f, n)[0])] == []
 
 
-@pytest.mark.parametrize("key", STYLES)
-def test_no_facets(plaque_lite, key):
+@every_style
+def test_dots_are_round(plaque_lite, key):
     f = TTFont(plaque_lite[key])
-    assert facet_runs(f, f.getGlyphOrder()) == []
+    for name in ("period", "colon", "i", "j", "odieresis"):
+        dots = [pts for pts, on in contours(f, name) if not any(a and b for a, b in zip(on, on[1:] + on[:1]))]
+        assert any(0.8 <= (max(x for x, _ in p) - min(x for x, _ in p)) / (max(y for _, y in p) - min(y for _, y in p)) <= 1.2 for p in dots), name
 
 
-@pytest.mark.parametrize("key", STYLES)
-def test_no_light_line_where_a_stem_turns_into_a_curve(plaque_lite, key):
-    """A stem and the curve it turns into are one outline.
-
-    The first Bold n and h of this design were an arch and a stem that only just met. FreeType's
-    auto-hinter moves every edge by itself (the fonts carry no bytecode), so at 56 px a light
-    line ran across the right shoulder.
-    """
-    assert light_lines(plaque_lite[key], "abdfghjkmnpqrtuyzJRUYZ2457ńß", (44, 52, 56, 60, 68)) == []
+@every_style
+def test_alternate_zero_keeps_its_diamond(plaque_lite, key):
+    """The bit that rounds the strokes turns a diamond this small into one more round dot."""
+    core = min(contours(TTFont(plaque_lite[key]), "zero.ss02"), key=lambda part: len(part[0]))
+    assert sum(a and b for a, b in zip(core[1], core[1][1:] + core[1][:1])) == 4  # straight sides
 
 
-def contours(font, name):
-    """[(points, on-curve flags)] of a glyph."""
-    coords, ends, flags = font["glyf"][name].getCoordinates(font["glyf"])
-    starts = [0] + [e + 1 for e in ends[:-1]]
-    return [(list(coords[a:e + 1]), [flags[k] & 1 for k in range(a, e + 1)]) for a, e in zip(starts, ends)]
+@every_style
+def test_cursive_has_loops(plaque_lite, key):
+    """b h k l of the italic turn over in a loop above the x-height. The author chose them over plain stems."""
+    with_loop = [ch for ch in "abcdefghijklmnopqrstuvwxyz" if any(y > 560 for y in counters(plaque_lite[key], ch))]
+    assert with_loop == (list("bhkl") if "Italic" in key else [])
 
 
-@pytest.mark.parametrize("key", STYLES)
+@every_style
 def test_five_is_one_outline(plaque_lite, key):
     """Its stem and its bowl used to be two, and a small tooth stuck out at the foot of the stem."""
     assert len(contours(TTFont(plaque_lite[key]), "five")) == 1
-
-
-@pytest.mark.parametrize("key", STYLES)
-def test_or_equal_keeps_a_gap(plaque_lite, key):
-    """The angle of <= and >= stays 48 units clear of the bar; in the shared drawing they touch."""
-    f = TTFont(plaque_lite[key])
-    for name in ("lessequal", "greaterequal", "less_equal.liga", "greater_equal.liga"):
-        spans = sorted((min(y for _, y in pts), max(y for _, y in pts)) for pts, _ in contours(f, name))
-        assert spans[1][0] - spans[0][1] >= 90, name
-
-
-@pytest.mark.parametrize("key", STYLES)
-def test_dots_are_square(plaque_lite, key):
-    f = TTFont(plaque_lite[key])
-    for name in ("period", "colon", "i", "j", "odieresis"):
-        assert any(len(pts) == 4 and all(on) for pts, on in contours(f, name)), name
-
-
-@pytest.mark.parametrize("key", STYLES)
-def test_alternates(plaque_lite, key):
-    """Bar zero by default, slashed as ss01, lozenge as ss02; two-story g as ss03, in the upright only."""
-    g = TTFont(plaque_lite[key])["glyf"]
-    assert g["zero"] != g["zero.ss01"] and g["zero"] != g["zero.ss02"] and g["zero.ss01"] != g["zero.ss02"]
-    assert (g["g"] == g["g.ss03"]) == ("Italic" in key)

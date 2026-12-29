@@ -1,4 +1,4 @@
-"""Beitie drawing kit: exact clipping (no polyline facets), cut strokes, and the proportion table."""
+"""The drawing kits: exact clipping, strokes from their two edges, the round bit, and the numbers of each member."""
 
 from __future__ import annotations
 
@@ -6,9 +6,13 @@ import math
 
 import pytest
 
-from budapest.beitie.kit import LEFT, Proportions, arc, clip_contour, shape, wedge
+from budapest.beitie.kit import OVAL, SHOULDER, Chisel
+from budapest.clipping import LEFT, clip_contour, level_crossings
 from budapest.drawing import GlyphCanvas, _contour_signed_area
-from budapest.metrics import BEITIE_STYLES
+from budapest.edges import inner_square, segment
+from budapest.metrics import BEITIE_STYLES, PLAQUE_STYLES
+from budapest.plaque.bit import soften
+from budapest.plaque.kit import SQUARE, Cutter
 
 
 def _circle():
@@ -23,6 +27,9 @@ def _pts(c):
 
 def _count(c, op):
     return sum(1 for cmd in c if cmd[0] == op)
+
+
+# ---- clipping
 
 
 def test_clip_through_contour_vertices_keeps_curves():
@@ -42,67 +49,89 @@ def test_clip_inside_returns_same_object_and_outside_none():
     assert clip_contour(c, *LEFT(500)) is c and clip_contour(c, *LEFT(100)) is None
 
 
-def test_cut_arc_has_no_polyline():
+def test_clip_keeps_holes():
     g = GlyphCanvas(600)
-    arc(g, 300, 280, 200, 280, 36, 326, 96, 62, cuts=[LEFT(498)])
-    assert len(g.contours) == 1 and _count(g.contours[0], "L") <= 4 and _count(g.contours[0], "C") >= 4
-
-
-def test_cut_keeps_holes():
-    g = GlyphCanvas(600)
-    shape(g, lambda t: t.ring(300, 300, 150, 150, 40), cuts=[LEFT(360)])
-    areas = sorted(_contour_signed_area(c) for c in g.contours)
+    g.ring(300, 300, 150, 150, 40)
+    areas = sorted(_contour_signed_area(clip_contour(c, *LEFT(360))) for c in g.contours)
     assert len(areas) == 2 and areas[0] < 0 < areas[1]
 
 
-def test_wedge_and_proportions():
+def test_level_crossings_are_the_edges_of_the_strokes():
     g = GlyphCanvas(600)
-    wedge(g, 100, 196, 0, 56, 56, 64, 16)
-    assert g.bounds() == (44, 0, 252, 64)
-    assert len({cmd[1] for cmd in g.contours[0] if cmd[0] in "ML"}) == 6  # one facet: six corners
-    r, b = Proportions(BEITIE_STYLES["Regular"]), Proportions(BEITIE_STYLES["Bold"])
-    assert (r.SL, r.SR, r.OL, r.OR, r.CL, r.CR, r.COL, r.COR) == (98, 502, 76, 524, 82, 518, 60, 540)
-    assert (r.e, r.H, r.T, r.fr, r.dot, r.flare) == (56, 64, 16, 58, (66, 74), 1.0)
-    assert (b.SL, b.OL, b.CL, b.COL, b.e, b.H, b.T, b.fr, b.dot, b.flare) == (80, 60, 66, 46, 44, 74, 20, 46, (80, 88), 0.45)
-    assert (r.bt, r.bt2, r.hb, r.hv) == pytest.approx((96 * 0.64, 96 * 0.38, 76 * 0.98, 48))
+    g.oval(400, 250, 100, 250)
+    g.rect(100, 0, 190, 500)
+    assert level_crossings(g, 250.0) == pytest.approx([100, 190, 300, 500], abs=0.1)
+    assert level_crossings(g, 501.0) == []
 
 
-def _spur_past_the_start(contour, tip, tangent):
-    """How far the outline reaches behind the flat start of a stroke, near that start (design units)."""
-    worst = 0.0
-    for p in _pts(contour):
-        if math.dist(p, tip) < 160:
-            worst = max(worst, -((p[0] - tip[0]) * tangent[0] + (p[1] - tip[1]) * tangent[1]))
-    return worst
+# ---- strokes from two edges
 
 
-def test_stroke_ends_are_trimmed_flat():
-    """A tight curve at a stroke end must not leave a spur sticking out past the flat end (bold a, s, j)."""
-    from budapest.beitie.kit import stroke
-
-    # the top stroke of the bold a
-    segs = [((134.0, 472.0), (158.0, 566.0), (454.0, 566.0), (454.0, 392.0))]
-    tangent = (24.0 / math.hypot(24.0, 94.0), 94.0 / math.hypot(24.0, 94.0))
-    raw, trimmed = GlyphCanvas(600), GlyphCanvas(600)
-    raw.stroke_cubic_chain(segs, 132, 88, start_cap="butt", end_cap="butt", taper_start=1.09, taper_end=1.0, taper_span=0.2)
-    stroke(trimmed, segs, 132, 88, ts=1.2, span=0.2, flare=0.45)
-    assert _spur_past_the_start(raw.contours[0], segs[0][0], tangent) > 3      # the defect exists without the trim
-    assert _spur_past_the_start(trimmed.contours[0], segs[0][0], tangent) < 0.01
-    assert len(trimmed.contours) == 1
-    # the trim only takes the spur: the area hardly changes
-    assert abs(abs(_contour_signed_area(trimmed.contours[0])) - abs(_contour_signed_area(raw.contours[0]))) < 120
+def test_a_stem_and_its_arch_are_one_outline_of_few_curves():
+    for tool in (Cutter(PLAQUE_STYLES["Regular"]), Chisel(BEITIE_STYLES["Regular"])):
+        g = tool.canvas()
+        if isinstance(tool, Cutter):
+            tool.arch(g, 152, 540)
+        else:
+            one, two = tool.shoulder(186, 514, 550, 176)
+            tool.band(g, [*one, (514, 0, -90)], [*two, (414, 0, -90)])
+        assert len(g.contours) == 1 and _count(g.contours[0], "C") == 4  # two quarters, each with an outside and an inside
+        assert min(y for _, y in _pts(g.contours[0])) == 0
 
 
-def test_trimmed_end_is_one_straight_face():
-    """After the trim the flat end is a single straight edge: no whisker doubling back along it."""
-    from budapest.beitie.kit import stroke
+def test_inner_square_leaves_the_wanted_thickness():
+    """The inside of a turn is as square as it must be for the stroke to be 48 thick half way round."""
+    outer, inner = ((0.0, 100.0, 0), (100.0, 0.0, -90)), ((0.0, 60.0, 0), (50.0, 0.0, -90))
+    k = inner_square(*outer, *inner, 1.3, 48.0)
 
+    def points(a, b, square, n=200):
+        _, c1, c2, q = segment(a, b, square)
+        curve = lambda t: tuple((1 - t) ** 3 * a[j] + 3 * (1 - t) ** 2 * t * c1[j] + 3 * (1 - t) * t * t * c2[j] + t ** 3 * q[j] for j in (0, 1))  # noqa: E731
+        return [curve(i / n) for i in range(n + 1)]
+
+    middle = points(*outer, 1.3)[100]
+    assert min(math.dist(middle, p) for p in points(*inner, k)) == pytest.approx(48.0, abs=0.3)
+
+
+# ---- the bit that rounds Plaque
+
+
+def test_the_bit_ends_a_stroke_in_a_half_circle():
     g = GlyphCanvas(600)
-    stroke(g, [((134.0, 472.0), (158.0, 566.0), (454.0, 566.0), (454.0, 392.0))], 132, 88, ts=1.2, span=0.2, flare=0.45)
-    pts = [cmd[-1] for cmd in g.contours[0][:-1]]
-    for i in range(len(pts)):
-        a, b, c = pts[i - 1], pts[i], pts[(i + 1) % len(pts)]
-        u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1])
-        lu, lv = math.hypot(*u), math.hypot(*v)
-        if lu > 1e-6 and lv > 1e-6:
-            assert (u[0] * v[0] + u[1] * v[1]) / (lu * lv) > -0.999, f"outline doubles back at {b}"
+    g.rect(254, 0, 346, 500)
+    out = soften(g, 46.0)
+    assert out.bounds() == pytest.approx((254, 0, 346, 500), abs=0.01)  # it still touches the line where the cut was
+    assert _contour_signed_area(out.contours[0]) == pytest.approx(-(92 * 500 - (4 - math.pi) * 46 ** 2), rel=1e-3)
+    assert _count(out.contours[0], "L") == 2
+
+
+def test_the_bit_leaves_inner_and_covered_corners():
+    bend = GlyphCanvas(600)
+    bend.polygon([(100, 0), (100, 500), (192, 500), (192, 84), (500, 84), (500, 0)])
+    pts = {p for p in _pts(soften(bend, 46.0).contours[0])}
+    assert (192, 84) in pts and (100, 0) not in pts  # the inside of the bend stays sharp, the outside does not
+
+    tee = GlyphCanvas(600)
+    tee.rect(254, 0, 346, 440)
+    tee.rect(50, 416, 550, 500)
+    stem = {p for p in _pts(soften(tee, 46.0).contours[0])}
+    assert {(254, 440), (346, 440)} <= stem and not {(254, 0), (346, 0)} & stem  # the bar covers the upper end of the stem
+
+
+# ---- the numbers of each member
+
+
+def test_cutter_proportions():
+    r, b = Cutter(PLAQUE_STYLES["Regular"]), Cutter(PLAQUE_STYLES["Bold"])
+    assert SQUARE == 1.30
+    assert [(p.stem_x, p.round_x, p.m_x, p.v_x, p.w_x) for p in (r, b)] == [(60, 46, 44, 48, 42), (50, 38, 36, 42, 36)]
+
+
+def test_chisel_proportions_and_wedge():
+    r, b = Chisel(BEITIE_STYLES["Regular"]), Chisel(BEITIE_STYLES["Bold"])
+    assert (OVAL, SHOULDER) == (1.04, 1.20)
+    assert (r.S, r.SR, r.O, r.OR) == (86, 514, 50, 550) and (b.S, b.SR, b.O, b.OR) == (72, 528, 40, 560)
+    assert (r.e, r.H, r.T, r.f, r.dot) == (52, 74, 27, 54, (66, 74)) and (b.e, b.H, b.T, b.f, b.dot) == (40, 84, 32, 42, (80, 88))
+    assert r.bar_h == pytest.approx(76 * 0.98)
+    # a wedge is one flat facet: from its tip straight up to the stem
+    assert r.foot(100, 200) == [(100, 74), (48, 27), (48, 0), (252, 0), (252, 27), (200, 74)]

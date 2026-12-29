@@ -36,17 +36,14 @@ class PenStyle:
     second copy of that code.
     """
 
-    dot: str = "oval"  # "oval" | "lozenge" | "square": what GlyphCanvas.dot_oval draws
-    dot_slant: float = 0.0  # degrees a square dot leans to the right
+    dot: str = "oval"  # "oval" | "lozenge": what GlyphCanvas.dot_oval draws
     soft_cap: str = "soft"  # "soft" | "butt": what the cap style "soft" resolves to
     joint: str = "soft"  # "soft" | "mitre": how GlyphCanvas.strokes joins segments
 
 
 SOFT = PenStyle()
-CARVED = PenStyle(dot="lozenge", soft_cap="butt", joint="mitre")  # Beitie upright
-CARVED_ITALIC = PenStyle(dot="lozenge")  # Beitie italic: written strokes, cut dots
-ENGRAVED = PenStyle(dot="square", soft_cap="butt", joint="mitre")  # Plaque upright
-ENGRAVED_ITALIC = PenStyle(dot="square", dot_slant=11.0, soft_cap="butt", joint="mitre")  # Plaque italic
+CARVED = PenStyle(dot="lozenge", soft_cap="butt", joint="mitre")  # Beitie
+ENGRAVED = PenStyle(soft_cap="butt", joint="mitre")  # Plaque: cut flat here, rounded afterwards by plaque/bit.py
 
 _active_pen_style: PenStyle = SOFT
 
@@ -977,11 +974,6 @@ class GlyphCanvas:
     def dot_oval(self, cx: float, cy: float, r: float = 48.0) -> None:
         if _active_pen_style.dot == "lozenge":
             self.diamond(cx, cy, r * 1.16, r * 1.30)
-            return
-        if _active_pen_style.dot == "square":
-            w, h = r * 0.90, r * 0.82
-            lean = h * math.tan(math.radians(_active_pen_style.dot_slant))
-            self.polygon([(cx - w - lean, cy - h), (cx - w + lean, cy + h), (cx + w + lean, cy + h), (cx + w - lean, cy - h)])
             return
         self.oval(cx, cy, r * 0.94, r * 1.04, k=0.565)
 

@@ -4,17 +4,21 @@ and common coding/typographic symbols for Budapest Mono.
 
 from __future__ import annotations
 
-import math
-
+from budapest.clipping import level_crossings
 from budapest.drawing import GlyphCanvas
+from budapest.edges import Tool, level_width
 from budapest.metrics import StyleConfig
 
 
-def _build_accent(kind: str, s: StyleConfig, is_upper: bool) -> GlyphCanvas:
-    """Create a diacritic mark positioned cleanly above xh or cap."""
+def mark_center(s: StyleConfig, is_upper: bool) -> float:
+    """Middle of a mark above a letter: letters of the italic lean, so their tops stand further right."""
+    return s.cx + (0.0 if not s.is_italic else 34.0 if is_upper else 24.0)
+
+
+def _build_accent(kind: str, s: StyleConfig, is_upper: bool, cx: float) -> GlyphCanvas:
+    """Create a diacritic mark positioned cleanly above xh or cap, its middle at cx."""
     g = GlyphCanvas(s.advance)
     k = s.advance / 600.0  # wide marks stretch with the cell
-    cx = s.cx + (34.0 if s.is_italic and is_upper else (24.0 if s.is_italic else 0.0))
     y0 = (s.cap_height + 46.0) if is_upper else (s.x_height + 54.0)
     h = s.h_stem * 0.88
     v = s.v_stem * 0.78
@@ -77,23 +81,34 @@ def _build_accent(kind: str, s: StyleConfig, is_upper: bool) -> GlyphCanvas:
             ],
             v * 0.64, h * 0.78, start_cap="butt", end_cap="soft",
         )
-    elif kind == "ogonek":
-        cx_b = s.cx + 45
-        g.stroke_cubic_chain(
-            [((cx_b, 8), (cx_b - 34, -68), (cx_b - 18, -148), (cx_b + 66, -162))],
-            v * 0.64, h * 0.78, start_cap="butt", end_cap="soft",
-        )
     return g
 
 
-def _cursive_dotless_i(s: StyleConfig) -> GlyphCanvas:
-    """The dotless 'ı' of a cursive italic whose base set has none (Beitie, in its 600 cell)."""
+# How far left of a letter's right end the ogonek leaves its foot.
+_OGONEK = {"A": 62.0, "a": 62.0, "E": 90.0, "e": 80.0}
+
+
+def _ogonek(s: StyleConfig, letter: str, base: GlyphCanvas) -> GlyphCanvas:
+    """A hook that grows out of the foot the letter stands on at its right."""
     g = GlyphCanvas(s.advance)
-    g.stroke_catmull(
-        [(145, 422), (268, 520), (310, 514), (238, 215), (222, 54), (295, 10), (445, 86)],
-        v_stem=s.v_stem, nib_angle_deg=s.nib_angle_deg, thin_stem=s.thin_stem,
-        start_cap="round", end_cap="round", taper_start=0.65, taper_end=0.62,
+    x = level_crossings(base, 24.0)[-1] - _OGONEK[letter]
+    g.stroke_cubic_chain(
+        [((x, 30), (x - 38, -62), (x - 20, -148), (x + 62, -162))],
+        s.v_stem * 0.50, s.h_stem * 0.69, start_cap="butt", end_cap="soft",
     )
+    return g
+
+
+def caron_center(s: StyleConfig, d: GlyphCanvas) -> float:
+    """Middle of the caron over d: far enough to the left to stay clear of the ascender."""
+    return level_crossings(d, s.x_height + 172.0)[0] - 168.0
+
+
+def _t_caron(s: StyleConfig, t: GlyphCanvas) -> GlyphCanvas:
+    """The caron of t: a stroke beside the stem, as Czech typography writes it."""
+    g = GlyphCanvas(s.advance)
+    x = level_crossings(t, 640.0)[-1] + (76.0 if not s.is_italic else 60.0)
+    g.polygon([(x, 604), (x + 40, 604), (x + (92 if not s.is_bold else 104), 788), (x + 6, 788)])
     return g
 
 
@@ -216,11 +231,50 @@ DIACRITIC_SPECS: list[tuple[int, str, str, str, bool]] = [
 ]
 
 
+def section(p: Tool) -> GlyphCanvas:
+    """The section sign: two S's hooked into each other, one stroke and the same stroke turned upside down."""
+    g, c, w, t = p.canvas(), p.c, p.v * p.pick(0.80, 0.70), p.h * p.pick(0.82, 0.70)
+    p.trace(g, [
+        (c + 153, 636, 152, t), (c + 5, 734 - t / 2, 180, t), (c - 162, 590, -90, w), (c, 456, -20, w),
+        (c + 162, 322, -90, w), (c, 164, 160, w),
+    ], cut_start=True)
+    turned = g.copy()
+    turned.rotate(180, c, 310)
+    g.merge(turned)
+    return g
+
+
+def or_equal(p: Tool, cells: int = 1) -> tuple[GlyphCanvas, GlyphCanvas]:
+    """Less-or-equal and greater-or-equal, or the ligatures <= and >= if two cells wide.
+
+    A gap stays open between the angle and its bar.
+    """
+    s = p.s
+    W, t, bar, gap = p.W * cells, p.h * 0.96, p.h * 0.95, 48.0
+    half = (p.W / 2 - s.lsb - 24) if cells == 1 else 270.0 * p.W / 600
+    low, high = s.op_mid - p.pick(280.0, 300.0), s.op_mid + p.pick(280.0, 300.0)
+    middle, rise = (low + bar + gap + high) / 2, 170.0
+    for _ in range(6):  # half the height between the middles of the strokes; how thick they are upright depends on their slope
+        rise = high - middle - level_width((0, 0), (rise, 2 * half), t) / 2
+    out = []
+    for side in (-1, 1):  # the side the tip points to
+        g, x, tip = p.canvas(), W / 2 - side * half, W / 2 + side * half
+        g.strokes([((x, middle + rise), (tip, middle)), ((x, middle - rise), (tip, middle))], t)
+        g.rect(W / 2 - half, low, W / 2 + half, low + bar)
+        g.translate(p.W - W, 0.0)
+        out.append(g)
+    return out[0], out[1]
+
+
 def build_latin_ext_and_symbols(
-    s: StyleConfig,
+    p: Tool,
     base_glyphs: dict[str, GlyphCanvas],
 ) -> tuple[dict[str, GlyphCanvas], dict[int, str]]:
-    """Build Latin-1, Central European Latin-Ext, and typographic/coding symbols."""
+    """Latin-1, Central European Latin-Ext, and typographic/coding symbols, made of a member's own letters.
+
+    The dotless i and the sharp s come with the letters.
+    """
+    s = p.s
     glyphs: dict[str, GlyphCanvas] = {}
     cmap: dict[int, str] = {}
 
@@ -228,7 +282,6 @@ def build_latin_ext_and_symbols(
     h = s.h_stem
     cap = float(s.cap_height)
     xh = float(s.x_height)
-    ov = float(s.overshoot)
     L = s.left
     R = s.right
     cx = s.cx
@@ -240,25 +293,22 @@ def build_latin_ext_and_symbols(
     glyphs["nbspace"] = GlyphCanvas(s.advance)
     cmap[0x00A0] = "nbspace"
 
-    # Dotless i (U+0131)
-    # A member that draws its own dotless i puts it in the base set; the accented i's follow it.
-    dotlessi = base_glyphs["dotlessi"] if "dotlessi" in base_glyphs else _cursive_dotless_i(s)
-    glyphs["dotlessi"] = dotlessi
     cmap[0x0131] = "dotlessi"
+    cmap[0x00DF] = "germandbls"
 
-    # Compose all diacritic letters cleanly
-    lookup = dict(base_glyphs)
-    lookup["dotlessi"] = dotlessi
     for cp, name, base_name, acc_kind, is_upper in DIACRITIC_SPECS:
-        if base_name not in lookup:
-            continue
-        g = lookup[base_name].copy()
-        acc = _build_accent(acc_kind, s, is_upper)
-        g.merge(acc)
+        base = base_glyphs[base_name]
+        g = base.copy()
+        if name == "tcaron":
+            g.merge(_t_caron(s, base))
+        elif acc_kind == "ogonek":
+            g.merge(_ogonek(s, base_name, base))
+        else:
+            g.merge(_build_accent(acc_kind, s, is_upper, caron_center(s, base) if name == "dcaron" else mark_center(s, is_upper)))
         glyphs[name] = g
         cmap[cp] = name
 
-    # Special Latin letters: Ø ø, Ł ł, Đ đ, ß
+    # Special Latin letters: Ø ø, Ł ł, Đ đ
     for cp, name, base_name in (
         (0x00D8, "Oslash", "O"),
         (0x00F8, "oslash", "o"),
@@ -269,43 +319,23 @@ def build_latin_ext_and_symbols(
         glyphs[name] = g
         cmap[cp] = name
 
-    for cp, name, base_name, y_mid in (
-        (0x0141, "Lslash", "L", 355.0),
-        (0x0142, "lslash", "l", 420.0),
+    # Bars through a stem, wherever the member puts it: how far they reach to its left and its right.
+    # In the italic the one of l lies lower, clear of the loop of Plaque, which leaves the stem at 486.
+    for cp, name, base_name, y, left, right, slope in (
+        (0x0141, "Lslash", "L", 320.0, 44.0, 220.0, 0.45),
+        (0x0142, "lslash", "l", 340.0 if s.is_italic else 390.0, 118.0, 118.0, 0.45),
+        (0x0110, "Dcroat", "D", cap * 0.50, 48.0, 68.0, 0.0),
+        (0x0111, "dcroat", "d", 648.0, 112.0, 50.0, 0.0),
     ):
         g = base_glyphs[base_name].copy()
-        g.capsule((L + 20, y_mid - 75), (R - 140, y_mid + 75), h * 0.85, cap="soft")
-        glyphs[name] = g
-        cmap[cp] = name
-
-    for cp, name, base_name, y_mid in (
-        (0x0110, "Dcroat", "D", cap * 0.50),
-        (0x0111, "dcroat", "d", 650.0),
-    ):
-        g = base_glyphs[base_name].copy()
-        if base_name == "D":
-            g.rect(L - 42, y_mid - h * 0.45, L + 160, y_mid + h * 0.45)
+        x0, x1 = level_crossings(g, y)[:2]
+        a, b, mid, t = max(12.0, x0 - left), min(s.advance - 8.0, x1 + right), (x0 + x1) / 2, h * (0.90 if not s.is_bold else 0.78)
+        if slope:
+            g.capsule((a, y + (a - mid) * slope), (b, y + (b - mid) * slope), t, cap="soft")
         else:
-            g.rect(R - 165, y_mid - h * 0.45, R + 32, y_mid + h * 0.45)
+            g.rect(a, y - t / 2, b, y + t / 2)
         glyphs[name] = g
         cmap[cp] = name
-
-    # German Eszett ß (U+00DF)
-    g = GlyphCanvas(s.advance)
-    g.stroke_cubic_chain(
-        [
-            ((L + 16, 0), (L + 16, 360), (L + 16, 560), (L + 16, 665)),
-            ((L + 16, 665), (L + 16, 785), (cx + 120, 795), (R - 22, 650)),
-            ((R - 22, 650), (R - 22, 530), (cx + 25, 455), (cx - 45, 435)),
-            ((cx - 45, 435), (cx + 55, 420), (R + 4, 345), (R + 4, 195)),
-            ((R + 4, 195), (R + 4, -ov), (cx + 10, -ov), (cx - 56, 20)),
-        ],
-        v * 0.88, h * 0.94, start_cap="butt", end_cap="soft",
-    )
-    if s.is_italic:
-        g.shear(s.italic_angle, pivot_y=360.0)
-    glyphs["germandbls"] = base_glyphs.get("germandbls", g)  # same seam as dotlessi
-    cmap[0x00DF] = "germandbls"
 
     # ---------------- Typographic & Coding Symbols ----------------
 
@@ -390,20 +420,7 @@ def build_latin_ext_and_symbols(
     glyphs["Euro"] = g
     cmap[0x20AC] = "Euro"
 
-    # Section § (U+00A7)
-    g = GlyphCanvas(s.advance)
-    g.stroke_cubic_chain(
-        [
-            ((R - 44, cap - 75), (R - 80, cap + 10), (L + 40, cap + 10), (L + 42, cap - 115)),
-            ((L + 42, cap - 115), (L + 44, 480), (R - 30, 440), (R - 30, 315)),
-            ((R - 30, 315), (R - 30, 200), (L + 60, 175), (L + 60, 295)),
-            ((L + 60, 295), (L + 60, 405), (R - 60, 405), (R - 60, 270)),
-            ((R - 60, 270), (R - 60, 155), (L + 30, 150), (L + 30, 50)),
-            ((L + 30, 50), (L + 30, -90), (R - 50, -95), (R - 26, 20)),
-        ],
-        v * 0.72, h * 0.82, start_cap="soft", end_cap="soft",
-    )
-    glyphs["section"] = g
+    glyphs["section"] = section(p)
     cmap[0x00A7] = "section"
 
     # Math operators: ± × ÷ ≠ ≤ ≥ ≈ ∞
@@ -433,22 +450,8 @@ def build_latin_ext_and_symbols(
     glyphs["notequal"] = g
     cmap[0x2260] = "notequal"
 
-    g = GlyphCanvas(s.advance)
-    g.strokes([
-        ((R - 26, om + 225), (L + 26, om + 55)),
-        ((R - 26, om - 115), (L + 26, om + 55)),
-    ], h * 0.96)
-    g.rect(L + 24, om - 205, R - 24, om - 205 + h * 0.95)
-    glyphs["lessequal"] = g
+    glyphs["lessequal"], glyphs["greaterequal"] = or_equal(p)
     cmap[0x2264] = "lessequal"
-
-    g = GlyphCanvas(s.advance)
-    g.strokes([
-        ((L + 26, om + 225), (R - 26, om + 55)),
-        ((L + 26, om - 115), (R - 26, om + 55)),
-    ], h * 0.96)
-    g.rect(L + 24, om - 205, R - 24, om - 205 + h * 0.95)
-    glyphs["greaterequal"] = g
     cmap[0x2265] = "greaterequal"
 
     g = GlyphCanvas(s.advance)
@@ -540,7 +543,7 @@ def build_latin_ext_and_symbols(
     glyphs["arrowdblboth"] = g
     cmap[0x21D4] = "arrowdblboth"
 
-    # Greek λ (U+03BB) and π (U+03C0) — beloved by programmers!
+    # Greek λ (U+03BB) and π (U+03C0) — beloved by programmers! Each member draws its own π.
     g = GlyphCanvas(s.advance)
     g.stroke_cubic_chain(
         [((L + 42, cap - 10), (cx - 10, cap + 8), (cx + 12, 460), (R - 18, 0))],
@@ -549,16 +552,6 @@ def build_latin_ext_and_symbols(
     g.diag_bar(cx + 6, 415, L + 22, 0, v * 0.86)
     glyphs["lambda"] = g
     cmap[0x03BB] = "lambda"
-
-    g = GlyphCanvas(s.advance)
-    g.rect(L - 10, xh - h, R + 10, xh)
-    g.rect(L + 58, 0, L + 58 + v * 0.88, xh)
-    g.stroke_cubic_chain(
-        [((R - 82, xh), (R - 82, 220), (R - 82, 95), (R - 64, 24)),
-         ((R - 64, 24), (R - 46, -12), (R - 4, -8), (R + 24, 18))],
-        v * 0.88, h * 0.92, end_cap="soft",
-    )
-    glyphs["pi"] = g
     cmap[0x03C0] = "pi"
 
     return glyphs, cmap

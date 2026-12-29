@@ -8,7 +8,6 @@ from fontTools.ttLib import TTFont
 from budapest.features import LIGATURE_SEQUENCES
 from budapest.metrics import BEITIE_STYLES
 from helpers import sb, shared_box_glyphs
-from qa import facet_runs
 
 
 def _coords(glyf, name):
@@ -26,19 +25,10 @@ def test_accented_i_is_built_on_the_beitie_dotless_i(beitie_lite, key):
 
 
 @pytest.mark.parametrize("key", ["Regular", "Bold"])
-def test_sharp_s_and_whole_font(beitie_lite, key):
+def test_sharp_s_and_ligature_widths(beitie_lite, key):
     f, low = TTFont(beitie_lite[key]), (24 if key == "Bold" else 30)
     assert min(sb(f, "ß")) >= low and min(sb(f, "ı")) >= low
-    stem_edge = 80 if key == "Bold" else 98
-    assert abs(sb(f, "ß")[0] - (stem_edge - (44 if key == "Bold" else 56))) <= 2        # stem at SL, half a wedge foot to its left
-    assert facet_runs(f, f.getGlyphOrder()) == []
-
-
-def test_upright_arrow_is_all_straight_edges_and_italic_is_not(beitie_lite):
-    up = TTFont(beitie_lite["Regular"])["glyf"]["hyphen_greater.liga"]
-    it = TTFont(beitie_lite["Italic"])["glyf"]["hyphen_greater.liga"]
-    assert all(flag & 1 for flag in up.flags) and not all(flag & 1 for flag in it.flags)
-    f = TTFont(beitie_lite["Regular"])
+    assert sb(f, "ß")[0] == {"Regular": 86 - 4 - 52, "Bold": 72 - 4 - 40}[key]           # its stem, and a wedge foot to the left only
     assert all(f["hmtx"][target][0] == 1200 for _, target in LIGATURE_SEQUENCES)
 
 

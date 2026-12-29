@@ -8,22 +8,17 @@ from dataclasses import replace
 from budapest.drawing import GlyphCanvas
 from budapest.glyphs.punctuation import build_punctuation as _shared_punctuation
 from budapest.metrics import StyleConfig
-from budapest.plaque.kit import Graver
+from budapest.plaque.kit import Cutter
 
 
 def build_punctuation(s: StyleConfig, capital_s: GlyphCanvas) -> dict[str, GlyphCanvas]:
     """Call inside pen_style(ENGRAVED): the shared skeletons take their dots and stroke ends from the pen style."""
     G = _shared_punctuation(s)
-    p = Graver(s)
+    p = Cutter(s)
     v, h, c, W, om, cap, pick = p.v, p.h, p.c, p.W, s.op_mid, p.cap, p.pick
 
-    # & ~ ? : the shared shapes, set further away from the edges of the cell
-    for name, left, right in (
-        ("ampersand", pick(68.0, 76.0), pick(80.0, 88.0)),
-        ("asciitilde", pick(80.0, 86.0), pick(80.0, 86.0)),
-        ("question", pick(47.0, 54.0), pick(63.0, 70.0)),
-    ):
-        G[name] = _shared_punctuation(replace(s, lsb=left, rsb=right))[name]
+    # & : the shared shape, set further away from the edges of the cell
+    G["ampersand"] = _shared_punctuation(replace(s, lsb=pick(68.0, 76.0), rsb=pick(80.0, 88.0)))["ampersand"]
 
     # $ : the S of this member, with a bar that stops at its curves
     g = capital_s.copy()
@@ -32,6 +27,14 @@ def build_punctuation(s: StyleConfig, capital_s: GlyphCanvas) -> dict[str, Glyph
     g.rect(c - w, cap * 0.93 - 40, c + w, cap + 90)
     g.rect(c - w, -90, c + w, cap * 0.07 + 40)
     G["dollar"] = g
+
+    # ~ : one even wave
+    g = p.canvas()
+    x, t = pick(66.0, 60.0), h * pick(1.0, 0.94)
+    p.trace(g, [
+        (x + 18, om - 44, 52, t), (x + 124, om + 38, 0, t), (c, om, -27, t * 1.02), (W - x - 124, om - 38, 0, t), (W - x - 18, om + 44, 52, t),
+    ], square=1.0)
+    G["asciitilde"] = g
 
     # < > ^ : one sharp point instead of two crossing strokes
     t, side = h * 0.97, s.lsb + 26
@@ -85,8 +88,25 @@ def build_punctuation(s: StyleConfig, capital_s: GlyphCanvas) -> dict[str, Glyph
     g.rect(c - t * 1.08, om - r, c + t * 1.08, om + r)
     G["plus"] = g
 
-    # { } : close the tip, where the two strokes meet, with one upright cut
-    t, x = h * 0.45, s.lsb
-    G["braceleft"].rect(x, 315 - t, x + 34, 315 + t)
-    G["braceright"].rect(W - x - 34, 315 - t, W - x, 315 + t)
+    # { } : a stem between two level arms, and a tip that runs out level as well
+    t, w, xs, tip = h * 0.94, v * 0.88, c + 2, s.lsb + 26
+    for name, x in (("braceleft", lambda q: q), ("braceright", lambda q: W - q)):
+        g = p.canvas()
+        for y0, y1 in ((765 - t / 2, 315), (-135 + t / 2, 315)):
+            up = 1 if y0 > y1 else -1
+            a = lambda d: d if name == "braceleft" else 180 - d  # noqa: E731
+            p.trace(g, [
+                (x(W - s.rsb - 24), y0, a(180), t), (x(xs + 66), y0, a(180), t), (x(xs), y0 - up * 132, -90 * up, w),
+                (x(xs), y1 + up * 118, -90 * up, w), (x(xs - 92), y1, a(180), t), (x(tip), y1, a(180), t),
+            ])
+        G[name] = g
+
+    # ? : the round of a 2 that comes back to the middle
+    g = p.canvas()
+    y, w, xr = cap + p.ov - h / 2, v * 0.99, W - pick(96.0, 90.0)
+    p.trace(g, [
+        (pick(104.0, 96.0), y - 4, 2, h), (c + 6, y, 0, h), (xr - w / 2, cap * 0.722, -90, w), (c + 58, cap * 0.505, 207, h * 1.02), (c, 236, -90, w),
+    ])
+    g.dot_oval(c, pick(66.0, 76.0), r=pick(64.0, 76.0))
+    G["question"] = g
     return G

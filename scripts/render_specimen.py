@@ -46,7 +46,7 @@ GUIDE_LINE  = (235, 210, 215)
 FONT_PREFIX = "BudapestMonoPlaque"
 OUT_PREFIX = ""
 TITLE = "BUDAPEST MONO PLAQUE"
-SUBTITLE = "Engraved Calling Card  ·  Fountain-Pen Cursive Italic  ·  600 em Fixed-Pitch"
+SUBTITLE = "Cut with a Round Bit  ·  Looped Handwriting Italic  ·  600 em Fixed-Pitch"
 CELL = MEMBERS["plaque"]["Regular"].advance
 LADDER = (13, 15, 17, 20, 25, 30)  # px
 TUI_SIZE = 28  # px; the cell is just under 17 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
@@ -62,7 +62,7 @@ BEITIE_THEME = {
     "INK_DARK": (43, 37, 30),        # text   #2b251e
     "INK_MUTED": (133, 122, 104),    # secondary text #857a68
     "TITLE": "BUDAPEST MONO BEITIE",
-    "SUBTITLE": "Carved Roman  ·  Written Cursive Italic  ·  600 em Fixed-Pitch",
+    "SUBTITLE": "Cut with a Chisel  ·  Written Chancery Italic  ·  600 em Fixed-Pitch",
     "GRID_LINE": (226, 216, 198),
     "GUIDE_LINE": (214, 202, 181),
 }

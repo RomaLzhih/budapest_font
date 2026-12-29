@@ -2,8 +2,8 @@
 
 The family has two members:
 
-- Plaque: an engraved calling card.
-- Beitie: a carved roman.
+- Plaque: cut with a turning round bit, like the engraved plaque on a door.
+- Beitie: cut with a chisel, like an inscription in stone.
 
 Cell (600 / 1000 em), line height, box-drawing weights, underline and weight
 classes are the same in both, so either one can replace the other without
@@ -39,7 +39,7 @@ class StyleConfig:
     # Stroke weights
     v_stem: float      # Vertical stem thickness
     h_stem: float      # Horizontal bar thickness
-    thin_stem: float   # Calligraphic upstroke of the cursive italic
+    thin_stem: float   # Upstroke of the written italic (Beitie; the hand of Plaque goes by v_stem)
 
     # Line weights
     hairline: float    # Box drawing light weight
@@ -56,9 +56,6 @@ class StyleConfig:
     ascender: int = 880
     descender: int = -240
     desc_depth: int = -205
-
-    superellipse_k: float = 0.576  # Humanist oval warmth of Beitie's rounds
-    nib_angle_deg: float = 34.0    # Calligraphic nib angle for cursive italic
 
     underline_pos: int = -120
     strikeout_pos: int = 300
@@ -131,8 +128,9 @@ def _styles(member: str, weights: dict[str, tuple[float, float, float, float]], 
 
 
 # ---------------------------------------------------------------------------
-# Budapest Mono Plaque. Level and upright strokes are almost the same weight:
-# at 24.58 px per em (the author's terminal) the Regular's are 2.1 and 2.3 px.
+# Budapest Mono Plaque. A turning bit cuts every stroke about as wide: at
+# 24.58 px per em (the author's terminal) the level and upright strokes of the
+# Regular are 2.1 and 2.3 px.
 # ---------------------------------------------------------------------------
 
 PLAQUE_STYLES: dict[str, StyleConfig] = _styles(
@@ -143,14 +141,14 @@ PLAQUE_STYLES: dict[str, StyleConfig] = _styles(
         "Italic": (89.0, 81.0, 72.0, 52.0),
         "BoldItalic": (126.0, 108.0, 90.0, 44.0),
     },
-    advance=600, cap_height=700, x_height=530, asc_height=774, fig_height=700, overshoot=12,
+    advance=600, cap_height=692, x_height=538, asc_height=770, fig_height=692, overshoot=10,
 )
 
 STYLES: dict[str, StyleConfig] = PLAQUE_STYLES
 
 
 # ---------------------------------------------------------------------------
-# Budapest Mono Beitie: the second member of the family.
+# Budapest Mono Beitie. A chisel cuts thick and thin.
 #
 # Font menus need a different family name for each member, because apps pick a
 # font by family + weight + slant and the two members have the same weights
@@ -164,12 +162,12 @@ BEITIE_STYLES: dict[str, StyleConfig] = _styles(
         # author's terminal) that is 1.5 px: one solid row of pixels and one
         # half-lit row, so thin strokes looked dim and frayed next to the stems.
         # Keep thin bars (0.98 * h_stem) at 1.75 px or more at that size.
-        "Regular": (96.0, 76.0, 58.0, 52.0),
-        "Bold": (132.0, 88.0, 76.0, 44.0),
+        "Regular": (100.0, 76.0, 58.0, 52.0),
+        "Bold": (138.0, 90.0, 76.0, 44.0),
         "Italic": (92.0, 74.0, 57.0, 52.0),
         "BoldItalic": (126.0, 84.0, 74.0, 44.0),
     },
-    advance=600, cap_height=725, x_height=560, asc_height=795, fig_height=725, overshoot=14,
+    advance=600, cap_height=700, x_height=538, asc_height=800, fig_height=700, desc_depth=-212, overshoot=12,
 )
 
 # Family members by name. Scripts take `--member` and look their styles up here.

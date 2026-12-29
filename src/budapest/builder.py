@@ -101,12 +101,12 @@ def _canvas_to_ttglyph(canvas: GlyphCanvas, scale: float = UPM_SCALE):
 # Name table description (name ID 10) of each family member.
 _DESCRIPTIONS: dict[str, str] = {
     "plaque": (
-        "Budapest Mono Plaque: a monospace coding typeface after engraved calling cards, with "
-        "fountain-pen cursive italic and programming ligatures."
+        "Budapest Mono Plaque: a monospace coding typeface cut with a round bit like an engraved "
+        "plaque, with a looped handwriting italic and programming ligatures."
     ),
     "beitie": (
-        "Budapest Mono Beitie: a carved-roman monospace coding typeface with "
-        "a written cursive italic and programming ligatures."
+        "Budapest Mono Beitie: a monospace coding typeface cut with a chisel like an inscription, "
+        "with a written chancery italic and programming ligatures."
     ),
 }
 
@@ -199,7 +199,7 @@ def build_font(s: StyleConfig, out_ttf: Path, out_woff2: Path | None = None) -> 
     # Set PANOSE monospace proportion flag (bProportion = 9 -> Monospaced)
     os2 = fb.font["OS/2"]
     os2.panose.bFamilyType = 2      # Latin Text
-    os2.panose.bSerifStyle = 4      # Obtuse Cove / Engraved Semi-Serif
+    os2.panose.bSerifStyle = 15 if s.design == "plaque" else 10  # Rounded sans / Triangle (wedge serifs)
     os2.panose.bWeight = 8 if s.is_bold else 5
     os2.panose.bProportion = 9      # Monospaced!
     os2.panose.bContrast = 4        # Medium-low refined contrast

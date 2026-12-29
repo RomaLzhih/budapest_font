@@ -5,10 +5,7 @@ from __future__ import annotations
 import pytest
 from fontTools.ttLib import TTFont
 
-import budapest.beitie.italic
-import budapest.glyphs.italic_lower
 from budapest.builder import ASCII_CMAP
-from budapest.drawing import CARVED_ITALIC, pen_style
 from budapest.features import LIGATURE_SEQUENCES, generate_fea
 from budapest.metrics import BEITIE_STYLES
 from helpers import shape
@@ -61,26 +58,6 @@ def test_calt_and_stylistic_sets(request, member, key):  # all 38 ligatures, ss0
     assert shape(path, "0g") == ["zero", "g"]
     assert shape(path, "0", {"ss01": True}) == ["zero.ss01"] and shape(path, "0", {"zero": True}) == ["zero.ss01"]
     assert shape(path, "0", {"ss02": True}) == ["zero.ss02"] and shape(path, "g", {"ss03": True}) == ["g.ss03"]
-
-
-@pytest.mark.parametrize("key", ["Italic", "BoldItalic"])
-def test_italic_lowercase_overrides_exactly_bhkl(key):
-    s = BEITIE_STYLES[key]
-    with pen_style(CARVED_ITALIC):
-        mine = budapest.beitie.italic.build_italic_lowercase(s)
-        base = budapest.glyphs.italic_lower.build_italic_lowercase(s)
-    assert set(mine) == set(base)
-    assert {n for n in base if mine[n].contours != base[n].contours} == {"b", "h", "k", "l"}
-
-
-@pytest.mark.parametrize("key", ["Italic", "BoldItalic"])
-def test_italic_dots_are_lozenges(beitie_lite, key):
-    glyf = TTFont(beitie_lite[key])["glyf"]
-    for name in ("i", "j", "period", "colon"):
-        coords, ends, flags = glyf[name].getCoordinates(glyf)
-        starts = [0] + [e + 1 for e in ends[:-1]]
-        # a four-point polygon
-        assert any(e - s == 3 and all(flags[k] & 1 for k in range(s, e + 1)) for s, e in zip(starts, ends)), name
 
 
 @pytest.mark.parametrize("key", STYLE_KEYS)

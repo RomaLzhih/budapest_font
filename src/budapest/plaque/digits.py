@@ -5,12 +5,14 @@ from __future__ import annotations
 import math
 
 from budapest.drawing import GlyphCanvas
+from budapest.edges import Cap, level_width, outline, polar
 from budapest.metrics import StyleConfig
-from budapest.plaque.kit import SPURS, Cap, Graver, level_width, outline, reverse, slab, spur
+from budapest.plaque.bit import soften
+from budapest.plaque.kit import Cutter
 
 
 def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
-    p = Graver(s)
+    p = Cutter(s)
     pick = p.pick
     v, h = p.v * 1.01, p.h * 1.01
     hv, t = v / 2, (v + h) / 2 * 1.02
@@ -25,93 +27,95 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
         p.ring(g, L, R, low, top, v, h)
         if name == "zero":
             g.rect(c - pick(44, 47), C / 2 - pick(92, 88), c + pick(44, 47), C / 2 + pick(92, 88))
-        elif name == "zero.ss01":
-            p.diagonal(g, (L + v + 6, pick(150, 172)), (R - v - 6, C - pick(150, 172)), p.h * pick(0.86, 0.78))
-        else:
-            g.diamond(c, C / 2, pick(62, 68), pick(88, 100))
+        elif name == "zero.ss01":  # both ends of the slash lie inside the ring
+            x, y, w = L + v - pick(12, 27), pick(126, 122), p.h * pick(0.86, 0.78)
+            a = math.degrees(math.atan2(C - 2 * y, W - 2 * x))
+            p.trace(g, [(x, y, a, w), (W - x, C - y, a, w)])
+        else:  # a finer bit: the one that cuts the strokes would turn the diamond into a round dot
+            core = p.canvas()
+            core.diamond(c, C / 2, pick(68, 74), pick(104, 116))
+            g.contours += soften(core, 20.0).contours
         G[name] = g
 
     g = p.canvas()
-    x, reach = c + 18, slab(pick(160, 142))
-    p.stem(g, x - hv, x + hv, 0, C, (reach, reach))
-    tip = x - hv - pick(134, 120)  # the flag
-    deep = pick(186, 204)
-    outline(g, (x + 6, C), [
-        ("L", (x - hv, C)), ("C", (x - hv - 38, C - 60), (tip + 62, C - 99), (tip, C - 108)),
-        ("L", (tip, C - deep)), ("C", (tip + 60, C - deep + 6), (x - hv - 30, C - deep + 28), (x - hv + 4, C - deep + 58)),
-        ("L", (x + 6, C - deep + 58)),
-    ])
+    x, reach = c + 18, hv + pick(160, 142)
+    p.stem(g, x - hv, x + hv, h / 2, C)
+    p.bar(g, x - reach, x + reach, 0, h)
+    a, b = (x + hv * 0.2, C - hv * 0.75), (x - pick(186, 176), C - pick(168, 178))  # the flag: one straight cut
+    d = math.hypot(a[0] - b[0], a[1] - b[1])
+    n = (-(a[1] - b[1]) / d * v * 0.46, (a[0] - b[0]) / d * v * 0.46)
+    g.polygon([(a[0] + n[0], min(a[1] + n[1], C)), (x + hv, C), (a[0] - n[0], a[1] - n[1]), (b[0] - n[0], b[1] - n[1]), (b[0] + n[0], b[1] + n[1])])
     g.center_x_in_cell()
     G["one"] = g
 
     g = p.canvas()
-    outer, inner = p.end("tl", L + 10, top - pick(123, 133), True, 1.04)
-    x, foot, y = R - 8, L - 6, C * 0.712
+    outer, inner = p.tip("tl", L + 18, top, True, h=h)
+    x, foot, y = R - 8, L - 6, C * 0.700
+    n = polar(219 + 90, h * 0.49)  # the diagonal and the foot end on the same half circle
+    out, into = (foot + h / 2 + n[0], h / 2 + n[1], 219), (foot + h / 2 - n[0], h / 2 - n[1], 219)
     p.band(
         g,
-        [outer, (c - 2, top, 0), (x, y, -90), (foot + v * 1.36, h * 0.62, 219)],
-        [inner, (c - 8, top - h, 0), (x - v, y + 4, -90), (foot + 4, h * 0.62, 219)],
-        fit=[(1, 1, t)], spur_start=2,
+        [outer, (c + 10, top, 0), (x, y, -90), out],
+        [inner, (c + 4, top - h, 0), (x - v, y + 4, -90), into],
+        fit=[(1, 1, t)],
     )
-    p.bar(g, foot, R + 4, 0, h, None, (None, spur()))
+    p.bar(g, foot, R + 2, 0, h)
     G["two"] = g
 
     g = p.canvas()
-    waist = C * 0.535
+    waist = C * 0.530
     a, b = waist + h * 0.47, waist - h * 0.47
-    x = c - 78
-    outer, inner = p.end("tl", L + 16, top - pick(113, 123), True, 1.04)
+    x = c - 88
+    outer, inner = p.tip("tl", L + 20, top, True, h=h)
     p.band(
         g,
-        [outer, (c - 8, top, 0), (R - 26, (top + b) / 2 + 6, -90), (c + 8, b, 180), (x, b, 180)],
-        [inner, (c - 12, top - h, 0), (R - 26 - v, (top - h + a) / 2, -90), (c + 6, a, 180), (x, a, 180)],
-        fit=[(1, 1, t), (2, 2, t)], spur_start=2,
+        [outer, (c + 6, top, 0), (R - 22, (top + b) / 2 + 6, -90), (c + 14, b, 180), (x, b, 180)],
+        [inner, (c + 2, top - h, 0), (R - 22 - v, (top - h + a) / 2, -90), (c + 12, a, 180), (x, a, 180)],
+        fit=[(1, 1, t), (2, 2, t)],
     )
-    foot = p.end("bl", L + 4, low + pick(121, 131), False, 1.04)
+    foot = p.tip("bl", L + 8, low, h=h)
     p.band(
         g,
-        [(x, a, 0), (c + 14, a, 0), (R, (a + low) / 2, -90), (c - 8, low, 180), foot[0]],
-        [(x, b, 0), (c + 10, b, 0), (R - v, (b + low + h) / 2, -90), (c - 12, low + h, 180), foot[1]],
-        fit=[(1, 1, t), (2, 2, t)], spur_end=2,
+        [(x, a, 0), (c + 20, a, 0), (R, (a + low) / 2, -90), (c + 4, low, 180), foot[0]],
+        [(x, b, 0), (c + 16, b, 0), (R - v, (b + low + h) / 2, -90), (c, low + h, 180), foot[1]],
+        fit=[(1, 1, t), (2, 2, t)],
     )
     G["three"] = g
 
     g = p.canvas()
-    x, y, bar = R - pick(96, 86) - v, pick(168.0, 156.0), h * 0.97
-    p.stem(g, x, x + v, 0, C, SPURS)
-    left, apex = L - 12, x + v * 0.46
-    w = level_width((left, y), (apex, C), p.v * pick(0.84, 0.76))
-    g.polygon([  # the diagonal, down into the bar
-        (left, y + bar * 0.72), (apex + v * 0.2 - w, C), (apex + v * 0.2, C), (left + w, y + bar * 0.72),
-        (left + w, y + bar * 0.4), (left, y + bar * 0.4),
-    ])
-    p.bar(g, left, R + 16, y, y + bar, None, SPURS)
+    x, y, bar = R - pick(96, 86) - v, pick(160.0, 150.0), h * 0.97
+    p.stem(g, x, x + v, 0, C)
+    left = L - 12
+    a, b, q = (left + bar / 2, y + bar / 2), (x + v / 2, C - v / 2), v * pick(0.42, 0.38)  # from the round end of the bar to that of the stem
+    d = math.dist(a, b)
+    n = (-(b[1] - a[1]) / d * q, (b[0] - a[0]) / d * q)
+    g.polygon([(a[0] + n[0], a[1] + n[1]), (b[0] + n[0], b[1] + n[1]), (b[0] - n[0], b[1] - n[1]), (a[0] - n[0], a[1] - n[1])])
+    p.bar(g, left, R + 12, y, y + bar)
     G["four"] = g
 
     g = p.canvas()
-    x, w, y, join = L + 26, v * 0.94, C * 0.640, C * 0.425
-    beak, beak_cmds = p._corner((R - 14, C - h), (0.0, -1.0), (-1.0, 0.0), spur())
+    x, w, y, join = L + 26, v * 0.94, C * 0.640, C * 0.402
     roof = Cap((x, join), [  # up the stem, along the bar and back down to where the bowl leaves the stem
-        ("L", (x, C)), ("L", (R - 14, C)), ("L", beak), *beak_cmds, ("L", (x + w, C - h)), ("L", (x + w * 0.92, y - 65)),
+        ("L", (x, C)), ("L", (R - 14, C)), ("L", (R - 14, C - h)), ("L", (x + w, C - h)), ("L", (x + w * 0.92, y - 38)),
     ])
     rise = math.degrees(math.atan2(y - h - join, 112))
     p.band(
         g,
-        [(*roof.end, 30), (c + 16, y, 0), (R, (y + low) / 2, -90), (c - 10, low, 180), foot[0]],
-        [(*roof.start, rise), (c + 4, y - h, 0), (R - v, (y + low) / 2, -90), (c - 14, low + h, 180), foot[1]],
-        fit=[(1, 1, t), (2, 2, t)], head=roof, spur_end=2,
+        [(*roof.end, 24), (c + 24, y, 0), (R, (y + low) / 2, -90), (c + 2, low, 180), foot[0]],
+        [(*roof.start, rise), (c + 12, y - h, 0), (R - v, (y + low) / 2, -90), (c - 2, low + h, 180), foot[1]],
+        fit=[(1, 1, t), (2, 2, t)], head=roof,
     )
     G["five"] = g
 
     g = p.canvas()
-    y = C * 0.635
+    y = C * 0.630
     p.ring(g, L, R, low, y, v, h)
-    outer, inner = p.end("tr", R - 14, top - pick(108, 118), False, 1.04)
+    outer, inner = p.tip("tr", R - 20, top, h=h)
     p.band(
         g,
-        [(L, y * 0.48, 90), (L, y * 0.48 + 28, 90), (c + 34, top, 0), outer],
-        [(L + v, y * 0.48, 90), (L + v, y * 0.48 + 36, 90), (c + 40, top - h, 0), inner],
-        fit=[(1, 1, t)], spur_end=2,
+        [(L, y * 0.48, 90), (L, y * 0.48 + 40, 90), (c + 12, top, 0), outer],
+        [(L + v, y * 0.48, 90), (L + v, y * 0.48 + 48, 90), (c + 16, top - h, 0), inner],
+        fit=[(1, 1, t)],
     )
     G["six"] = g
     g = g.copy()
@@ -119,18 +123,17 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     G["nine"] = g
 
     g = p.canvas()
-    corner, foot_x = R + 2, c - 74
+    corner, foot_x = R + 2, c - 70
     w = level_width((corner - 60, C - h), (foot_x, 0), v * 0.97)
-    b, b_cmds = reverse(p._corner((L - 2, C - h), (0.0, -1.0), (1.0, 0.0), spur()))
     outline(g, (L - 2, C), [
         ("L", (corner, C)), ("L", (corner, C - h)), ("L", (foot_x + w / 2, 0.0)), ("L", (foot_x - w / 2, 0.0)),
-        ("L", (corner - w, C - h)), ("L", b), *b_cmds,
+        ("L", (corner - w, C - h)), ("L", (L - 2, C - h)),
     ])
     G["seven"] = g
 
     g = p.canvas()
-    waist = C * 0.530
-    p.ring(g, L + 18, R - 18, waist - h * 0.46, top, v * 0.95, h * 0.95)
+    waist = C * 0.525
+    p.ring(g, L + 14, R - 14, waist - h * 0.46, top, v * 0.95, h * 0.95)
     p.ring(g, L, R, low, waist + h * 0.46, v, h)
     G["eight"] = g
     return G

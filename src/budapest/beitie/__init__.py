@@ -1,6 +1,6 @@
-"""Budapest Mono Beitie: the carved roman and written italic member of the family.
+"""Budapest Mono Beitie: lettering cut with a chisel, like an inscription in stone.
 
-The upright styles are cut like an inscription: wedge serifs made of one flat
-facet, flat chisel stops at the stroke ends, lozenge dots. The italic styles
-keep the original's cursive skeleton and take over the lozenge dots.
+The upright styles are a serif roman of thick and thin strokes: wedge serifs,
+rounds that lean to the left, hard shoulders, stroke ends cut flat, lozenge
+dots. The italic styles write their lowercase with a broad pen, without loops.
 """

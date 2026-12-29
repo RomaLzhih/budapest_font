@@ -1,141 +1,135 @@
-"""Beitie figures 0-9: lozenge zero (default), slashed zero (zero.ss01), round-dot zero (zero.ss02)."""
+"""Beitie figures 0-9, and the zeros of ss01 (slashed) and ss02 (round dot)."""
 
 from __future__ import annotations
 
 import math
 
-from budapest.beitie.kit import ABOVE, LEFT, RIGHT, Bar, Proportions, beak, ctrl_for, wedge
+from budapest.beitie.kit import OVAL, Chisel
 from budapest.drawing import GlyphCanvas
+from budapest.edges import Cap, level_width
 from budapest.metrics import StyleConfig
 
 
 def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
-    p = Proportions(s)
-    stroke, arc = p.stroke, p.arc  # kit.stroke / kit.arc with this style's flare
-    v, h, hv = p.v, p.h, p.hv
-    cap = float(s.fig_height)
-    ov, cx, W = p.ov, p.cx, p.W
-    e, H, T = p.e, p.H, p.T
-    hb = p.hb
-    bold = s.is_bold
-    L, R = (72.0, W - 72.0) if not bold else (58.0, W - 58.0)
-    sl, sr = L + hv, R - hv
+    p = Chisel(s)
+    pick = p.pick
+    p.v, p.h = p.v * 1.02, p.h * 1.01
+    v, h, hv = p.v, p.h, p.v / 2
+    W, c, C, ov, b = p.W, p.c, float(s.fig_height), p.ov, p.bar_h
+    top, low = C + ov, -ov
+    L, R = pick(62.0, 52.0), W - pick(62.0, 52.0)
     G: dict[str, GlyphCanvas] = {}
-    sv2, sh2 = v * 0.97, h * 0.98
 
-    def zero_base():
-        z = GlyphCanvas(W)
-        z.ring(cx, cap * 0.5, (R - L) * 0.5 - 6, cap * 0.5 + ov, v, h, k=p.k)
-        return z
+    # 0: a lozenge in the middle, so it never passes for an O
+    for name in ("zero", "zero.ss01", "zero.ss02"):
+        g = p.canvas()
+        p.leaning(g, L, R, low, top, k=0.85)
+        if name == "zero":
+            g.diamond(c, C / 2, 46, pick(88, 92))
+        elif name == "zero.ss01":  # both ends of the slash lie inside the ring
+            x, y, w = L + v - pick(7, 22), pick(139, 133), p.h * pick(0.90, 0.80)
+            a = math.degrees(math.atan2(C - 2 * y, W - 2 * x))
+            p.trace(g, [(x, y, a, w), (W - x, C - y, a, w)])
+        else:
+            g.oval(c, C / 2, pick(46, 48), pick(52, 54))
+        G[name] = g
 
-    # 0 - tall lozenge inside (default)
-    g = zero_base()
-    g.diamond(cx, cap * 0.5, 48.0 if not bold else 54.0, 124.0 if not bold else 128.0)
-    G["zero"] = g
-
-    # zero.ss01 - slashed, slash kept inside the oval
-    g = zero_base()
-    rx0, ry0 = (R - L) * 0.5 - 6, cap * 0.5 + ov
-    ang = math.radians(55.0)
-    dx = (rx0 - v * 0.5) * math.cos(ang)
-    dy = (ry0 - h * 0.5) * math.sin(ang)
-    g.diag_bar(cx - dx, cap * 0.5 - dy, cx + dx, cap * 0.5 + dy, v * 0.62)
-    G["zero.ss01"] = g
-
-    # zero.ss02 - plain round dot
-    g = zero_base()
-    g.oval(cx, cap * 0.5, 52.0 if not bold else 60.0, 52.0 if not bold else 60.0)
-    G["zero.ss02"] = g
-
-    # 1 - chiselled nose + blade base
-    g = GlyphCanvas(W)
-    sx = cx + 18
-    g.rect(sx - hv, 0, sx + hv, cap)
-    g.polygon([(sx - hv + 2, cap), (sx - hv + 2, cap - 96), (sx - hv - 148, cap - 182), (sx - hv - 170, cap - 128)])
-    wedge(g, sx - hv, sx + hv, 0, 152, 136, p.bt, p.bt2, d=1)
+    g = p.canvas()
+    x, r = c + 14, pick(156.0, 134.0)
+    p.post(g, x - hv, x + hv, p.foot(x - hv, x + hv, 0, r, r, T=p.blade), [
+        (x + hv, C + 6), (x + hv - 30, C + 6), (x - hv - pick(122, 108), C - 104), (x - hv - pick(108, 94), C - pick(148, 156)), (x - hv, C - pick(112, 116)),
+    ])
     g.center_x_in_cell()
     G["one"] = g
 
-    # 2
-    g = GlyphCanvas(W)
-    yt = ctrl_for(cap - 180, cap - 202, cap + ov * 0.8 - sh2 * 0.5, "max")
-    stroke(g, [((sl + 8, cap - 180), (sl + 14, yt), (sr - 6, yt), (sr - 4, cap - 202)),
-               ((sr - 4, cap - 202), (sr - 4, cap - 348), (sl + 110, 186), (L + sv2 * 0.42, 0.0))],
-           sv2, sh2, ts=1.12, span=0.18, cuts=[ABOVE(0.0), RIGHT(L)])
-    g.rect(L, 0, R, hb)
-    beak(g, R, 0, hb, -1, 1, 60, hb + 44)
+    def base(g, x0, x1, reach, size):
+        """The level foot of 2, with a wedge standing on its right end."""
+        g.rect(x0, 0, x1, b)
+        g.polygon([(x1 - reach, 0), (x1 + 1, 0), (x1 + 9, size), (x1 + 9 - pick(15, 19), size), (x1 - reach, b * 0.6)])
+
+    g = p.canvas()
+    tip = p.beak("tl", L + 14, top, True, size=1.62, drop=36.0)
+    xr, y, foot = R - 10, C * 0.712, L + 2
+    p.band(
+        g,
+        [tip[0], (c + 2, top, 0), (xr, y + 6, -90), (foot + v * 1.40, b * 0.7, 221)],
+        [tip[1], (c - 14, top - h, 0), (xr - v * 1.02, y - 8, -90), (foot + 2, b * 0.7, 221)],
+        square=OVAL * 1.02,
+    )
+    base(g, foot, R - 6, pick(76, 66), pick(150, 158))
     G["two"] = g
 
-    # 3 - flat-topped engraver's three
-    g = GlyphCanvas(W)
-    tl, tr = L + 24, R - 22
-    g.rect(tl, cap - hb, tr, cap)
-    beak(g, tl, cap, hb, 1, -1, 58, hb + 42)
-    mid_y = cap * 0.575
-    dw = v * 0.92
-    Bar((tr - dw * 0.5, cap - hb * 0.35), (cx - 4, mid_y - sh2 * 0.5), dw).draw(g)
-    yb = ctrl_for(mid_y * 0.46, 134, -ov * 0.8 + sh2 * 0.5, "min")
-    stroke(g, [((cx - 44, mid_y - sh2 * 0.5), (cx + 40, mid_y - sh2 * 0.5), (sr, mid_y - 44), (sr, mid_y * 0.46)),
-               ((sr, mid_y * 0.46), (sr, yb), (sl + 50, yb), (sl + 2, 134))], sv2, sh2, te=1.12, span=0.18)
+    # 3: a flat roof, a diagonal that breaks back, and an open bowl
+    g = p.canvas()
+    x0, x1, y = L + 14, R - 14, C * 0.560
+    g.rect(x0, C - b, x1, C)
+    g.polygon([(x0 + pick(64, 56), C), (x0 + 1, C), (x0 - 7, C - pick(150, 158)), (x0 - 7 + pick(15, 19), C - pick(150, 158)), (x0 + pick(64, 56), C - b)])
+    t = p.tr * 1.02
+    w = level_width((x1, C - b), (c - 40, y), t)
+    foot = (c - pick(64, 62), y - 8)
+    g.polygon([(x1, C - b * 0.8), (x1 - w, C - b * 0.8), foot, (foot[0] + w * 0.92, foot[1])])
+    tip = p.beak("bl", L + 4, low, size=1.62, drop=34.0)
+    p.band(
+        g,
+        [(foot[0], y - 8 - 20, 26), (c + 18, y - 10 + h * 0.36, 0), (R, C * 0.268, -90), (c - 16, low, 180), tip[0]],
+        [(foot[0], y - 8 - 20 - h * 0.72, 26), (c + 2, y - 10 - h * 0.62, 0), (R - v * 1.02, C * 0.250, -90), (c - 28, low + h, 180), tip[1]],
+        square=OVAL * 1.02,
+    )
+    g.polygon([(foot[0], foot[1]), (foot[0] + w * 0.92, foot[1]), (foot[0] + w * 0.92, foot[1] - 24), (foot[0], y - 28 - h * 0.72)])
     G["three"] = g
 
-    # 4
-    g = GlyphCanvas(W)
-    sx4 = R - 98
-    bar_y = 222.0
-    dw = v * 0.86
-    g.rect(sx4 - hv, 0, sx4 + hv, cap)
-    g.rect(L - 8, bar_y - hb * 0.5, R + 8, bar_y + hb * 0.5)
-    Bar((sx4 - hv + dw * 0.5, cap), (L - 8 + dw * 0.5, bar_y), dw).draw(g)
-    wedge(g, sx4 - hv, sx4 + hv, 0, e, e, H, T, d=1)
+    g = p.canvas()
+    x, y = R - pick(98, 88) - v, pick(166.0, 152.0)
+    p.post(g, x, x + v, p.foot(x, x + v, 0, pick(66, 54), pick(66, 54)), [(x + v, C), (x, C)])
+    left, apex, t = L - 14, x + v * 0.60, p.tr * 1.04
+    w = level_width((left, y), (apex, C), t)
+    g.polygon([(left, y + b), (apex - w * 0.62, C), (apex + w * 0.38, C), (left + w * 1.02, y + b * 0.8), (left + w, y + b * 0.4), (left, y + b * 0.4)])
+    g.rect(left, y, R + 6, y + b)
+    g.polygon([(R + 6 - 34, y), (R + 6 - 34, y + b), (R + 6, y + b + pick(26, 20)), (R + 6, y - pick(26, 20))])
     G["four"] = g
 
-    # 5
-    g = GlyphCanvas(W)
-    fl = L + 28
-    g.rect(fl, cap - hb, R - 14, cap)
-    beak(g, R - 14, cap, hb, -1, -1, 58, hb + 42)
-    g.rect(fl, cap * 0.50 - sh2 * 0.36, fl + v * 0.92, cap)
-    yb = ctrl_for(228, 130, -ov * 0.8 + sh2 * 0.5, "min")
-    stroke(g, [((fl + v * 0.46, cap * 0.50), (cx - 10, cap * 0.585), (sr, cap * 0.555), (sr, 228)),
-               ((sr, 228), (sr, yb), (sl + 46, yb), (sl + 2, 130))], sv2, sh2, te=1.08, span=0.22)
+    g = p.canvas()
+    x, w, y, join = L + 26, p.tr * 1.02, C * 0.632, C * 0.402
+    bx = R - 18
+    roof = Cap((x, join), [
+        ("L", (x + 8, C)), ("L", (bx - pick(52, 46), C)), ("L", (bx - 4, C + pick(36, 32))), ("L", (bx + pick(20, 22), C + pick(36, 32))),
+        ("L", (bx + 4, C - b)), ("L", (x + w + 6, C - b)), ("L", (x + w * 0.98, y - 32)),
+    ])
+    tip = p.beak("bl", L + 6, low, size=1.62, drop=34.0)
+    p.band(
+        g,
+        [(*roof.end, 26), (c + 22, y, 0), (R, C * 0.310, -90), (c - 16, low, 180), tip[0]],
+        [(*roof.start, 42), (c + 4, y - h, 0), (R - v * 1.02, C * 0.290, -90), (c - 28, low + h, 180), tip[1]],
+        head=roof, square=OVAL * 1.02,
+    )
     G["five"] = g
 
-    # 6
-    g = GlyphCanvas(W)
-    bcy = 226.0
-    bry = 226.0 + ov
-    brx = (R - L) * 0.5
-    g.ring(cx, bcy, brx, bry, sv2, h * 0.97, k=p.k)
-    stroke(g, [((L + sv2 * 0.5, bcy), (L + sv2 * 0.5, 520), (cx - 12, cap + ov), (R - 52, cap - 30))],
-           sv2, h * 0.97, te=1.12, span=0.18)
+    g = p.canvas()
+    y = C * 0.612
+    p.leaning(g, L, R, low, y, k=0.95)
+    tip = p.beak("tr", R - 26, top + 2, size=1.30, drop=26.0, a=(20.0, 44.0))
+    p.band(
+        g,
+        [(L, y * 0.47, 90), (L, y * 0.47 + 22, 90), (c + 42, top + 2, 0), tip[0]],
+        [(L + v * 1.02, y * 0.47, 90), (L + v * 1.02, y * 0.47 + 46, 90), (c + 62, top + 2 - h, 0), tip[1]],
+        square=0.96,
+    )
     G["six"] = g
-
-    # 7
-    g = GlyphCanvas(W)
-    g.rect(L, cap - hb, R, cap)
-    beak(g, L, cap, hb, 1, -1, 58, hb + 44)
-    dw = v * 1.02
-    Bar((R - dw * 0.5, cap - hb * 0.4), (cx - 46, 0.0), dw).draw(g)
-    G["seven"] = g
-
-    # 8
-    g = GlyphCanvas(W)
-    split = cap * 0.53
-    urx = (R - L) * 0.44
-    ury = (cap - split) * 0.5 + h * 0.35 + ov * 0.5
-    g.ring(cx, (split + cap) * 0.5, urx, ury, v * 0.94, h * 0.94, k=p.k)
-    lrx = (R - L) * 0.50
-    lry = split * 0.5 + h * 0.35 + ov * 0.5
-    g.ring(cx, split * 0.5, lrx, lry, v * 0.96, h * 0.96, k=p.k)
-    G["eight"] = g
-
-    # 9
-    g = GlyphCanvas(W)
-    bcy = cap - 226.0
-    g.ring(cx, bcy, brx, bry, sv2, h * 0.97, k=p.k)
-    stroke(g, [((R - sv2 * 0.5, bcy), (R - sv2 * 0.5, cap - 520), (cx + 12, -ov), (L + 52, 30))],
-           sv2, h * 0.97, te=1.12, span=0.18)
+    g = g.copy()
+    g.rotate(180, c, C / 2)
     G["nine"] = g
 
+    g = p.canvas()
+    x0, x1, foot = L + 2, R + 2, c - 74
+    g.rect(x0, C - b, x1, C)
+    g.polygon([(x0 + pick(70, 62), C), (x0 + 1, C), (x0 - 7, C - pick(158, 164)), (x0 - 7 + pick(15, 19), C - pick(158, 164)), (x0 + pick(70, 62), C - b)])
+    w = level_width((x1 - 60, C - b), (foot, 0), p.tl)
+    g.polygon([(x1, C - b * 0.8), (x1 - w * 0.86, C - b * 0.8), (foot - w / 2, 0.0), (foot + w / 2 + 6, 0.0)])
+    G["seven"] = g
+
+    g = p.canvas()
+    waist = C * 0.538
+    p.leaning(g, L + 24, R - 24, waist - h * 0.46, top, v * 0.92, h * 0.94, 0.7)
+    p.leaning(g, L, R, low, waist + h * 0.46, v * 1.02, h, 0.85)
+    G["eight"] = g
     return G

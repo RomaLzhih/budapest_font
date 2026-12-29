@@ -1,11 +1,11 @@
 # Budapest Mono
 
-A monospaced coding typeface inspired by *The Grand Budapest Hotel* — pairing an **engraved upright** with a **fountain-pen cursive handwriting italic**, strict fixed-pitch metrics at `2000 UPM`, built-in **2:1 Chinese (CJK)** support, **10,380+ Nerd Font v3 icons**, and **35+ OpenType programming ligatures** all inside one unified family.
+A monospaced coding typeface inspired by *The Grand Budapest Hotel* — pairing an **engraved upright** with a **handwritten italic**, strict fixed-pitch metrics at `2000 UPM`, built-in **2:1 Chinese (CJK)** support, **10,380+ Nerd Font v3 icons**, and **35+ OpenType programming ligatures** all inside one unified family.
 
-The family has two members. They share the grid, the build, QA and the version number, and install side by side under different names:
+The family has two members with two characters. They share the grid, the build, QA and the version number, and install side by side under different names:
 
-- **Budapest Mono Plaque** (铭牌): an engraved calling card. Even strokes, squarish rounds, a needle-fine spur at every stroke end, square dots, fountain-pen cursive italic, Noto Sans CJK SC and AR PL UKai Chinese.
-- **Budapest Mono Beitie** (碑帖): carved roman, written italic. Wedge serifs, chisel-cut stroke ends and lozenge dots on a high-contrast upright, a cursive italic of its own, Source Han Serif SC and LXGW WenKai Chinese. See [Budapest Mono Beitie](#budapest-mono-beitie-碑帖).
+- **Budapest Mono Plaque** (铭牌): cut with a turning round bit, like the number plate on a hotel door. Even strokes with round ends, round dots, squarish rounds, no serifs, a handwriting italic with loops, Noto Sans CJK SC and AR PL UKai Chinese.
+- **Budapest Mono Beitie** (碑帖): cut with a chisel, like an inscription in stone. Thick and thin strokes, wedge serifs, rounds that lean to the left, lozenge dots, an italic written with a broad pen, Source Han Serif SC and LXGW WenKai Chinese. See [Budapest Mono Beitie](#budapest-mono-beitie-碑帖).
 
 ![Budapest Mono Plaque Overview](specimen/renders/specimen_overview.png)
 ![Budapest Mono Plaque Code & Terminal TUI](specimen/renders/specimen_code.png)
@@ -13,7 +13,7 @@ The family has two members. They share the grid, the build, QA and the version n
 
 ## Family Files
 
-Each member has 4 styles, and every style includes **English/Central European Latin + 21,890+ Chinese CJK (2:1) + 10,380+ Nerd Font v3 icons + Box Drawing + 35+ Ligatures** by default. **Budapest Mono Plaque** is the calling-card member (`Budapest Mono Plaque` in font menus). **Budapest Mono Beitie** is the carved-roman member, with Song (宋体) Chinese in the upright and Kaiti (楷体) Chinese in the italic (`Budapest Mono Beitie` in font menus):
+Each member has 4 styles, and every style includes **English/Central European Latin + 21,890+ Chinese CJK (2:1) + 10,380+ Nerd Font v3 icons + Box Drawing + 35+ Ligatures** by default. **Budapest Mono Plaque** is the round, even member (`Budapest Mono Plaque` in font menus). **Budapest Mono Beitie** is the one with wedges and contrast, with Song (宋体) Chinese in the upright and Kaiti (楷体) Chinese in the italic (`Budapest Mono Beitie` in font menus):
 
 | Style | Weight | Desktop / Terminal (`.ttf`) | Web Lite (`.woff2`) |
 |---|---|---|---|
@@ -28,10 +28,10 @@ Each member has 4 styles, and every style includes **English/Central European La
 
 ## Highlights
 
-- **Calling-Card Upright (Plaque):** Lettering as if cut into copper for a visiting card: strokes of almost even weight that hold up on standard 1x terminals and 4K/Retina displays, rounds that lean towards a square, needle-fine spurs, square dots, narrow letters widened to match the round ones (`i/l/r/t/f` with `a/g/e/o/n`), a one-story `g`, and unambiguous `0 / O / 1 / l / I`.
-- **True Cursive Handwriting Italic + Kaiti (`文鼎楷体`) Chinese:** Fountain-pen cursive English lowercase with looped ascenders, paired with handwritten Kaiti Chinese comments, while upright Regular & Bold use crisp **Noto Sans CJK SC** (`思源黑体`) strictly at **2:1** fullwidth (`2400` CJK = `2 × 1200` Latin).
+- **Round-Bit Upright (Plaque):** Letters as a machine cuts them into a number plate: strokes of almost even weight that hold up on standard 1x terminals and 4K/Retina displays, round ends and dots, rounds that lean towards a square, narrow letters widened to match the round ones (`i/l/r/t/f` with `a/g/e/o/n`), a one-story `g`, and unambiguous `0 / O / 1 / l / I`.
+- **True Cursive Handwriting Italic + Kaiti (`文鼎楷体`) Chinese:** Cursive English lowercase with looped ascenders, paired with handwritten Kaiti Chinese comments, while upright Regular & Bold use crisp **Noto Sans CJK SC** (`思源黑体`) strictly at **2:1** fullwidth (`2400` CJK = `2 × 1200` Latin).
 - **Full Nerd Font v3 Built-In:** 10,380+ official Nerd Font icons (Devicons, Seti-UI, Font Awesome, Codicons, Octicons, Material Design Icons in supplementary plane, Powerline Extra, Weather, IEC Power) centered cleanly inside one cell.
-- **HiDPI-Ready Smooth Curves:** Compiled at `2000 UPM` using analytical elliptical arcs, inner-bend bowtie cleanup, Philip Schneider least-squares cubic fitting, tight `Cu2Qu` (`max_err=0.45`), and TrueType `gasp` symmetric smoothing.
+- **HiDPI-Ready Smooth Curves:** Compiled at `2000 UPM`. Letters are drawn from the two edges of every stroke, one cubic from node to node, so curves have few points and no facets; tight `Cu2Qu` (`max_err=0.45`) and TrueType `gasp` symmetric smoothing do the rest.
 - **Strict Fixed-Pitch Programming Ligatures (`calt`):**
   `->`, `<-`, `<->`, `=>`, `<=`, `<=>`, `-->`, `<--`, `==>`, `<==`, `~>`, `==`, `===`, `!=`, `!==`, `>=`, `<>`, `|>`, `<|`, `>>`, `<<`, `:=`, `::`, `:::`, `&&`, `||`, `??`, `?.`, `++`, `--`, `**`, `//`, `/*`, `*/`, `<!--`, `..`, `...`, `..=`. Longer runs of one sign (`---`, `///`, `=======`) stay as typed.
 - **OpenType Stylistic Sets:**
@@ -47,13 +47,14 @@ Each member has 4 styles, and every style includes **English/Central European La
 
 **Signature forms**
 
-- Triangular wedge serifs with flat feet, chisel-cut flat stroke ends, thick verticals against thin horizontals (`96 / 76` in Regular, where Plaque has `92 / 84`).
+- Triangular wedge serifs with flat feet, chisel-cut flat stroke ends, thick verticals against thin horizontals (`100 / 76` in Regular, where Plaque has `92 / 84`).
+- Rounds that lean to the left, as a brush or a broad pen writes them, and hard shoulders where a stroke turns down.
 - Lozenge dots everywhere: `i j . , : ; ! ?`, the diaeresis and the dot accent.
-- `l` with a right tail and a blade flag, `1` with a nose and a blade base, `I` with blades at top and bottom, so `I l 1 |` never blur together.
-- `t` with a slanted cut top, `y` with a straight tail and a flat foot, a two-story `a`, and a two-story spectacle `g` with a flat blade ear.
-- `0` with a lozenge core, a flat-topped `3`, beaked arm ends on `2 7 E F L T Z`, a blade tail on `Q`, straight legs with wedge feet on `K` and `R`.
-- Upright punctuation is cut, not rounded: sharp mitred `< > ^`, a six-cut `*`, wedge quotes, and sharp heads on the ligature arrows.
-- The italic keeps the fountain-pen cursive of the family's first design, with lozenge dots; the ascender loops of `b h k l` are straightened into an entry beak and a straight stem. Italic punctuation stays round.
+- `l` with a flag and a tail to the right, `1` with a nose and a wedge foot, `I` with wedges at top and bottom, so `I l 1 |` never blur together.
+- `t` with a slanted cut top, `y` with a straight tail and a flat foot, a two-story `a`, and a two-story spectacle `g` with a wedge for an ear.
+- `0` with a lozenge core, a flat-topped `3`, beaked arm ends on `2 5 7 E F L T Z`, a blade tail on `Q`, and legs on `K` and `R` that swell and run out to the right like a brush stroke.
+- Punctuation is cut, in the italic too: sharp mitred `< > ^`, a six-cut `*`, wedge quotes, and sharp heads on the ligature arrows.
+- The italic lowercase is a chancery hand: slanting flags, thin upstrokes, and heavy downstrokes that leave in a point. Nothing loops; the loops belong to Plaque.
 - Box-drawing strokes reach 20 design units past the cell edge, so neighbouring cells overlap and no hairline gaps show between them.
 
 **Stylistic sets.** The feature tags are shared; what they switch to depends on the member.
@@ -65,7 +66,7 @@ Each member has 4 styles, and every style includes **English/Central European La
 | `ss02` | Art Deco diamond zero | round-dot zero |
 | `ss03` | two-story `g` (default: single-story) | single-story `g` (default: two-story) |
 
-**Made for high-DPI screens.** The wedge serifs and the thin horizontals (79% of the stems in Regular, 67% in Bold) are drawn for displays at 150% scaling or more, such as a 4K panel at 175%. At 100% scaling and 12–13 px the horizontals fall under one pixel and turn grey; **Budapest Mono Plaque** is the better choice there.
+**Made for high-DPI screens.** The wedge serifs and the thin horizontals (76% of the stems in Regular, 65% in Bold) are drawn for displays at 150% scaling or more, such as a 4K panel at 175%. At 100% scaling and 12–13 px the horizontals fall under one pixel and turn grey; **Budapest Mono Plaque** is the better choice there.
 
 **Chinese pairing** (strict 2:1, like Plaque):
 
@@ -87,7 +88,7 @@ VS Code (`settings.json`):
 }
 ```
 
-Open [specimen/beitie.html](specimen/beitie.html) in a browser for the full specimen page, with the family's first design alongside.
+Open [specimen/beitie.html](specimen/beitie.html) in a browser for the full specimen page, with the family's first design and today's Plaque alongside.
 
 ## Installation
 

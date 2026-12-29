@@ -1,8 +1,10 @@
-"""ASCII punctuation, brackets, quotes, and coding operators for Budapest Mono."""
+"""The ASCII punctuation both members start from.
+
+Each member draws $ % * < > ? @ ^ { } ~ itself, and redraws what else needs a
+shape of its own, in its punctuation.py.
+"""
 
 from __future__ import annotations
-
-import math
 
 from budapest.drawing import GlyphCanvas
 from budapest.metrics import StyleConfig
@@ -13,7 +15,6 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     v = s.v_stem
     h = s.h_stem
     cap = float(s.cap_height)
-    xh = float(s.x_height)
     ov = float(s.overshoot)
     L = s.left
     R = s.right
@@ -22,7 +23,7 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     dot_r = 64.0 if not s.is_bold else 76.0
     dot_y = 66.0 if not s.is_bold else 76.0
     bar_t = h * 0.95
-    k = s.advance / 600.0  # .notdef and @ are drawn for a 600 cell
+    k = s.advance / 600.0  # .notdef is drawn for a 600 cell
 
     # .notdef — crisp Art Deco framed diamond
     g = GlyphCanvas(s.advance)
@@ -61,27 +62,6 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g.rect(L - 8, 468 - hh * 0.5, R + 8, 468 + hh * 0.5)
     g.rect(L - 8, 226 - hh * 0.5, R + 8, 226 + hh * 0.5)
     glyphs["numbersign"] = g
-
-    # $ (dollar) — S with crisp vertical bar extending above & below
-    g = GlyphCanvas(s.advance)
-    g.stroke_cubic_chain(
-        [
-            ((R - 20, cap - 110), (R - 58, cap - 10), (L + 16, cap - 10), (L + 18, cap - 178)),
-            ((L + 18, cap - 178), (L + 20, cap * 0.51), (R - 14, cap * 0.53), (R - 12, 186)),
-            ((R - 12, 186), (R - 10, 14), (L + 54, 14), (L + 12, 110)),
-        ],
-        v * 0.90, h * 0.94, start_cap="soft", end_cap="soft",
-    )
-    g.rect(cx - h * 0.46, -90, cx + h * 0.46, cap + 90)
-    glyphs["dollar"] = g
-
-    # % (percent)
-    g = GlyphCanvas(s.advance)
-    g.diag_bar(L + 54, 0, R - 54, cap, h * 1.05)
-    pr = 98.0 if not s.is_bold else 108.0
-    g.ring(L + pr, cap - pr, pr, pr * 1.08, v * 0.68, h * 0.85, k=0.57)
-    g.ring(R - pr, pr, pr, pr * 1.08, v * 0.68, h * 0.85, k=0.57)
-    glyphs["percent"] = g
 
     # & (ampersand) — classic Viennese humanist ampersand (split cleanly across top loop, zero self-intersection)
     g = GlyphCanvas(s.advance)
@@ -125,17 +105,6 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
         v * 0.84, h * 0.92, start_cap="soft", end_cap="soft",
     )
     glyphs["parenright"] = g
-
-    # * (asterisk) — 6-pointed crisp Viennese star
-    g = GlyphCanvas(s.advance)
-    acy = 555.0
-    ar = 158.0
-    aw = h * 0.86
-    for deg in (0, 60, 120):
-        rad = math.radians(deg + 90)
-        dx, dy = math.cos(rad) * ar, math.sin(rad) * ar
-        g.capsule((cx - dx, acy - dy), (cx + dx, acy + dy), aw, cap="soft")
-    glyphs["asterisk"] = g
 
     # + (plus)
     g = GlyphCanvas(s.advance)
@@ -184,54 +153,11 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     )
     glyphs["semicolon"] = g
 
-    # < (less)
-    g = GlyphCanvas(s.advance)
-    g.capsule((R - 28, om + 205), (L + 28, om), bar_t * 1.05, cap="soft")
-    g.capsule((R - 28, om - 205), (L + 28, om), bar_t * 1.05, cap="soft")
-    glyphs["less"] = g
-
     # = (equal)
     g = GlyphCanvas(s.advance)
     g.rect(L + 8, om + 86 - bar_t * 0.5, R - 8, om + 86 + bar_t * 0.5)
     g.rect(L + 8, om - 86 - bar_t * 0.5, R - 8, om - 86 + bar_t * 0.5)
     glyphs["equal"] = g
-
-    # > (greater)
-    g = GlyphCanvas(s.advance)
-    g.capsule((L + 28, om + 205), (R - 28, om), bar_t * 1.05, cap="soft")
-    g.capsule((L + 28, om - 205), (R - 28, om), bar_t * 1.05, cap="soft")
-    glyphs["greater"] = g
-
-    # ? (question)
-    g = GlyphCanvas(s.advance)
-    g.stroke_cubic_chain(
-        [
-            ((L + 38, cap - 145), (L + 52, cap + ov), (R - 22, cap + ov), (R - 22, cap - 165)),
-            ((R - 22, cap - 165), (R - 22, 415), (cx, 395), (cx, 250)),
-        ],
-        v * 0.90, h * 0.95, start_cap="soft", end_cap="butt",
-    )
-    g.dot_oval(cx, dot_y, r=dot_r)
-    glyphs["question"] = g
-
-    # @ (at) — crisp readable coding @ with generous inner 'a'
-    g = GlyphCanvas(s.advance)
-    acy = 335.0
-    # Outer C-like spiral wrapping around inner 'a'
-    g.stroke_cubic_chain(
-        [
-            ((cx + 150 * k, 20), (cx - 10 * k, -48), (44 * k, 70), (44 * k, acy)),
-            ((44 * k, acy), (44 * k, 625), (175 * k, 725), (320 * k, 725)),
-            ((320 * k, 725), (495 * k, 725), (558 * k, 570), (558 * k, 340)),
-            ((558 * k, 340), (558 * k, 175), (485 * k, 115), (432 * k, 130)),
-            ((432 * k, 130), (398 * k, 140), (388 * k, 195), (402 * k, 315)),
-        ],
-        v * 0.64, h * 0.78, start_cap="soft", end_cap="butt",
-    )
-    # Inner 'a' bowl
-    g.ring(286 * k, 338, 116 * k, 138, v * 0.66, h * 0.78, k=0.57)
-    g.rect(368 * k, 195, 368 * k + v * 0.64, 476)
-    glyphs["at"] = g
 
     # [ (bracketleft)
     g = GlyphCanvas(s.advance)
@@ -254,12 +180,6 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g.rect(L + 20, -135, cx + 82, -135 + h)
     glyphs["bracketright"] = g
 
-    # ^ (asciicircum)
-    g = GlyphCanvas(s.advance)
-    g.capsule((L + 28, 495), (cx, 745), bar_t * 1.05, cap="soft")
-    g.capsule((R - 28, 495), (cx, 745), bar_t * 1.05, cap="soft")
-    glyphs["asciicircum"] = g
-
     # _ (underscore)
     g = GlyphCanvas(s.advance)
     g.rect(24, -148, s.advance - 24, -148 + h)
@@ -270,58 +190,10 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g.polygon([(cx - 104, 748), (cx - 16, 748), (cx + 86, 580), (cx + 26, 580)])
     glyphs["grave"] = g
 
-    # { (braceleft) — unmistakable Viennese architectural curly brace
-    g = GlyphCanvas(s.advance)
-    mx = cx + 20
-    g.stroke_cubic_chain(
-        [
-            ((R - 14, 765), (cx - 14, 765), (mx - 66, 712), (mx - 66, 565)),
-            ((mx - 66, 565), (mx - 66, 410), (mx - 66, 355), (L + 8, 315)),
-        ],
-        v * 0.82, h * 0.90, start_cap="soft", end_cap="soft",
-    )
-    g.stroke_cubic_chain(
-        [
-            ((L + 8, 315), (mx - 66, 275), (mx - 66, 220), (mx - 66, 65)),
-            ((mx - 66, 65), (mx - 66, -82), (cx - 14, -135), (R - 14, -135)),
-        ],
-        v * 0.82, h * 0.90, start_cap="soft", end_cap="soft",
-    )
-    glyphs["braceleft"] = g
-
     # | (bar)
     g = GlyphCanvas(s.advance)
     g.rect(cx - v * 0.42, -165, cx + v * 0.42, 795)
     glyphs["bar"] = g
-
-    # } (braceright)
-    g = GlyphCanvas(s.advance)
-    mx = cx - 20
-    g.stroke_cubic_chain(
-        [
-            ((L + 14, 765), (cx + 14, 765), (mx + 66, 712), (mx + 66, 565)),
-            ((mx + 66, 565), (mx + 66, 410), (mx + 66, 355), (R - 8, 315)),
-        ],
-        v * 0.82, h * 0.90, start_cap="soft", end_cap="soft",
-    )
-    g.stroke_cubic_chain(
-        [
-            ((R - 8, 315), (mx + 66, 275), (mx + 66, 220), (mx + 66, 65)),
-            ((mx + 66, 65), (mx + 66, -82), (cx + 14, -135), (L + 14, -135)),
-        ],
-        v * 0.82, h * 0.90, start_cap="soft", end_cap="soft",
-    )
-    glyphs["braceright"] = g
-
-    # ~ (asciitilde)
-    g = GlyphCanvas(s.advance)
-    g.stroke_cubic_chain(
-        [
-            ((L - 8, om - 36), (L + 90, om + 120), (R - 90, om - 120), (R + 8, om + 36)),
-        ],
-        v * 0.84, h * 1.02, start_cap="soft", end_cap="soft",
-    )
-    glyphs["asciitilde"] = g
 
     return glyphs
 
@@ -344,7 +216,3 @@ def slant_punctuation(glyphs: dict[str, GlyphCanvas], s: StyleConfig) -> dict[st
             ang = s.italic_angle * (0.55 if "paren" in name or "bracket" in name or "brace" in name else 0.90)
             glyphs[name].shear(ang, pivot_y=pivot_y)
     return glyphs
-
-
-def build_italic_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
-    return slant_punctuation(build_punctuation(s), s)

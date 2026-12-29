@@ -1,100 +1,174 @@
-"""Beitie italic: the original's cursive skeleton, with the looped ascenders straightened.
+"""Beitie italic: the carved capitals and figures slanted, and a lowercase written with a broad pen.
 
-Lowercase is the original cursive a-z, except b, h, k and l: their looped
-ascenders become a short entry beak and a straight stem, so `l` stops reading
-as `(` and `b` as `6` at coding sizes. Capitals and figures are the Beitie
-upright forms, slanted and recentred exactly as the original does with its own.
-Dots turn into lozenges through the pen style (CARVED_ITALIC), not here.
+Nothing loops here. A stem starts with a slanting flag, as a brush sets down,
+and leaves in a point. The way up is thin and leaves the stem early; the way
+down is heavy, with an angular shoulder. Dots are lozenges. The skeleton of the
+letters is glyphs/cursive.py.
 """
 
 from __future__ import annotations
 
+import math
+
 from budapest.beitie.digits import build_digits
+from budapest.beitie.kit import Chisel
 from budapest.beitie.uppercase import build_uppercase
+from budapest.clipping import ABOVE
 from budapest.drawing import GlyphCanvas
-from budapest.glyphs.italic_lower import build_italic_lowercase as _cursive_lowercase
+from budapest.edges import Cap, root
+from budapest.glyphs.cursive import Hand, build_lowercase, slanted
 from budapest.metrics import StyleConfig
 
 
-def _cstroke(g: GlyphCanvas, s: StyleConfig, pts, ts=0.72, te=0.72, tension=0.52, weight_scale=1.0) -> None:
-    g.stroke_catmull(
-        pts,
-        v_stem=s.v_stem * weight_scale,
-        nib_angle_deg=s.nib_angle_deg,
-        thin_stem=s.thin_stem * weight_scale,
-        start_cap="round",
-        end_cap="round",
-        taper_start=ts,
-        taper_end=te,
-        tension=tension,
-        samples_per_seg=32,
-    )
-
-
-def _straight_ascenders(s: StyleConfig) -> dict[str, GlyphCanvas]:
-    out: dict[str, GlyphCanvas] = {}
-
-    # l - clean entry beak meeting a straight slanted stem and exit tail
-    g = GlyphCanvas(s.advance)
-    _cstroke(g, s, [(238, 706), (312, 766), (366, 774)], ts=0.62, te=0.82)
-    _cstroke(g, s, [(366, 774), (308, 440), (262, 205),
-                    (240, 56), (308, 10), (462, 90)], ts=0.82, te=0.62)
-    out["l"] = g
-
-    # b - clean entry beak, straight stem + lower curve, and overlapping upper bowl (zero self-intersection)
-    g = GlyphCanvas(s.advance)
-    _cstroke(g, s, [(130, 710), (196, 768), (238, 774)], ts=0.62, te=0.82)
-    _cstroke(g, s, [(238, 774), (188, 520), (144, 290), (112, 100), (212, 6),
-                    (376, 78), (455, 255)], ts=0.82, te=0.75)
-    _cstroke(g, s, [(376, 78), (455, 255), (426, 445), (308, 518), (170, 424)], ts=0.75, te=0.72)
-    out["b"] = g
-
-    # h - clean entry beak + straight stem; arch unchanged
-    g = GlyphCanvas(s.advance)
-    _cstroke(g, s, [(126, 710), (192, 768), (234, 774)], ts=0.62, te=0.82)
-    _cstroke(g, s, [(234, 774), (190, 540), (138, 318), (94, 16)], ts=0.82, te=0.82)
-    _cstroke(g, s, [(144, 290), (256, 495), (382, 526), (422, 410), (366, 118),
-                    (396, 14), (524, 84)], ts=0.65, te=0.62)
-    out["h"] = g
-
-    # k - clean entry beak + straight stem; ribbon knot split cleanly at the waist
-    g = GlyphCanvas(s.advance)
-    _cstroke(g, s, [(120, 710), (186, 768), (228, 774)], ts=0.62, te=0.82)
-    _cstroke(g, s, [(228, 774), (184, 540), (132, 318), (88, 16)], ts=0.82, te=0.82)
-    _cstroke(g, s, [(146, 265), (292, 488), (432, 524), (470, 435), (370, 310),
-                    (235, 255)], ts=0.68, te=0.82)
-    _cstroke(g, s, [(235, 255), (345, 165), (410, 22), (522, 86)], ts=0.82, te=0.62)
-    out["k"] = g
-
-    return out
-
-
-def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
-    glyphs = _cursive_lowercase(s)
-    glyphs.update(_straight_ascenders(s))
-    return glyphs
-
-
 def build_italic_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
-    glyphs = build_uppercase(s)
-    pivot_y = s.cap_height * 0.45
-    for g in glyphs.values():
-        g.shear(s.italic_angle, pivot_y=pivot_y)
-        # Keep the optical centre inside the cell so slanted caps never clip
-        b = g.bounds()
-        if b:
-            cur_cx = (b[0] + b[2]) * 0.5
-            g.translate((s.cx + 10.0) - cur_cx, 0.0)
-    return glyphs
+    return slanted(build_uppercase(s), s, s.cap_height, 10.0)
 
 
 def build_italic_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
-    glyphs = build_digits(s)
-    pivot_y = s.fig_height * 0.45
-    for g in glyphs.values():
-        g.shear(s.italic_angle, pivot_y=pivot_y)
-        b = g.bounds()
-        if b:
-            cur_cx = (b[0] + b[2]) * 0.5
-            g.translate((s.cx + 6.0) - cur_cx, 0.0)
-    return glyphs
+    return slanted(build_digits(s), s, s.fig_height, 6.0)
+
+
+def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
+    return build_lowercase(Reed(s))
+
+
+class Reed(Hand):
+    """The hand of Beitie: a broad pen, so what goes up is thin and what comes down is heavy."""
+
+    square = 1.12
+    W_THIN = (0.98, 1.0)
+    L_LEFT = 90.0
+
+    def __init__(self, s: StyleConfig):
+        super().__init__(s)
+        self.up = s.thin_stem * self.pick(1.14, 1.08)
+        self.L, self.R = self.pick(88.0, 77.0), self.pick(504.0, 514.0)
+        self.tool = Chisel(s)
+
+    # ---- heads and feet ------------------------------------------------
+
+    def _head(self, xl, y, v, reach, lean=0.0) -> Cap:
+        """A flag: the pen comes down at a slant on the left and pulls away into the stem."""
+        t, fall = self.up * 0.62, 0.40
+        tip = (xl - reach, y + 8 - fall * (reach + v) * 0.92)
+        low = y - tip[1] + t + reach * 0.62 + 6 * v / self.v
+        return Cap.around([(xl + v, y + 8), tip, (tip[0] + 3, tip[1] - t), (xl + lean * low, y - low)])
+
+    def entry(self, xl, v=None, reach=73.0, lean=0.0) -> Cap:
+        return self._head(xl, self.xh, self.v if v is None else v, reach * 0.84, lean)
+
+    def loop(self, g, xl, alone=False) -> Cap:
+        return self._head(xl, self.asc, self.v, self.pick(88.0, 76.0) if alone else self.pick(62.0, 52.0))
+
+    def post(self, g, xl, head, v=None, y0=0.0, foot=None) -> None:
+        """A stem on the slanting cut a broad pen leaves."""
+        v = self.v if v is None else v
+        super().post(g, xl, head, v, y0, Cap.around([(xl, y0 - 4), (xl + v, y0 + v * 0.26)]))
+
+    def dot(self, g, x) -> None:
+        g.diamond(x, self.pick(694.0, 704.0), *self.tool.dot)
+
+    def _flick(self, xl, v, reach, base=0.0) -> tuple[list, list]:
+        """Left and right edge of a foot that turns sharply and leaves in a point."""
+        h, xr, y, low = self.h, xl + v, base + 118.0, base + self.low
+        tip = (xr + reach * 1.02, base + self.pick(74.0, 78.0))
+        near, far = (xr + min(20.0, reach * 0.22), low + h * 0.86), (tip[0] - 10, tip[1] + self.up * 0.40)
+        rise = math.degrees(math.atan2(far[1] - near[1], far[0] - near[0]))
+        a = min(16.0, max(3.0, 2 * rise - 47))  # a long tail (i l t) starts out level, so that it bends all the way
+        return (
+            [(xl, y, -90), (xl + v * 0.80, low, 0, 1.12), (*tip, 47)],
+            [(xr, y - 22, -90), (*near, a), (*far, min(47.0, 2 * rise - a))],
+        )
+
+    def flick(self, g, xl, head, y1=0.0, reach=95.0, base=0.0) -> None:
+        if y1 >= self.asc - 1:  # d
+            head = self.loop(g, xl)
+        elif y1 > self.xh + 60:  # t: one slanting cut
+            head = Cap.around([(xl + self.v, y1 + 16), (xl, y1 - 26)])
+        left, right = self._flick(xl, self.v, reach, base)
+        self.band(g, [(xl, y1, -90), *left], [(xl + self.v, y1, -90), *right], square=1.04, head=head)
+
+    def sweep(self, g, xr, head, reach) -> None:
+        """A stem that runs below the line and swings to the left, where it ends in a slanting cut."""
+        low, x, y1 = self.desc - 8, xr - self.v, self.xh
+        a, b = (xr - reach, low + self.pick(40, 46), 158), (xr - reach + 12, low + self.pick(40, 46) + self.h * 1.06, 150)
+        self.band(
+            g,
+            [(xr, y1, -90), (xr, low + 226, -90), (xr - reach * 0.52, low, 180), a],
+            [(x, y1, -90), (x, low + 214, -90), (xr - reach * 0.57, low + self.h * 0.86, 180), b],
+            head=head, square=1.02,
+        )
+
+    # ---- arches and bowls ----------------------------------------------
+
+    def leave(self, xs, yo, t, a=58.0) -> tuple[list, list]:
+        """The two edges run side by side: a stroke of the same thin width all the way up."""
+        low = yo - t / math.cos(math.radians(a))
+        return [root((xs, yo, a)), (xs, yo, a)], [root((xs, low, a + 2), depth=24.0), (xs, low, a + 2)]
+
+    def spring(self, g, xs, xr, v=None, h=None, t=None, branch=132.0, reach=0.0, foot=None, turned=False) -> None:
+        """An arch that leaves its stem low down, thin, and turns hard at the shoulder."""
+        v, h, t = self.v if v is None else v, self.h * 0.96 if h is None else h, self.up if t is None else t
+        w, xh, pick = xr - xs, self.xh, self.pick
+        narrow = branch < 100  # m
+        if narrow:
+            t *= pick(1.18, 1.26)
+        h *= 1.12
+        xi = xs + (w - v) * pick(0.86, 0.94)  # the top of the counter lies far to the right
+        xt = xi - v * pick(0.12, 0.24)
+        yo = xh - branch * (1.30 if narrow else 1.56)
+        up, low = self.leave(xs, yo, t, min(max(58.0, math.degrees(math.atan2(self.top - yo, xt - xs)) + 11), 66.0))
+        up[1] = (*up[1], 1.04)
+        one = [*up, (xt, self.top, 0, 1.20), (xr, xh - 150, -90)]
+        two = [*low, (xi, self.top - h, 0, 0.96), (xr - v, xh - 196, -90)]
+        left, right = self._flick(xr - v, v, reach) if reach else ([(xr - v, -4, -90)], [(xr, v * 0.26, -90)])
+        one, two = one + right, two + left
+        if turned:
+            one, two = ([(xs + xr - n[0], xh - n[1], None if n[2] is None else n[2] + 180, *n[3:]) for n in nodes] for nodes in (one, two))
+        self.band(g, one, two, fit=[(1, 1, t * 1.02)], foot=foot, square=1.04)
+
+    def pod(self, g, xl, xs) -> None:
+        """Heavy on the left, pointed below, where a thin stroke goes back up into the stem."""
+        v, h, t, xh = self.v, self.h, self.up, self.xh
+        w, m = xs - xl, xh * 0.46
+        rise = (xs, 196, 56)
+        one = [(xs + 40, xh, 180), (xl + w * 0.66, xh, 180), (xl, m - 6, -90), (xl + w * 0.34, self.low, 0), rise, root(rise, 1)]
+        two = [
+            (xs + 40, xh - h, 180), (xl + w * 0.70, xh - h, 180), (xl + v * 1.02, m, -90),
+            (xl + w * self.pick(0.42, 0.48), self.low + h * 0.92, 8), (xs, 196 + t * 2.4, 74), (xs + 40, 196 + t * 2.4, None),
+        ]
+        self.band(g, one, two, square=1.02)
+
+    def ring(self, g, xl, xr, y0, y1) -> None:
+        self.tool.leaning(g, xl, xr, y0, y1, k=0.9, square=1.02)
+
+    def cup(self, g, xl, points, xr, thick, thin, flat, reach=73.0) -> None:
+        xs, ys, w, lean = self.zigzag_nodes(xl, points, thick, flat)
+        end, xh = points[-1] + flat / 2, self.xh
+        self.zigzag(g, xs + [end], ys + [0.0], [thick, thin] * (len(points) - 1) + [thick], flat, head=self.entry(xl, w, reach, lean))
+        # the last stroke grows out of the foot, which is w wide, and stays inside it on the left
+        y = xh - 104.0
+        a = math.degrees(math.atan2(y, xr - thin - end)) - 5
+        slope = math.radians(a)
+        foot = max(end - thin * 0.62, end - w + 1 + thin / 2 / math.sin(slope) - 8 / math.tan(slope))
+        self.trace(g, [
+            (foot, -8, a, thin), (xr - thin * 0.54, y, 87, thin * 1.06), (xr - thin * 1.02, xh - thin * 0.20, 138, thin * 0.86),
+        ], square=0.96, clip=[ABOVE(0.0)])
+
+    # ---- where a stroke thins out: the pen is lifted, and the cut stands upright
+
+    def tail(self, x, y, a):
+        return (x, y, a), (x, y + self.up * 0.80, a + 2)
+
+    def tip(self, x, y, a, k, start=False):
+        return (x, y, a, self.up * k), True
+
+    def end(self, where, x, y, start, scale=1.0):
+        """An arm swells towards its end and is cut at a slant."""
+        half = self.h * 0.60 * scale
+        up, right = where[0] == "t", where[1] == "r"
+        nodes = ((half, -24.0, 0.0), (-half, -44.0, 9.0)) if up else ((-half, 24.0, 0.0), (half, 44.0, 9.0))
+        out = []
+        for dy, a, dx in nodes:
+            out.append((x - dx if right else x + dx, y + dy, (a if right else 180 - a) + (180 if start else 0)))
+        return out[0], out[1]

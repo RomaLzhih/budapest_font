@@ -699,7 +699,7 @@ def _build_beitie_variant(
             print(f"       donor kaiti : {_describe_donor(kai_path)}")
         cjk_count = inject_cjk_beitie(font, s, song_path, kai_path)
 
-    desc_parts = ["Budapest Mono Beitie: carved-roman coding font with written cursive italic"]
+    desc_parts = ["Budapest Mono Beitie: coding font cut with a chisel, with written chancery italic"]
     if include_cjk:
         desc_parts.append("2:1 Chinese CJK (Source Han Serif SC + LXGW WenKai italic)")
     if include_nf:
@@ -762,7 +762,7 @@ def build_variant(
 
     fam = family_name or s.family_name
     ps_prefix = ps_prefix or s.postscript_name.rsplit("-", 1)[0]
-    desc_parts = ["Budapest Mono Plaque: coding font engraved like a calling card, with cursive italic"]
+    desc_parts = ["Budapest Mono Plaque: coding font cut with a round bit, with looped handwriting italic"]
     if include_cjk:
         desc_parts.append("2:1 Chinese CJK (Noto Sans CJK SC + AR PL UKai italic)")
     if include_nf:

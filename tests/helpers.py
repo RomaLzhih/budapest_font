@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import subprocess
 import sys
@@ -122,6 +123,62 @@ def width(font, ch: str) -> float:
     return (glyph.xMax - glyph.xMin) / 2
 
 
+def contours(font, name: str) -> list[tuple[list, list]]:
+    """[(points, on-curve flags)] of a glyph."""
+    coords, ends, flags = font["glyf"][name].getCoordinates(font["glyf"])
+    starts = [0] + [e + 1 for e in ends[:-1]]
+    return [(list(coords[a:e + 1]), [flags[k] & 1 for k in range(a, e + 1)]) for a, e in zip(starts, ends)]
+
+
+def counters(path: Path, ch: str, px: int = 200) -> list[float]:
+    """Height of the middle of every white area a character encloses, in design units."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFont
+
+    base = px * 11 // 10
+    im = Image.new("L", (px, px * 3 // 2), 0)
+    ImageDraw.Draw(im).text((px // 5, base), ch, font=ImageFont.truetype(str(path), px), fill=255, anchor="ls")
+    im = im.point(lambda v: 255 * (v > 127))
+    ImageDraw.floodfill(im, (0, 0), 255)  # the white around the character
+    found = []
+    while (white := im.tobytes().find(0)) >= 0:
+        before = im.copy()
+        ImageDraw.floodfill(im, (white % px, white // px), 255)
+        _, y0, _, y1 = ImageChops.difference(im, before).getbbox()
+        found.append((base - (y0 + y1) / 2) / px * 1000)
+    return found
+
+
+# Where to measure a level stroke: how far into the character (share of its width), and which stroke from the top.
+_LEVEL_STROKES = {
+    "e": (0.55, 1), "z": (0.45, 0), "n": (0.55, 0), "m": (0.33, 0), "o": (0.50, 0), "s": (0.50, 0),
+    "A": (0.50, 1), "E": (0.55, 0), "F": (0.55, 0), "H": (0.50, 0), "L": (0.60, 0), "T": (0.20, 0), "Z": (0.40, 0),
+    "2": (0.60, -1), "4": (0.35, 1), "5": (0.60, 0), "7": (0.40, 0),
+}
+
+
+def level_strokes(path: Path) -> dict[str, float]:
+    """Thickness of one level stroke of many characters, in design units, measured on renderings of 1000 px per em."""
+    from fontTools.ttLib import TTFont
+    from PIL import Image, ImageDraw, ImageFont
+
+    font = ImageFont.truetype(str(path), 1000)
+    slant = -math.tan(math.radians(TTFont(path, lazy=True)["post"].italicAngle))
+    out = {}
+    for ch, (share, which) in _LEVEL_STROKES.items():
+        im = Image.new("L", (900, 1300), 0)
+        ImageDraw.Draw(im).text((150, 950), ch, font=font, fill=255, anchor="ls")
+        im = im.transform(im.size, Image.AFFINE, (1, -slant, slant * 950, 0, 1, 0), Image.BILINEAR)  # stand it up
+        x0, _, x1, _ = im.getbbox()
+        runs = []
+        for d in range(-4, 5):  # the median of nine columns: a joint nearby does not count
+            x = int(x0 + (share + d * 0.012) * (x1 - x0))
+            column = bytes(255 * (v > 127) for v in im.crop((x, 0, x + 1, im.height)).tobytes())
+            strokes = [len(run) for run in column.split(b"\0") if run]
+            runs.append(strokes[min(which, len(strokes) - 1)])
+        out[ch] = sorted(runs)[len(runs) // 2]
+    return out
+
+
 def light_lines(path: Path, chars: str, sizes, zoom: int = 8) -> list[tuple[str, int]]:
     """(character, px) wherever a small rendering is lighter inside a stroke that is solid when drawn big.
 
@@ -170,83 +227,3 @@ def shared_box_glyphs(style) -> dict:
     for glyph in out.values():
         glyph.recalcBounds(None)
     return out
-
-
-def stroke_folds(build, style, samples=48):
-    """Build glyphs with build(style) and list where a stroke is wider than its bend allows.
-
-    Where the path of a stroke bends with a radius smaller than half the stroke's width, the
-    inner edge of the stroke folds back on itself, and the outline gets a nick there. Returns
-    (glyph name, u0, u1, ratio, (x, y)) per folded stretch: u0..u1 is where it lies along the
-    stroke (0 = start, 1 = end), ratio = half width / bend radius at its worst point (x, y).
-    """
-    import math
-
-    from budapest import drawing
-    from budapest.beitie import kit
-
-    calls, target = [], [None]
-    real_chain, real_stroke, real_arc = drawing.GlyphCanvas.stroke_cubic_chain, kit.stroke, kit.arc
-
-    def chain(self, segments, v_stem, h_stem=None, **kw):
-        calls.append((target[0] if target[0] is not None else id(self), list(segments), v_stem, h_stem, dict(kw)))
-        return real_chain(self, segments, v_stem, h_stem, **kw)
-
-    def via(real):
-        def wrapper(g, *args, **kw):
-            target[0] = id(g)
-            try:
-                return real(g, *args, **kw)
-            finally:
-                target[0] = None
-        return wrapper
-
-    drawing.GlyphCanvas.stroke_cubic_chain, kit.stroke, kit.arc = chain, via(real_stroke), via(real_arc)
-    try:
-        glyphs = build(style)
-    finally:
-        drawing.GlyphCanvas.stroke_cubic_chain, kit.stroke, kit.arc = real_chain, real_stroke, real_arc
-    names = {id(canvas): name for name, canvas in glyphs.items()}
-
-    found = []
-    for owner, segments, v_stem, h_stem, kw in calls:
-        if kw.get("nib_angle_deg") is not None or not segments:
-            continue
-        h_stem = v_stem if h_stem is None else h_stem
-        t_start, t_end = kw.get("taper_start", 1.0), kw.get("taper_end", 1.0)
-        span, closed = kw.get("taper_span", 0.22), kw.get("closed", False)
-        rows = []  # (point, unit tangent, curvature)
-        for si, (p0, p1, p2, p3) in enumerate(segments):
-            for k in range(0 if si == 0 else 1, samples + 1):
-                t = k / samples
-                pt = drawing._eval_cubic(p0, p1, p2, p3, t)
-                d1 = drawing._eval_cubic_deriv(p0, p1, p2, p3, t)
-                d2 = tuple(6 * (1 - t) * (p2[i] - 2 * p1[i] + p0[i]) + 6 * t * (p3[i] - 2 * p2[i] + p1[i]) for i in (0, 1))
-                speed = math.hypot(*d1)
-                if speed < 1e-9:
-                    continue
-                rows.append((pt, (d1[0] / speed, d1[1] / speed), abs(d1[0] * d2[1] - d1[1] * d2[0]) / speed ** 3))
-        length = [0.0]
-        for a, b in zip(rows, rows[1:]):
-            length.append(length[-1] + math.dist(a[0], b[0]))
-        total = max(length[-1], 1e-9)
-        run = None
-        for (pt, tan, curv), s in zip(rows + [(None, None, 0.0)], length + [total]):
-            ratio = 0.0
-            if pt is not None:
-                u, scale = s / total, 1.0
-                if not closed:
-                    if t_start != 1.0 and u < span:
-                        f = u / span
-                        scale *= t_start + (1.0 - t_start) * f * f * (3.0 - 2.0 * f)
-                    if t_end != 1.0 and u > 1.0 - span:
-                        f = (1.0 - u) / span
-                        scale *= t_end + (1.0 - t_end) * f * f * (3.0 - 2.0 * f)
-                ratio = curv * drawing._half_width_for_tangent(tan[0], tan[1], v_stem, h_stem) * scale
-            if ratio > 1.0:
-                run = [u, u, ratio, pt] if run is None else [run[0], u, *max((run[2], run[3]), (ratio, pt))]
-            elif run is not None:
-                found.append((names.get(owner, "?"), round(run[0], 3), round(run[1], 3), round(run[2], 2),
-                              (round(run[3][0]), round(run[3][1]))))
-                run = None
-    return found
