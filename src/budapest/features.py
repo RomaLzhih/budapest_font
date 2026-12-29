@@ -81,29 +81,18 @@ def generate_fea(design: str = "plaque") -> str:
         n = len(seq)
         lines.append(f"lookup {lname} {{")
 
-        # Prevent greedy over-matching on repeated identical glyphs (e.g. ==== or ---- or ////)
+        # A longer run of one sign (--- in a diff, /// before a doc comment) stays as typed. Every
+        # position in it needs a rule: once a glyph is LIG, those after it no longer see the run.
         if len(set(seq)) == 1:
-            g0 = seq[0]
-            pat = " ".join(seq)
-            lines.append(f"    ignore sub {g0} {pat}';")
-            lines.append(f"    ignore sub {pat}' {g0};")
+            g = seq[0]
+            for i in range(n + 1):
+                lines.append("    ignore sub " + " ".join([g] * i + [g + "'"] + [g] * (n - i)) + ";")
 
-        # Substitute positions 0..(n-2) with LIG, and position (n-1) with target
-        if n == 4:
-            a, b, c, d = seq
-            lines.append(f"    sub {a}' {b} {c} {d} by LIG;")
-            lines.append(f"    sub LIG {b}' {c} {d} by LIG;")
-            lines.append(f"    sub LIG LIG {c}' {d} by LIG;")
-            lines.append(f"    sub LIG LIG LIG {d}' by {target};")
-        elif n == 3:
-            a, b, c = seq
-            lines.append(f"    sub {a}' {b} {c} by LIG;")
-            lines.append(f"    sub LIG {b}' {c} by LIG;")
-            lines.append(f"    sub LIG LIG {c}' by {target};")
-        elif n == 2:
-            a, b = seq
-            lines.append(f"    sub {a}' {b} by LIG;")
-            lines.append(f"    sub LIG {b}' by {target};")
+        # The last glyph becomes the ligature and those before it LIG. The rule of the last glyph
+        # comes first, or the second hyphen of <--- would count as the first one again.
+        for i in reversed(range(n)):
+            context = ["LIG"] * i + [seq[i] + "'"] + list(seq[i + 1:])
+            lines.append(f"    sub {' '.join(context)} by {target if i == n - 1 else 'LIG'};")
 
         lines.append(f"}} {lname};")
         lines.append("")

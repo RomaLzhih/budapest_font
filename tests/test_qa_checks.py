@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 import pytest
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.ttLib import TTFont
 
 import qa
@@ -55,6 +56,17 @@ def test_han_overflow_flags_a_character_below_the_line():
         return f
 
     assert han_overflow(han_font(-481)) == ["永"] and han_overflow(han_font(-480)) == []
+
+
+@needs_raqm
+def test_qa_flags_a_run_that_loses_signs(plaque_lite, tmp_path):
+    assert qa.audit_font(plaque_lite["Regular"], "plaque") == []
+    font = TTFont(plaque_lite["Regular"])
+    addOpenTypeFeaturesFromString(
+        font, "feature calt { sub hyphen' hyphen by LIG; sub LIG hyphen' by hyphen_hyphen.liga; } calt;"
+    )
+    font.save(tmp_path / "Swallows.ttf")
+    assert "Runs of signs that calt does not leave as typed: ---" in qa.audit_font(tmp_path / "Swallows.ttf", "plaque")
 
 
 def test_latin_glyph_names_on_a_shipped_font():

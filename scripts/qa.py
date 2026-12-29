@@ -29,6 +29,9 @@ RAQM_HINT = (
     "for example C:\\Program Files\\FontForgeBuilds\\bin"
 )
 
+# One sign more than the longest ligature made of that sign alone: calt must leave these as typed.
+LONG_RUNS = ("---", "+++", "***", "///", "&&&", "|||", "???", "<<<", ">>>", "====", "::::", "....")
+
 
 def latin_glyph_names(font: TTFont) -> list[str]:
     """Glyphs drawn by this project: everything except the merged Nerd Font and CJK code points.
@@ -269,6 +272,9 @@ def audit_font(ttf_path: Path, member: str = "plaque") -> list[str]:
 
         if _render_bytes("->", None) == _render_bytes("->", ["-calt"]):
             errors.append("Ligature '->' did not visually shape with calt enabled!")
+        changed = [run for run in LONG_RUNS if _render_bytes(run, None) != _render_bytes(run, ["-calt"])]
+        if changed:
+            errors.append(f"Runs of signs that calt does not leave as typed: {' '.join(changed)}")
 
     # 6. No curve may be flattened into a polyline (both members)
     facets = facet_runs(font, latin_glyph_names(font))

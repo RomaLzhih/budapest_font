@@ -122,6 +122,7 @@ Carved roman, written italic: the upright is cut like an inscription, the italic
   - `head.flags = 0x0003` (do **not** set bit 3 `force integer ppem`), `gasp = {0xFFFF: 0x000A}` (symmetric grayscale + subpixel smoothing), `OS/2` version `4` with `USE_TYPO_METRICS` (`1 << 7`) and `panose.bProportion = 9`, `post.isFixedPitch = 1`.
 - **Programming Ligatures (`calt`):**
   - Always use the **fixed-pitch `LIG` spacer technique** (one cell wide, with the artwork of an N-character ligature reaching back over the N − 1 cells before it) so `isFixedPitch = 1` and terminal cursor column alignment stay 100% intact.
+  - **No sign may vanish.** A run longer than its ligature (`---` in a diff, `///`, `=======`) stays as typed. Every position of a run needs its own `ignore sub`: once a glyph is `LIG`, those after it no longer see the run. The rule of the last glyph comes first, or `<---` loses a hyphen. Both were wrong until 2026-12-28, unnoticed because the tests shaped each ligature only by itself; `tests/test_ligatures.py` now reads back every word of two to four signs.
 
 ---
 
@@ -178,7 +179,7 @@ budapest_font/
 │   ├── fonts/                       # The first design's Regular, which beitie.html compares Beitie with
 │   ├── previews/                    # Early aesthetic & proportion comparison sheets
 │   └── renders/                     # Compiled-font visual review PNGs (overview, code, grid, cn_nf, hidpi; beitie_* for Beitie)
-├── tests/                           # pytest: glyph rules of both members, kit, QA checks, CLI, merger, outline regression
+├── tests/                           # pytest: glyph rules of both members, kit, ligatures, QA checks, CLI, merger, outline regression
 └── dist/
     ├── ttf/                         # Unified BudapestMonoPlaque-*.ttf (32,730 glyphs) and BudapestMonoBeitie-*.ttf (32,746)
     └── woff2/                       # Lightweight Latin webfonts for specimen/index.html and specimen/beitie.html
@@ -301,7 +302,7 @@ A running terminal keeps the installed font files mapped. To update them, copy e
    - Strict advance widths of one cell, or two for fullwidth CJK: `1200` / `2400` in both members
    - Symmetric sidebearings & zero cell-edge collisions across all 62 upright alphanumerics
    - Balanced `a` vs `g` visual width
-   - Live HarfBuzz `calt` ligature substitution & width preservation
+   - Live HarfBuzz `calt` ligature substitution & width preservation, and runs longer than a ligature (`---`, `====`) drawn as typed
    - Nerd Font BMP + Plane-15 (`U+F02A2`) coverage & CJK `2:1` shaping ratio
    - No polyline facets (curves flattened into runs of short straight segments), both members
    - Upright: every printable ASCII glyph inside its cell, both members

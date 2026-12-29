@@ -33,7 +33,7 @@ Each member has 4 styles, and every style includes **English/Central European La
 - **Full Nerd Font v3 Built-In:** 10,380+ official Nerd Font icons (Devicons, Seti-UI, Font Awesome, Codicons, Octicons, Material Design Icons in supplementary plane, Powerline Extra, Weather, IEC Power) centered cleanly inside one cell.
 - **HiDPI-Ready Smooth Curves:** Compiled at `2000 UPM` using analytical elliptical arcs, inner-bend bowtie cleanup, Philip Schneider least-squares cubic fitting, tight `Cu2Qu` (`max_err=0.45`), and TrueType `gasp` symmetric smoothing.
 - **Strict Fixed-Pitch Programming Ligatures (`calt`):**
-  `->`, `<-`, `<->`, `=>`, `<=`, `<=>`, `-->`, `<--`, `==>`, `<==`, `~>`, `==`, `===`, `!=`, `!==`, `>=`, `<>`, `|>`, `<|`, `>>`, `<<`, `:=`, `::`, `:::`, `&&`, `||`, `??`, `?.`, `++`, `--`, `**`, `//`, `/*`, `*/`, `<!--`, `..`, `...`, `..=`
+  `->`, `<-`, `<->`, `=>`, `<=`, `<=>`, `-->`, `<--`, `==>`, `<==`, `~>`, `==`, `===`, `!=`, `!==`, `>=`, `<>`, `|>`, `<|`, `>>`, `<<`, `:=`, `::`, `:::`, `&&`, `||`, `??`, `?.`, `++`, `--`, `**`, `//`, `/*`, `*/`, `<!--`, `..`, `...`, `..=`. Longer runs of one sign (`---`, `///`, `=======`) stay as typed.
 - **OpenType Stylistic Sets:**
   - `ss01` / `zero`: Slashed zero (`0`)
   - `ss02`: Art Deco diamond zero (`0`)
