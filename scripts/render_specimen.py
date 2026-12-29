@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render high-DPI specimen sheets from the compiled Budapest Mono .ttf fonts.
+"""Render high-DPI specimen sheets from the compiled Grand Mono .ttf fonts.
 
 Uses Pillow + FreeType + HarfBuzz (raqm) so every glyph, cursive italic,
 stylistic set, and programming ligature is verified exactly as real editors
@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from budapest.metrics import MEMBERS  # noqa: E402
+from grandmono.metrics import MEMBERS  # noqa: E402
 
 TTF_DIR = ROOT / "dist" / "ttf"
 OUT_DIR = ROOT / "specimen" / "renders"
@@ -41,17 +41,17 @@ GRID_LINE   = (235, 222, 218)
 GUIDE_LINE  = (235, 210, 215)
 
 # --- family members -------------------------------------------------------
-# The constants above are the Plaque member's. configure() points the module
-# at another member: its font files, its titles and (for Beitie) its palette.
-FONT_PREFIX = "BudapestMonoPlaque"
-OUT_PREFIX = ""
-TITLE = "BUDAPEST MONO PLAQUE"
+# The constants above are the Budapest member's. configure() points the module
+# at another member: its font files, its titles and (for Prague) its palette.
+FONT_PREFIX = "GrandMonoBudapest"
+OUT_PREFIX = "budapest_"
+TITLE = "GRAND MONO BUDAPEST"
 SUBTITLE = "Cut with a Round Bit  ·  Looped Handwriting Italic  ·  600 em Fixed-Pitch"
-CELL = MEMBERS["plaque"]["Regular"].advance
+CELL = MEMBERS["budapest"]["Regular"].advance
 LADDER = (13, 15, 17, 20, 25, 30)  # px
 TUI_SIZE = 28  # px; the cell is just under 17 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
 
-BEITIE_THEME = {
+PRAGUE_THEME = {
     "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
     "CARD_LIGHT": (250, 246, 237),   # card   #faf6ed
     "CARD_DARK": (21, 18, 15),       # ink    #15120f
@@ -61,7 +61,7 @@ BEITIE_THEME = {
     "BURGUNDY": (179, 55, 43),
     "INK_DARK": (43, 37, 30),        # text   #2b251e
     "INK_MUTED": (133, 122, 104),    # secondary text #857a68
-    "TITLE": "BUDAPEST MONO BEITIE",
+    "TITLE": "GRAND MONO PRAGUE",
     "SUBTITLE": "Cut with a Chisel  ·  Written Chancery Italic  ·  600 em Fixed-Pitch",
     "GRID_LINE": (226, 216, 198),
     "GUIDE_LINE": (214, 202, 181),
@@ -72,10 +72,10 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
     """Select the family member to render, and optionally where its fonts are and where the sheets go."""
     g = globals()
     g["FONT_PREFIX"] = MEMBERS[member]["Regular"].postscript_name.rsplit("-", 1)[0]
-    g["OUT_PREFIX"] = "" if member == "plaque" else f"{member}_"
+    g["OUT_PREFIX"] = f"{member}_"
     g["CELL"] = MEMBERS[member]["Regular"].advance
-    if member == "beitie":
-        g.update(BEITIE_THEME)
+    if member == "prague":
+        g.update(PRAGUE_THEME)
     if ttf_dir is not None:
         g["TTF_DIR"] = Path(ttf_dir)
     if out_dir is not None:
@@ -84,7 +84,7 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
 
 def _parse_args(argv: list[str] | None, doc: str) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=doc)
-    ap.add_argument("--member", choices=sorted(MEMBERS), default="plaque", help="family member to render (default: plaque)")
+    ap.add_argument("--member", choices=sorted(MEMBERS), default="budapest", help="family member to render (default: budapest)")
     ap.add_argument("--ttf-dir", type=Path, default=None, help="folder with the member's .ttf files (default: dist/ttf)")
     ap.add_argument("--out-dir", type=Path, default=None, help="folder for the PNG sheets (default: specimen/renders)")
     return ap.parse_args(argv)

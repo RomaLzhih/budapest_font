@@ -1,4 +1,4 @@
-"""Shared helpers for the Budapest Mono test suite."""
+"""Shared helpers for the Grand Mono test suite."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ BUILD_EPOCH = "1700000000"
 def build_lite(member: str, out_dir: Path, src_dir: Path | None = None) -> dict[str, Path]:
     """Build one member's four Latin-only fonts in a subprocess; return {style key: .ttf path}.
 
-    `src_dir` is the directory that holds the `budapest` package (default: this
+    `src_dir` is the directory that holds the `grandmono` package (default: this
     checkout's `src`). The matching .woff2 is at `woff2_of(path)`.
     """
     src_dir = Path(src_dir) if src_dir is not None else ROOT / "src"
@@ -56,11 +56,11 @@ def shape(path: Path, text: str, features: dict[str, bool] | None = None) -> lis
     return [order[info.codepoint] for info in buf.glyph_infos]
 
 
-def _beitie_donors_missing() -> bool:
-    from budapest.merger import DonorNotFound, resolve_beitie_donors
+def _prague_donors_missing() -> bool:
+    from grandmono.merger import DonorNotFound, resolve_prague_donors
 
     try:
-        resolve_beitie_donors()
+        resolve_prague_donors()
     except DonorNotFound:
         return True
     return False
@@ -69,7 +69,7 @@ def _beitie_donors_missing() -> bool:
 def _needs_donors():
     import pytest
 
-    return pytest.mark.skipif(_beitie_donors_missing(), reason="Beitie donor fonts are not available (see donors/ in the README)")
+    return pytest.mark.skipif(_prague_donors_missing(), reason="Prague donor fonts are not available (see donors/ in the README)")
 
 
 needs_donors = _needs_donors()
@@ -219,8 +219,8 @@ def light_lines(path: Path, chars: str, sizes, zoom: int = 8) -> list[tuple[str,
 
 def shared_box_glyphs(style) -> dict:
     """Box drawing, blocks and Powerline as the module both members share draws them in this style's cell."""
-    from budapest.builder import _canvas_to_ttglyph
-    from budapest.glyphs.box_drawing import build_box_drawing_and_powerline
+    from grandmono.builder import _canvas_to_ttglyph
+    from grandmono.glyphs.box_drawing import build_box_drawing_and_powerline
 
     glyphs, _ = build_box_drawing_and_powerline(style)
     out = {name: _canvas_to_ttglyph(canvas) for name, canvas in glyphs.items()}

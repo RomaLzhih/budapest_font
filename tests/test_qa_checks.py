@@ -41,10 +41,10 @@ def test_facets_flag_a_polygon_circle_only():
     assert facet_runs(one_glyph_font(quad_circle), ["x"]) == []
 
 
-def test_cell_overflow_and_italic_overflow(beitie_lite):
+def test_cell_overflow_and_italic_overflow(prague_lite):
     assert cell_overflow(one_glyph_font(_poly([(-10, 0), (300, 0), (300, 300)])), ["x"]) == ["x"]
     assert cell_overflow(one_glyph_font(_poly([(0, 0), (1200, 0), (600, 300)])), ["x"]) == []
-    left, right = italic_overflow(TTFont(beitie_lite["Italic"]))
+    left, right = italic_overflow(TTFont(prague_lite["Italic"]))
     assert left >= 0 and right > 0
 
 
@@ -59,29 +59,29 @@ def test_han_overflow_flags_a_character_below_the_line():
 
 
 @needs_raqm
-def test_qa_flags_a_run_that_loses_signs(plaque_lite, tmp_path):
-    assert qa.audit_font(plaque_lite["Regular"], "plaque") == []
-    font = TTFont(plaque_lite["Regular"])
+def test_qa_flags_a_run_that_loses_signs(budapest_lite, tmp_path):
+    assert qa.audit_font(budapest_lite["Regular"], "budapest") == []
+    font = TTFont(budapest_lite["Regular"])
     addOpenTypeFeaturesFromString(
         font, "feature calt { sub hyphen' hyphen by LIG; sub LIG hyphen' by hyphen_hyphen.liga; } calt;"
     )
     font.save(tmp_path / "Swallows.ttf")
-    assert "Runs of signs that calt does not leave as typed: ---" in qa.audit_font(tmp_path / "Swallows.ttf", "plaque")
+    assert "Runs of signs that calt does not leave as typed: ---" in qa.audit_font(tmp_path / "Swallows.ttf", "budapest")
 
 
 def test_latin_glyph_names_on_a_shipped_font():
     # 458 minus nine native Powerline glyphs
-    assert len(qa.latin_glyph_names(TTFont(ROOT / "dist" / "ttf" / "BudapestMonoPlaque-Regular.ttf"))) == 449
+    assert len(qa.latin_glyph_names(TTFont(ROOT / "dist" / "ttf" / "GrandMonoBudapest-Regular.ttf"))) == 449
 
 
 @needs_raqm
-def test_shipped_plaque_still_pass():
+def test_shipped_budapest_still_pass():
     for name in ("Regular", "Bold", "Italic", "BoldItalic"):
-        assert qa.audit_font(ROOT / "dist" / "ttf" / f"BudapestMonoPlaque-{name}.ttf", "plaque") == []
+        assert qa.audit_font(ROOT / "dist" / "ttf" / f"GrandMonoBudapest-{name}.ttf", "budapest") == []
 
 
 def test_qa_reports_missing_raqm(monkeypatch, capsys):  # Review Focus 4
     monkeypatch.setattr("PIL.features.check", lambda name: False)
     with pytest.raises(SystemExit) as e:
-        qa.main(["--member", "plaque"])
+        qa.main(["--member", "budapest"])
     assert e.value.code == 2 and "raqm" in capsys.readouterr().out

@@ -1,0 +1,176 @@
+"""Shared typographic metrics and style configurations for Grand Mono.
+
+The family has two members, each named after the city its style brings to mind:
+
+- Budapest: cut with a turning round bit, like the engraved plaque on a door.
+- Prague: cut with a chisel, like an inscription in stone.
+
+Cell (600 / 1000 em), line height, box-drawing weights, underline and weight
+classes are the same in both, so either one can replace the other without
+moving the text. The cell is a value of the style all the same: read `advance`
+instead of assuming 600.
+"""
+
+from dataclasses import dataclass
+import math
+
+
+@dataclass(frozen=True)
+class StyleConfig:
+    """Parameters defining one style in the Grand Mono family."""
+
+    family_name: str
+    style_name: str
+    postscript_name: str
+    weight_class: int  # 400 Regular, 700 Bold
+    is_bold: bool
+    is_italic: bool
+    italic_angle: float  # negative for rightward slant, e.g. -11.0
+    design: str  # which family member draws this style: "budapest" or "prague" (see MEMBERS)
+
+    # The cell and the heights of the letters
+    advance: int
+    cap_height: int
+    x_height: int
+    asc_height: int
+    fig_height: int
+    overshoot: int
+
+    # Stroke weights
+    v_stem: float      # Vertical stem thickness
+    h_stem: float      # Horizontal bar thickness
+    thin_stem: float   # Upstroke of the written italic (Prague; the hand of Budapest goes by v_stem)
+
+    # Line weights
+    hairline: float    # Box drawing light weight
+    box_heavy: float   # Box drawing heavy weight
+    underline_thickness: int
+    strikeout_thickness: int
+
+    # Side bearings of the wide signs (punctuation, symbols, ligatures)
+    lsb: float
+    rsb: float
+
+    # Vertical metrics (UPM = 1000, line height = 1120 = 1.12 em)
+    upm: int = 1000
+    ascender: int = 880
+    descender: int = -240
+    desc_depth: int = -205
+
+    underline_pos: int = -120
+    strikeout_pos: int = 300
+
+    @property
+    def slant_tan(self) -> float:
+        return math.tan(math.radians(-self.italic_angle))
+
+    @property
+    def left(self) -> float:
+        return self.lsb
+
+    @property
+    def right(self) -> float:
+        return self.advance - self.rsb
+
+    @property
+    def cx(self) -> float:
+        return self.advance * 0.5
+
+    @property
+    def x_mid(self) -> float:
+        return self.x_height * 0.5
+
+    @property
+    def op_mid(self) -> float:
+        """Optical vertical center for math/coding operators (=, +, -, >, ~)."""
+        return 305.0
+
+
+# What both members have in common in each style.
+_SHARED: dict[str, dict] = {
+    "Regular": dict(
+        style_name="Regular", weight_class=400, is_bold=False, is_italic=False, italic_angle=0.0,
+        hairline=66.0, box_heavy=118.0, underline_thickness=64, strikeout_thickness=64,
+    ),
+    "Bold": dict(
+        style_name="Bold", weight_class=700, is_bold=True, is_italic=False, italic_angle=0.0,
+        hairline=82.0, box_heavy=148.0, underline_thickness=82, strikeout_thickness=82,
+    ),
+    "Italic": dict(
+        style_name="Italic", weight_class=400, is_bold=False, is_italic=True, italic_angle=-11.0,
+        hairline=64.0, box_heavy=118.0, underline_thickness=62, strikeout_thickness=62,
+    ),
+    "BoldItalic": dict(
+        style_name="Bold Italic", weight_class=700, is_bold=True, is_italic=True, italic_angle=-11.0,
+        hairline=80.0, box_heavy=148.0, underline_thickness=80, strikeout_thickness=80,
+    ),
+}
+
+
+def _styles(member: str, weights: dict[str, tuple[float, float, float, float]], **cell: int) -> dict[str, StyleConfig]:
+    """The four styles of a member. weights: style key -> (v_stem, h_stem, thin_stem, side bearing).
+
+    Each member needs a font name of its own: apps pick a font by name + weight + slant, and both
+    members have the same weights and slants. A typographic family (name ID 16) around the two would
+    not do either: kitty on macOS then sees one family and gives Prague the Bold and Italic of Budapest.
+    """
+    name = member.title()
+    return {
+        key: StyleConfig(
+            family_name=f"Grand Mono {name}",
+            postscript_name=f"GrandMono{name}-{key}",
+            design=member,
+            v_stem=v,
+            h_stem=h,
+            thin_stem=thin,
+            lsb=side,
+            rsb=side,
+            **cell,
+            **_SHARED[key],
+        )
+        for key, (v, h, thin, side) in weights.items()
+    }
+
+
+# ---------------------------------------------------------------------------
+# Grand Mono Budapest. A turning bit cuts every stroke about as wide: at
+# 24.58 px per em (the author's terminal) the level and upright strokes of the
+# Regular are 2.1 and 2.3 px.
+# ---------------------------------------------------------------------------
+
+BUDAPEST_STYLES: dict[str, StyleConfig] = _styles(
+    "budapest",
+    {
+        "Regular": (92.0, 84.0, 70.0, 52.0),
+        "Bold": (130.0, 112.0, 90.0, 44.0),
+        "Italic": (89.0, 81.0, 72.0, 52.0),
+        "BoldItalic": (126.0, 108.0, 90.0, 44.0),
+    },
+    advance=600, cap_height=692, x_height=538, asc_height=770, fig_height=692, overshoot=10,
+)
+
+
+# ---------------------------------------------------------------------------
+# Grand Mono Prague. A chisel cuts thick and thin.
+# ---------------------------------------------------------------------------
+
+PRAGUE_STYLES: dict[str, StyleConfig] = _styles(
+    "prague",
+    {
+        # The Regular and Italic h_stem were 62 and 60. At 24.58 px per em (the
+        # author's terminal) that is 1.5 px: one solid row of pixels and one
+        # half-lit row, so thin strokes looked dim and frayed next to the stems.
+        # Keep thin bars (0.98 * h_stem) at 1.75 px or more at that size.
+        "Regular": (100.0, 76.0, 58.0, 52.0),
+        "Bold": (138.0, 90.0, 76.0, 44.0),
+        "Italic": (92.0, 74.0, 57.0, 52.0),
+        "BoldItalic": (126.0, 84.0, 74.0, 44.0),
+    },
+    advance=600, cap_height=700, x_height=538, asc_height=800, fig_height=700, desc_depth=-212, overshoot=12,
+)
+
+# Family members by name. Scripts take `--member` and look their styles up here.
+MEMBERS: dict[str, dict[str, StyleConfig]] = {
+    "budapest": BUDAPEST_STYLES,
+    "prague": PRAGUE_STYLES,
+}

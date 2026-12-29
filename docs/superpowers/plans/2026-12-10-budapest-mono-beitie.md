@@ -1,5 +1,7 @@
 # Budapest Mono Beitie（碑帖）Implementation Plan
 
+> 2026-12-28 起家族改名为 Grand Mono：Beitie（碑帖）现在叫 Grand Mono Prague，原版（后来的 Plaque）现在叫 Grand Mono Budapest。下文保留当时的名字和路径。
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 给 Budapest Mono 家族加上第二个成员 Beitie（碑帖）：四个三合一字体 `BudapestMonoBeitie-*.ttf`，从仓库源码构建，通过仓库的 QA，原版成员一个字节不变。

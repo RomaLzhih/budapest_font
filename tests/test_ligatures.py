@@ -6,14 +6,14 @@ from itertools import product
 
 import pytest
 
-from budapest.builder import ASCII_CMAP
-from budapest.features import LIGATURE_SEQUENCES
+from grandmono.builder import ASCII_CMAP
+from grandmono.features import LIGATURE_SEQUENCES
 from helpers import STYLE_KEYS, shape
 
 CHAR = {name: chr(cp) for cp, name in ASCII_CMAP.items()}
 LIGATURES = {target: "".join(CHAR[name] for name in seq) for seq, target in LIGATURE_SEQUENCES}
 SIGNS = sorted(set("".join(LIGATURES.values())))
-both_members = pytest.mark.parametrize("member", ["plaque", "beitie"])
+both_members = pytest.mark.parametrize("member", ["budapest", "prague"])
 
 
 def seen(names: list[str]) -> str:

@@ -5,15 +5,15 @@ from __future__ import annotations
 import pytest
 from fontTools.ttLib import TTFont
 
-from budapest.builder import assemble_glyphs
-from budapest.clipping import level_crossings
-from budapest.drawing import GlyphCanvas
-from budapest.metrics import MEMBERS
+from grandmono.builder import assemble_glyphs
+from grandmono.clipping import level_crossings
+from grandmono.drawing import GlyphCanvas
+from grandmono.metrics import MEMBERS
 from helpers import STYLE_KEYS, contours, level_strokes, light_lines, sb, width
 from qa import cell_overflow, facet_runs
 
 LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-both_members = pytest.mark.parametrize("member", ["plaque", "beitie"])
+both_members = pytest.mark.parametrize("member", ["budapest", "prague"])
 upright = pytest.mark.parametrize("key", ["Regular", "Bold"])
 every_style = pytest.mark.parametrize("key", STYLE_KEYS)
 
@@ -26,7 +26,7 @@ def test_sidebearings_and_rhythm(request, member, key):
     assert bad == []
     # A letter much narrower than its cell looks like a space in the middle of a word.
     assert [ch for ch in "iltfrI1" if width(f, ch) < 380] == []
-    assert width(f, "j") >= {"plaque": 300, "beitie": 340}[member]
+    assert width(f, "j") >= {"budapest": 300, "prague": 340}[member]
     assert 0.85 <= width(f, "g") / width(f, "a") <= 1.20
 
 
@@ -64,7 +64,7 @@ def test_level_strokes_hold_in_the_authors_terminal(request, member, key):
     """A level stroke near 1.5 px is one solid row of pixels and one half-lit row.
 
     Grayscale antialiasing on a dark theme shows that as a dim, frayed stroke next to solid
-    stems. Beitie's first level strokes (62 units) were 1.5 px here. They must stay at 1.75 px or more.
+    stems. Prague's first level strokes (62 units) were 1.5 px here. They must stay at 1.75 px or more.
     """
     strokes = level_strokes(request.getfixturevalue(member + "_lite")[key])
     assert {ch: t for ch, t in strokes.items() if t * AUTHOR_TERMINAL_PPEM / 1000 < 1.75} == {}
@@ -85,7 +85,7 @@ def test_no_light_line_where_a_stem_turns_into_a_curve(request, member, key):
     line ran across the right shoulder.
     """
     found = light_lines(request.getfixturevalue(member + "_lite")[key], "abdfghjklmnpqrtuyzBCDGJOPQRSUYZ235679ńß", (44, 52, 56, 60, 68))
-    assert [(ch, px) for ch, px in found if member != "plaque" or (key, ch, px) not in NOT_A_SEAM] == []
+    assert [(ch, px) for ch, px in found if member != "budapest" or (key, ch, px) not in NOT_A_SEAM] == []
 
 
 @both_members

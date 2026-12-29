@@ -11,8 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from budapest.builder import UPM_SCALE  # noqa: E402
-from budapest.metrics import MEMBERS  # noqa: E402
+from grandmono.builder import UPM_SCALE  # noqa: E402
+from grandmono.metrics import MEMBERS  # noqa: E402
 
 TTF_DIR = ROOT / "dist" / "ttf"
 OUT_DIR = ROOT / "specimen" / "renders"
@@ -34,17 +34,17 @@ SYN_BLUE    = (166, 198, 235)
 BANNER      = BURGUNDY
 
 # --- family members -------------------------------------------------------
-# The constants above are the Plaque member's. configure() points the module
-# at another member: its font files, its titles and (for Beitie) its palette.
-FONT_PREFIX = "BudapestMonoPlaque"
-OUT_PREFIX = ""
-TITLE = "BUDAPEST MONO PLAQUE"
+# The constants above are the Budapest member's. configure() points the module
+# at another member: its font files, its titles and (for Prague) its palette.
+FONT_PREFIX = "GrandMonoBudapest"
+OUT_PREFIX = "budapest_"
+TITLE = "GRAND MONO BUDAPEST"
 SUBTITLE = "默认内置中英文严格 2:1 等宽（思源黑体正体 + 文鼎楷体斜体）· 10,380+ Nerd Font v3 图标"
 CARD1_TITLE = "01 · 四字重中英混排对比（正体黑体 · 斜体楷书）"
-CELL = MEMBERS["plaque"]["Regular"].advance * UPM_SCALE
+CELL = MEMBERS["budapest"]["Regular"].advance * UPM_SCALE
 CODE_SIZE = 26  # px; the cell is just under 16 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
 
-BEITIE_THEME = {
+PRAGUE_THEME = {
     "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
     "CARD_LIGHT": (250, 246, 237),   # card   #faf6ed
     "CARD_DARK": (21, 18, 15),       # ink    #15120f
@@ -54,7 +54,7 @@ BEITIE_THEME = {
     "BURGUNDY": (179, 55, 43),
     "INK_DARK": (43, 37, 30),        # text   #2b251e
     "INK_MUTED": (133, 122, 104),    # secondary text #857a68
-    "TITLE": "BUDAPEST MONO BEITIE",
+    "TITLE": "GRAND MONO PRAGUE",
     "SUBTITLE": "默认内置中英文严格 2:1 等宽（思源宋体正体 + 霞鹜文楷斜体）· 10,380+ Nerd Font v3 图标",
     "CARD1_TITLE": "01 · 四字重中英混排对比（正体宋体 · 斜体楷书）",
 }
@@ -64,10 +64,10 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
     """Select the family member to render, and optionally where its fonts are and where the sheets go."""
     g = globals()
     g["FONT_PREFIX"] = MEMBERS[member]["Regular"].postscript_name.rsplit("-", 1)[0]
-    g["OUT_PREFIX"] = "" if member == "plaque" else f"{member}_"
+    g["OUT_PREFIX"] = f"{member}_"
     g["CELL"] = MEMBERS[member]["Regular"].advance * UPM_SCALE
-    if member == "beitie":
-        g.update(BEITIE_THEME)
+    if member == "prague":
+        g.update(PRAGUE_THEME)
     if ttf_dir is not None:
         g["TTF_DIR"] = Path(ttf_dir)
     if out_dir is not None:
@@ -76,7 +76,7 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
 
 def _parse_args(argv: list[str] | None, doc: str) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=doc)
-    ap.add_argument("--member", choices=sorted(MEMBERS), default="plaque", help="family member to render (default: plaque)")
+    ap.add_argument("--member", choices=sorted(MEMBERS), default="budapest", help="family member to render (default: budapest)")
     ap.add_argument("--ttf-dir", type=Path, default=None, help="folder with the member's .ttf files (default: dist/ttf)")
     ap.add_argument("--out-dir", type=Path, default=None, help="folder for the PNG sheets (default: specimen/renders)")
     return ap.parse_args(argv)

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Build the Budapest Mono family into dist/ttf/ and dist/woff2/.
+"""Build the Grand Mono family into dist/ttf/ and dist/woff2/.
 
 The family has two members, each with four styles:
-  plaque    Budapest Mono Plaque   (BudapestMonoPlaque-*.ttf)
-  beitie    Budapest Mono Beitie   (BudapestMonoBeitie-*.ttf)
+  budapest  Grand Mono Budapest   (GrandMonoBudapest-*.ttf)
+  prague    Grand Mono Prague     (GrandMonoPrague-*.ttf)
 
 By default builds both members complete (Latin + 2:1 Chinese CJK + 10,380+ Nerd
 Font v3 icons + 35+ programming ligatures) into dist/ttf/, plus lightweight
 Latin web fonts in dist/woff2/ for the browser specimen.
 
-  --member plaque|beitie|all     which member to build (default: all)
+  --member budapest|prague|all   which member to build (default: all)
   --out-dir PATH                 write <PATH>/ttf and <PATH>/woff2 instead of dist/
   --lite                         skip CJK & Nerd Font merging for rapid Latin iteration
   --styles Regular Bold ...      only these styles
@@ -28,13 +28,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-import budapest.merger as merger  # noqa: E402
-from budapest.builder import build_font  # noqa: E402
-from budapest.metrics import MEMBERS  # noqa: E402
+import grandmono.merger as merger  # noqa: E402
+from grandmono.builder import build_font  # noqa: E402
+from grandmono.metrics import MEMBERS  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Build the Budapest Mono font family.")
+    parser = argparse.ArgumentParser(description="Build the Grand Mono font family.")
     parser.add_argument("--member", choices=[*MEMBERS, "all"], default="all", help="Family member to build (default: all)")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "dist", help="Output folder (default: dist)")
     parser.add_argument("--lite", action="store_true", help="Build Latin-only core without CJK/Nerd Font merge")
@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> None:
                 problems.append(str(exc))
         if problems:
             print("\n\n".join(problems))
-            print("\nNothing was built. Use --member plaque or --member beitie to build one member, or --lite for Latin only.")
+            print("\nNothing was built. Use --member budapest or --member prague to build one member, or --lite for Latin only.")
             sys.exit(2)
 
     t0 = time.perf_counter()
@@ -80,7 +80,7 @@ def main(argv: list[str] | None = None) -> None:
                 )
                 w2_kb = out_woff2.stat().st_size / 1024
                 print(
-                    f"[OK] {cfg.postscript_name:26s} | {merged['glyphs']:5d} glyphs "
+                    f"[OK] {cfg.postscript_name:28s} | {merged['glyphs']:5d} glyphs "
                     f"(+{merged['nf_added']} NF +{merged['cjk_added']} CJK) "
                     f"| TTF {merged['size_mb']:5.2f} MB | WOFF2 {w2_kb:5.1f} KB ({time.perf_counter()-t1:.1f}s)"
                 )
@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None) -> None:
                 ttf_kb = out_ttf.stat().st_size / 1024
                 w2_kb = out_woff2.stat().st_size / 1024
                 print(
-                    f"[OK] {cfg.postscript_name:26s} | {info['glyph_count']:3d} glyphs "
+                    f"[OK] {cfg.postscript_name:28s} | {info['glyph_count']:3d} glyphs "
                     f"| {info['cmap_count']:3d} codepoints | TTF {ttf_kb:5.1f} KB | WOFF2 {w2_kb:5.1f} KB"
                 )
             built += 1

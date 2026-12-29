@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from budapest import drawing
-from budapest.drawing import CARVED, SOFT, GlyphCanvas, current_pen_style, pen_style
+from grandmono import drawing
+from grandmono.drawing import CARVED, SOFT, GlyphCanvas, current_pen_style, pen_style
 
 A, T, B = (0.0, 100.0), (100.0, 0.0), (0.0, -100.0)
 

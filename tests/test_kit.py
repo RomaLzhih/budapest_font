@@ -6,13 +6,13 @@ import math
 
 import pytest
 
-from budapest.beitie.kit import OVAL, SHOULDER, Chisel
-from budapest.clipping import LEFT, clip_contour, level_crossings
-from budapest.drawing import GlyphCanvas, _contour_signed_area
-from budapest.edges import inner_square, segment
-from budapest.metrics import BEITIE_STYLES, PLAQUE_STYLES
-from budapest.plaque.bit import soften
-from budapest.plaque.kit import SQUARE, Cutter
+from grandmono.budapest.bit import soften
+from grandmono.budapest.kit import SQUARE, Cutter
+from grandmono.clipping import LEFT, clip_contour, level_crossings
+from grandmono.drawing import GlyphCanvas, _contour_signed_area
+from grandmono.edges import inner_square, segment
+from grandmono.metrics import BUDAPEST_STYLES, PRAGUE_STYLES
+from grandmono.prague.kit import OVAL, SHOULDER, Chisel
 
 
 def _circle():
@@ -68,7 +68,7 @@ def test_level_crossings_are_the_edges_of_the_strokes():
 
 
 def test_a_stem_and_its_arch_are_one_outline_of_few_curves():
-    for tool in (Cutter(PLAQUE_STYLES["Regular"]), Chisel(BEITIE_STYLES["Regular"])):
+    for tool in (Cutter(BUDAPEST_STYLES["Regular"]), Chisel(PRAGUE_STYLES["Regular"])):
         g = tool.canvas()
         if isinstance(tool, Cutter):
             tool.arch(g, 152, 540)
@@ -93,7 +93,7 @@ def test_inner_square_leaves_the_wanted_thickness():
     assert min(math.dist(middle, p) for p in points(*inner, k)) == pytest.approx(48.0, abs=0.3)
 
 
-# ---- the bit that rounds Plaque
+# ---- the bit that rounds Budapest
 
 
 def test_the_bit_ends_a_stroke_in_a_half_circle():
@@ -122,13 +122,13 @@ def test_the_bit_leaves_inner_and_covered_corners():
 
 
 def test_cutter_proportions():
-    r, b = Cutter(PLAQUE_STYLES["Regular"]), Cutter(PLAQUE_STYLES["Bold"])
+    r, b = Cutter(BUDAPEST_STYLES["Regular"]), Cutter(BUDAPEST_STYLES["Bold"])
     assert SQUARE == 1.30
     assert [(p.stem_x, p.round_x, p.m_x, p.v_x, p.w_x) for p in (r, b)] == [(60, 46, 44, 48, 42), (50, 38, 36, 42, 36)]
 
 
 def test_chisel_proportions_and_wedge():
-    r, b = Chisel(BEITIE_STYLES["Regular"]), Chisel(BEITIE_STYLES["Bold"])
+    r, b = Chisel(PRAGUE_STYLES["Regular"]), Chisel(PRAGUE_STYLES["Bold"])
     assert (OVAL, SHOULDER) == (1.04, 1.20)
     assert (r.S, r.SR, r.O, r.OR) == (86, 514, 50, 550) and (b.S, b.SR, b.O, b.OR) == (72, 528, 40, 560)
     assert (r.e, r.H, r.T, r.f, r.dot) == (52, 74, 27, 54, (66, 74)) and (b.e, b.H, b.T, b.f, b.dot) == (40, 84, 32, 42, (80, 88))

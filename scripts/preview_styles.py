@@ -26,7 +26,7 @@ import cairo
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from budapest.drawing import GlyphCanvas  # noqa: E402
+from grandmono.drawing import GlyphCanvas  # noqa: E402
 
 
 # ---------------------------------------------------------------------------

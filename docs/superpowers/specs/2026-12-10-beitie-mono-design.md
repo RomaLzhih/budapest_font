@@ -1,5 +1,7 @@
 # Budapest Mono 的新成员 Beitie（碑帖）：设计文档
 
+> 2026-12-28 起家族改名为 Grand Mono：Beitie（碑帖）现在叫 Grand Mono Prague，原版（后来的 Plaque）现在叫 Grand Mono Budapest。下文保留当时的名字和路径。
+
 - 日期：2026-12-10
 - 状态：作者已于 2026-12-10 看过决定清单，提了三点修改（见审阅记录）：斜体大写越格不用太在意；不新建分支；原版和碑帖是一个家族的两个成员。我按“批准，按这三点修改”理解并继续。
 - 仓库：`D:\CODES\budapest_font`，分支 `main`，提交 `4e494eb`，工作区干净。

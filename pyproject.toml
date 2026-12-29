@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "budapest-font"
+name = "grand-mono"
 version = "0.1.0"
-description = "Budapest Mono — Grand Budapest Hotel inspired monospaced coding fonts with cursive italic, 2:1 Chinese, icons and programming ligatures."
+description = "Grand Mono — Grand Budapest Hotel inspired monospaced coding fonts with cursive italic, 2:1 Chinese, icons and programming ligatures."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

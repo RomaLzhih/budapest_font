@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Automated font quality assurance for Budapest Mono (Latin + 2:1 CJK + Nerd Font v3).
+"""Automated font quality assurance for Grand Mono (Latin + 2:1 CJK + Nerd Font v3).
 
-  --member plaque|beitie|all     which family member to audit (default: all)
+  --member budapest|prague|all   which family member to audit (default: all)
   --ttf-dir PATH                 where the .ttf files are (default: dist/ttf)
 """
 
@@ -20,9 +20,9 @@ from PIL import Image, ImageDraw, ImageFont, features
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from budapest.builder import UPM_SCALE  # noqa: E402
-from budapest.merger import CJK_IDEOGRAPH_RANGES, CJK_PUNCT_RANGES, NERD_FONT_RANGES  # noqa: E402
-from budapest.metrics import MEMBERS  # noqa: E402
+from grandmono.builder import UPM_SCALE  # noqa: E402
+from grandmono.merger import CJK_IDEOGRAPH_RANGES, CJK_PUNCT_RANGES, NERD_FONT_RANGES  # noqa: E402
+from grandmono.metrics import MEMBERS  # noqa: E402
 
 RAQM_HINT = (
     "Pillow has no raqm (HarfBuzz) support. On Windows put a fribidi DLL on PATH, "
@@ -159,7 +159,7 @@ def han_overflow(font: TTFont) -> list[str]:
     return out
 
 
-def audit_font(ttf_path: Path, member: str = "plaque") -> list[str]:
+def audit_font(ttf_path: Path, member: str = "budapest") -> list[str]:
     errors: list[str] = []
     font = TTFont(str(ttf_path))
     expected_adv = MEMBERS[member]["Regular"].advance * UPM_SCALE
@@ -297,7 +297,7 @@ def audit_font(ttf_path: Path, member: str = "plaque") -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Audit the built Budapest Mono fonts.")
+    parser = argparse.ArgumentParser(description="Audit the built Grand Mono fonts.")
     parser.add_argument("--member", choices=[*MEMBERS, "all"], default="all", help="Family member to audit (default: all)")
     parser.add_argument("--ttf-dir", type=Path, default=ROOT / "dist" / "ttf", help="Folder with the .ttf files")
     args = parser.parse_args(argv)
@@ -337,7 +337,7 @@ def main(argv: list[str] | None = None) -> None:
             if cfg.is_italic:
                 over_l, over_r = italic_overflow(font)
                 tag += f" | italic overflow L={over_l:g} R={over_r:g}"
-            print(f"[PASS] {p.name:28s} | {len(font.getGlyphOrder()):5d} glyphs | a={wa} g={wg} | {tag}")
+            print(f"[PASS] {p.name:32s} | {len(font.getGlyphOrder()):5d} glyphs | a={wa} g={wg} | {tag}")
             font.close()
 
     if not all_ok:

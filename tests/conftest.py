@@ -16,12 +16,12 @@ from helpers import build_lite  # noqa: E402
 
 
 @pytest.fixture(scope="session")
-def plaque_lite(tmp_path_factory) -> dict:
-    """The Plaque member's four Latin-only fonts, built once from the working tree."""
-    return build_lite("plaque", tmp_path_factory.mktemp("plaque_lite"))
+def budapest_lite(tmp_path_factory) -> dict:
+    """The Budapest member's four Latin-only fonts, built once from the working tree."""
+    return build_lite("budapest", tmp_path_factory.mktemp("budapest_lite"))
 
 
 @pytest.fixture(scope="session")
-def beitie_lite(tmp_path_factory) -> dict:
-    """The Beitie member's four Latin-only fonts, built once from the working tree."""
-    return build_lite("beitie", tmp_path_factory.mktemp("beitie_lite"))
+def prague_lite(tmp_path_factory) -> dict:
+    """The Prague member's four Latin-only fonts, built once from the working tree."""
+    return build_lite("prague", tmp_path_factory.mktemp("prague_lite"))

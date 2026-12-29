@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from budapest.beitie.kit import Chisel
-from budapest.builder import assemble_glyphs
-from budapest.drawing import CARVED, GlyphCanvas, pen_style
-from budapest.glyphs.latin_ext import build_latin_ext_and_symbols
-from budapest.glyphs.ligatures import build_ligatures
-from budapest.metrics import BEITIE_STYLES
+from grandmono.builder import assemble_glyphs
+from grandmono.drawing import CARVED, GlyphCanvas, pen_style
+from grandmono.glyphs.latin_ext import build_latin_ext_and_symbols
+from grandmono.glyphs.ligatures import build_ligatures
+from grandmono.metrics import PRAGUE_STYLES
+from grandmono.prague.kit import Chisel
 
 
 def test_accented_letters_are_built_on_the_base_set():
-    s = BEITIE_STYLES["Italic"]
+    s = PRAGUE_STYLES["Italic"]
     base, _ = assemble_glyphs(s)
     mark_i = GlyphCanvas(600)
     mark_i.rect(250, 0, 350, 560)
@@ -23,7 +23,7 @@ def test_accented_letters_are_built_on_the_base_set():
 
 
 def test_joined_strokes_become_one_mitred_shape_under_the_carved_pen():
-    s = BEITIE_STYLES["Regular"]
+    s = PRAGUE_STYLES["Regular"]
     base, _ = assemble_glyphs(s)
     with pen_style(CARVED):
         ext, _ = build_latin_ext_and_symbols(Chisel(s), base)
