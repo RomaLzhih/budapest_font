@@ -81,7 +81,7 @@ def assemble_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, s
 
 
 # Compile at 2x scale (UPM = 2000) for HiDPI/4K TrueType sub-unit curve precision
-# while keeping exact integer scaling: 660-unit cells -> 1320, 600-unit cells -> 1200.
+# while keeping exact integer scaling: 600-unit cells -> 1200.
 UPM_SCALE = 2
 
 
@@ -101,7 +101,7 @@ def _canvas_to_ttglyph(canvas: GlyphCanvas, scale: float = UPM_SCALE):
 # Name table description (name ID 10) of each family member.
 _DESCRIPTIONS: dict[str, str] = {
     "plaque": (
-        "Budapest Mono Plaque: a wide monospace coding typeface after engraved calling cards, with "
+        "Budapest Mono Plaque: a monospace coding typeface after engraved calling cards, with "
         "fountain-pen cursive italic and programming ligatures."
     ),
     "beitie": (

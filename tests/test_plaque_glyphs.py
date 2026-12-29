@@ -17,8 +17,8 @@ def test_sidebearings_and_rhythm(plaque_lite, key):
     f, low = TTFont(plaque_lite[key]), (24 if key == "Bold" else 30)
     bad = [ch for ch in LETTERS if min(sb(f, ch)) < low or abs(sb(f, ch)[0] - sb(f, ch)[1]) > 36]
     assert bad == []
-    # A narrow letter in a wide cell looks like a space in the middle of a word.
-    assert all(width(f, ch) >= 410 for ch in "iltfrI1") and width(f, "j") >= 310
+    # A letter much narrower than its cell looks like a space in the middle of a word.
+    assert all(width(f, ch) >= 380 for ch in "iltfrI1") and width(f, "j") >= 300
     assert 0.85 <= width(f, "g") / width(f, "a") <= 1.20
 
 

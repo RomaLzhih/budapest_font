@@ -46,10 +46,10 @@ GUIDE_LINE  = (235, 210, 215)
 FONT_PREFIX = "BudapestMonoPlaque"
 OUT_PREFIX = ""
 TITLE = "BUDAPEST MONO PLAQUE"
-SUBTITLE = "Engraved Calling Card  ·  Fountain-Pen Cursive Italic  ·  660 em Fixed-Pitch"
+SUBTITLE = "Engraved Calling Card  ·  Fountain-Pen Cursive Italic  ·  600 em Fixed-Pitch"
 CELL = MEMBERS["plaque"]["Regular"].advance
-LADDER = (13, 15, 17, 20, 24, 28)  # px; in a 660 cell the line at 30 px is wider than the card
-TUI_SIZE = 27.25  # px; the cell is just under 18 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
+LADDER = (13, 15, 17, 20, 25, 30)  # px
+TUI_SIZE = 28  # px; the cell is just under 17 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
 
 BEITIE_THEME = {
     "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
@@ -63,9 +63,6 @@ BEITIE_THEME = {
     "INK_MUTED": (133, 122, 104),    # secondary text #857a68
     "TITLE": "BUDAPEST MONO BEITIE",
     "SUBTITLE": "Carved Roman  ·  Written Cursive Italic  ·  600 em Fixed-Pitch",
-    "CELL": MEMBERS["beitie"]["Regular"].advance,
-    "LADDER": (13, 15, 17, 20, 25, 30),
-    "TUI_SIZE": 28,
     "GRID_LINE": (226, 216, 198),
     "GUIDE_LINE": (214, 202, 181),
 }
@@ -76,6 +73,7 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
     g = globals()
     g["FONT_PREFIX"] = MEMBERS[member]["Regular"].postscript_name.rsplit("-", 1)[0]
     g["OUT_PREFIX"] = "" if member == "plaque" else f"{member}_"
+    g["CELL"] = MEMBERS[member]["Regular"].advance
     if member == "beitie":
         g.update(BEITIE_THEME)
     if ttf_dir is not None:

@@ -24,17 +24,17 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
         g = p.canvas()
         p.ring(g, L, R, low, top, v, h)
         if name == "zero":
-            g.rect(c - pick(44, 52), C / 2 - pick(92, 88), c + pick(44, 52), C / 2 + pick(92, 88))
+            g.rect(c - pick(44, 47), C / 2 - pick(92, 88), c + pick(44, 47), C / 2 + pick(92, 88))
         elif name == "zero.ss01":
             p.diagonal(g, (L + v + 6, pick(150, 172)), (R - v - 6, C - pick(150, 172)), p.h * pick(0.86, 0.78))
         else:
-            g.diamond(c, C / 2, pick(62, 74), pick(88, 100))
+            g.diamond(c, C / 2, pick(62, 68), pick(88, 100))
         G[name] = g
 
     g = p.canvas()
-    x, reach = c + 18, slab(pick(170, 152))
+    x, reach = c + 18, slab(pick(160, 142))
     p.stem(g, x - hv, x + hv, 0, C, (reach, reach))
-    tip = x - hv - pick(142, 128)  # the flag
+    tip = x - hv - pick(134, 120)  # the flag
     deep = pick(186, 204)
     outline(g, (x + 6, C), [
         ("L", (x - hv, C)), ("C", (x - hv - 38, C - 60), (tip + 62, C - 99), (tip, C - 108)),
@@ -77,7 +77,7 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     G["three"] = g
 
     g = p.canvas()
-    x, y, bar = R - pick(102, 92) - v, pick(168.0, 156.0), h * 0.97
+    x, y, bar = R - pick(96, 86) - v, pick(168.0, 156.0), h * 0.97
     p.stem(g, x, x + v, 0, C, SPURS)
     left, apex = L - 12, x + v * 0.46
     w = level_width((left, y), (apex, C), p.v * pick(0.84, 0.76))
@@ -119,7 +119,7 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     G["nine"] = g
 
     g = p.canvas()
-    corner, foot_x = R + 2, c - 77
+    corner, foot_x = R + 2, c - 74
     w = level_width((corner - 60, C - h), (foot_x, 0), v * 0.97)
     b, b_cmds = reverse(p._corner((L - 2, C - h), (0.0, -1.0), (1.0, 0.0), spur()))
     outline(g, (L - 2, C), [

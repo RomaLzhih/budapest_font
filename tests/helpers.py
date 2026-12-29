@@ -127,6 +127,7 @@ def light_lines(path: Path, chars: str, sizes, zoom: int = 8) -> list[tuple[str,
 
     Pillow renders like the author's terminal: FreeType, grayscale, auto-hinted. Two outlines that
     only just meet come apart there. Drawn `zoom` times bigger and scaled down, the same place is black.
+    Such a line has ink on both sides. An edge has not, and hinting may move it by more than a pixel.
     """
     from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
@@ -136,12 +137,24 @@ def light_lines(path: Path, chars: str, sizes, zoom: int = 8) -> list[tuple[str,
         ImageDraw.Draw(im).text((size // 2 * scale, size * 3 // 2 * scale), ch, font=font, fill=255, anchor="ls")
         return im
 
+    def between(ink):
+        """Pixels with ink on two opposite sides, at most two pixels away."""
+        out = Image.new("L", ink.size, 0)
+        for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
+            sides = [
+                ImageChops.lighter(ImageChops.offset(ink, k * dx, k * dy), ImageChops.offset(ink, 2 * k * dx, 2 * k * dy))
+                for k in (1, -1)
+            ]
+            out = ImageChops.lighter(out, ImageChops.multiply(*sides))
+        return out
+
     found = []
     for size in sizes:
         for ch in chars:
-            # pixels whose neighbours are solid too: away from every edge, which hinting may move
+            # pixels whose neighbours are solid too
             inside = draw(ch, size, zoom).reduce(zoom).filter(ImageFilter.MinFilter(3)).point(lambda v: 255 * (v >= 250))
-            light = draw(ch, size, 1).point(lambda v: 255 * (v < 215))
+            small = draw(ch, size, 1)
+            light = ImageChops.multiply(small.point(lambda v: 255 * (v < 215)), between(small.point(lambda v: 255 * (v >= 215))))
             if ImageChops.multiply(inside, light).histogram()[255] >= 2:
                 found.append((ch, size))
     return found

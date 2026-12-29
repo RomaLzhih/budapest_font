@@ -27,7 +27,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         G[name] = g
 
     g = p.canvas()
-    left, w, thin = p.m_x, v * pick(0.90, 0.79), h * pick(0.95, 0.90)
+    left, w, thin = p.m_x, v * pick(0.86, 0.74), h * pick(0.95, 0.90)
     p.stem(g, left, left + w, 0, xh, FINE, (spur(11.0), None))
     for x0, x1 in ((left + w, c + w / 2), (c + w / 2, W - left)):
         p.arch(g, x0, x1, FINE, w, thin, spring=168.0, joint=38.0)
@@ -69,53 +69,53 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # f t j r: a stem that turns into a hook
     g = p.canvas()
     x, top = c - 52, asc + 6
-    outer, inner = p.end("tr", x + pick(255, 262), asc - pick(74, 84), False)
+    outer, inner = p.end("tr", x + pick(238, 245), asc - pick(74, 84), False)
     p.band(
         g,
-        [(x - hv, 0, 90), (x - hv, top - 200, 90), (x + 135, top, 0), outer],
-        [(x + hv, 0, 90), (x + hv, top - 196, 90), (x + 147, top - h, 0), inner],
+        [(x - hv, 0, 90), (x - hv, top - 200, 90), (x + 128, top, 0), outer],
+        [(x + hv, 0, 90), (x + hv, top - 196, 90), (x + 140, top - h, 0), inner],
         fit=[(1, 1, p.mean * 1.01)], head=SPURS, spur_end=2,
     )
-    p.bar(g, x - hv - pick(123, 104), x + hv + pick(159, 132), xh - h * 0.98, xh, SPURS, SPURS)
+    p.bar(g, x - hv - pick(116, 97), x + hv + pick(150, 123), xh - h * 0.98, xh, SPURS, SPURS)
     g.center_x_in_cell()
     G["f"] = g
 
     g = p.canvas()
     x = c - 60
-    outer, inner = p.end("br", x + pick(264, 270), pick(72.0, 82.0), False)
+    outer, inner = p.end("br", x + pick(246, 252), pick(72.0, 82.0), False)
     p.band(
         g,
-        [(x - hv, xh + 146, -90), (x - hv, 186, -90), (x + 134, yb, 0), outer],
-        [(x + hv, xh + 146, -90), (x + hv, 182, -90), (x + 146, yb + h, 0), inner],
+        [(x - hv, xh + 146, -90), (x - hv, 186, -90), (x + 128, yb, 0), outer],
+        [(x + hv, xh + 146, -90), (x + hv, 182, -90), (x + 140, yb + h, 0), inner],
         fit=[(1, 1, p.mean * 1.01)], head=SPURS, spur_end=2,
     )
-    p.bar(g, x - hv - pick(119, 100), x + hv + pick(178, 146), xh - h * 0.98, xh, SPURS, SPURS)
+    p.bar(g, x - hv - pick(112, 93), x + hv + pick(168, 136), xh - h * 0.98, xh, SPURS, SPURS)
     g.center_x_in_cell()
     G["t"] = g
 
     g = p.canvas()
     x, low = c + 88, p.desc - 4
-    outer, inner = p.end("bl", x - pick(267, 274), p.desc + pick(74, 84), False)
+    outer, inner = p.end("bl", x - pick(250, 257), p.desc + pick(74, 84), False)
     p.band(
         g,
-        [(x + hv, xh, -90), (x + hv, low + 192, -90), (x - 138, low, 180), outer],
-        [(x - hv, xh, -90), (x - hv, low + 188, -90), (x - 148, low + h, 180), inner],
-        fit=[(1, 1, p.mean * 1.01)], head=Corners((None, slab(pick(179, 158)))), spur_end=2,
+        [(x + hv, xh, -90), (x + hv, low + 192, -90), (x - 132, low, 180), outer],
+        [(x - hv, xh, -90), (x - hv, low + 188, -90), (x - 142, low + h, 180), inner],
+        fit=[(1, 1, p.mean * 1.01)], head=Corners((None, slab(pick(170, 149)))), spur_end=2,
     )
     _dot(p, g, x)
     g.center_x_in_cell()
     G["j"] = g
 
     g = p.canvas()
-    x = c - pick(176, 190)
+    x = c - pick(168, 181)
     xs = x + v
-    outer, inner = p.end("tr", xs + pick(270, 250), xh - pick(70, 80), False)
-    p.stem(g, x, xs, 0, xh, (slab(pick(84, 70)), slab(pick(135, 112))), (slab(pick(75, 62)), None))
+    outer, inner = p.end("tr", xs + pick(252, 232), xh - pick(70, 80), False)
+    p.stem(g, x, xs, 0, xh, (slab(pick(78, 64)), slab(pick(126, 103))), (slab(pick(70, 57)), None))
     low = 44 + h * 1.17
     p.band(
         g,
-        [root((xs, xh - 44, 47)), (xs, xh - 44, 47), (xs + pick(153, 146), yt, 0), outer],
-        [root((xs, xh - low, 62)), (xs, xh - low, 62), (xs + pick(157, 150), yt - h, 0), inner],
+        [root((xs, xh - 44, 47)), (xs, xh - 44, 47), (xs + pick(146, 138), yt, 0), outer],
+        [root((xs, xh - low, 62)), (xs, xh - low, 62), (xs + pick(150, 142), yt - h, 0), inner],
         spur_end=2,
     )
     g.center_x_in_cell()
@@ -124,23 +124,23 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # i l
     for name, dotted in (("i", True), ("dotlessi", False)):
         g = p.canvas()
-        x, reach = c + 12, pick(178, 158)
-        p.stem(g, x - hv, x + hv, 0, xh, (slab(reach), slab(reach)), (slab(pick(167, 146)), None))
+        x, reach = c + 12, pick(168, 148)
+        p.stem(g, x - hv, x + hv, 0, xh, (slab(reach), slab(reach)), (slab(pick(158, 137)), None))
         if dotted:
             _dot(p, g, x)
         g.center_x_in_cell()
         G[name] = g
 
     g = p.canvas()
-    x, reach = c + 8, pick(182, 162)
-    p.stem(g, x - hv, x + hv, 0, asc, (slab(reach), slab(reach)), (slab(pick(167, 146)), None))
+    x, reach = c + 8, pick(172, 152)
+    p.stem(g, x - hv, x + hv, 0, asc, (slab(reach), slab(reach)), (slab(pick(158, 137)), None))
     g.center_x_in_cell()
     G["l"] = g
 
     # k v w x y z
     g = p.canvas()
     p.stem(g, SL, SL + v, 0, asc, SPURS, SPURS)
-    arm_and_leg(p, g, SL + v, pick(595.0, 606.0), pick(606.0, 616.0), xh, 0.34, 0.42)
+    arm_and_leg(p, g, SL + v, pick(536.5, 548.0), pick(550.0, 558.0), xh, 0.34, 0.42)
     G["k"] = g
 
     g = p.canvas()
@@ -319,10 +319,10 @@ def _y(p: Graver) -> GlyphCanvas:
     w = level_width(head, foot, p.thin)
     slope = math.degrees(math.atan2(d[1], d[0]))
     turn = add(foot, d, 84 / abs(d[1]))
-    end = p.end("bl", left + 11, p.desc + pick(66, 78), False)
+    end = p.end("bl", left + 6, p.desc + pick(66, 78), False)
     wl = level_width((left, xh), (c, 0), p.thick)
     p.diagonal(g, (left + wl / 2, xh), (c + 2, 6), p.thick, SPURS, None, clip=[SIDE(foot, head)])
-    x = turn[0] - 110
+    x = turn[0] - 104
     outer = [(turn[0] + w / 2, turn[1], slope), (x, low, 180), end[0]]
     inner = [(turn[0] - w / 2, turn[1], slope), (x - 6, low + h, 180), end[1]]
     a = p._corner((right, xh), (1.0, 0.0), d, spur())
@@ -354,7 +354,7 @@ def _spectacle_g(p: Graver) -> GlyphCanvas:
     left, right, xh, pick = p.round_x, p.W - p.round_x, p.xh, p.pick
     v, h = p.v * pick(0.93, 0.86), p.h * pick(0.94, 0.80)
     # upper bowl
-    ul, ur, y0 = left + 22, right - 78, pick(214.0, 206.0)
+    ul, ur, y0 = left + 22, right - 74, pick(214.0, 206.0)
     p.ring(g, ul, ur, y0, xh + p.ov, v, h)
     # lower loop
     b0, y1 = p.desc - 8, pick(74.0, 80.0)

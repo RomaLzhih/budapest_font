@@ -1,13 +1,14 @@
 """Shared typographic metrics and style configurations for Budapest Mono.
 
-The family has two members with a cell of their own:
+The family has two members:
 
-- Plaque: an engraved calling card, 660 / 1000 em wide.
-- Beitie: a carved roman, 600 / 1000 em wide.
+- Plaque: an engraved calling card.
+- Beitie: a carved roman.
 
-Line height, box-drawing weights, underline and weight classes are the same in
-both, so either one can replace the other without changing the line spacing.
-The column width differs: text reflows when you switch.
+Cell (600 / 1000 em), line height, box-drawing weights, underline and weight
+classes are the same in both, so either one can replace the other without
+moving the text. The cell is a value of the style all the same: read `advance`
+instead of assuming 600.
 """
 
 from dataclasses import dataclass
@@ -137,12 +138,12 @@ def _styles(member: str, weights: dict[str, tuple[float, float, float, float]], 
 PLAQUE_STYLES: dict[str, StyleConfig] = _styles(
     "plaque",
     {
-        "Regular": (95.0, 86.0, 70.0, 55.0),
-        "Bold": (134.0, 114.0, 92.0, 46.0),
-        "Italic": (92.0, 83.0, 72.0, 55.0),
-        "BoldItalic": (130.0, 110.0, 92.0, 46.0),
+        "Regular": (92.0, 84.0, 70.0, 52.0),
+        "Bold": (130.0, 112.0, 90.0, 44.0),
+        "Italic": (89.0, 81.0, 72.0, 52.0),
+        "BoldItalic": (126.0, 108.0, 90.0, 44.0),
     },
-    advance=660, cap_height=700, x_height=530, asc_height=774, fig_height=700, overshoot=12,
+    advance=600, cap_height=700, x_height=530, asc_height=774, fig_height=700, overshoot=12,
 )
 
 STYLES: dict[str, StyleConfig] = PLAQUE_STYLES

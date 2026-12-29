@@ -9,8 +9,8 @@ from budapest.plaque.kit import SPURS, Graver, level_width, spur
 
 
 # Where the marks below a letter are rooted in its foot: x in the upright, x in the italic.
-_CEDILLA = {"C": (344, 292), "S": (334, 284), "T": (330, 218), "c": (356, 318), "s": (330, 276), "t": (408, 304)}
-_OGONEK = {"A": (560, 562), "E": (556, 510), "a": (550, 508), "e": (426, 380)}
+_CEDILLA = {"C": (314, 262), "S": (304, 254), "T": (300, 188), "c": (326, 286), "s": (300, 246), "t": (377, 279)}
+_OGONEK = {"A": (506, 510), "E": (502, 456), "a": (498, 455), "e": (387, 342)}
 
 
 def _lean(g: GlyphCanvas, s: StyleConfig, pivot_y: float) -> GlyphCanvas:
@@ -40,7 +40,7 @@ def _mark(p: Graver, kind: str, base: str, upper: bool) -> GlyphCanvas:
         r, t = pick(68.0, 72.0) if upper else pick(76.0, 82.0), p.h * pick(0.44, 0.40)
         g.ring(c, low - 8 + r, r, r, t, t, k=0.58)
         return g
-    dx, dy, t = 112.0, 54.0 if upper else 76.0, p.h * pick(0.72, 0.66)
+    dx, dy, t = 104.0, 54.0 if upper else 76.0, p.h * pick(0.72, 0.66)
     half = level_width((0, 0), (dy, dx), t) / 2  # half the thickness of the slanted strokes, measured upright
     ends, tip = (low + half + dy, low + half) if kind == "caron" else (low + half, low + half + dy)
     g.strokes([((c - dx, ends), (c, tip)), ((c + dx, ends), (c, tip))], t)
@@ -58,7 +58,7 @@ def build_marked_letters(s: StyleConfig, base: dict[str, GlyphCanvas]) -> dict[s
 
     # t with caron: a stroke beside the stem, as Czech typography writes it
     g = base["t"].copy()
-    x = p.c + (86.0 if not s.is_italic else 122.0)
+    x = p.c + (82.0 if not s.is_italic else 124.0)
     g.polygon([(x, 604), (x + 40, 604), (x + p.pick(92, 104), 788), (x + 6, 788)])
     out["tcaron"] = g
     return out
@@ -79,17 +79,17 @@ def sharp_s(s: StyleConfig) -> GlyphCanvas:
     p = Graver(s)
     g, pick, c = p.canvas(), p.pick, p.c
     v, h = p.v * 0.98, p.h * 0.98
-    x, r1, r2 = p.stem_x + 8 + v / 2, pick(536.0, 552.0) - v / 2, pick(602.0, 612.0) - v / 2
-    top, waist, end, bar = p.asc + 8 - h / 2, 428.0, pick(c - 62, c - 34), h * 0.92
+    x, r1, r2 = p.stem_x + 8 + v / 2, pick(486.0, 500.0) - v / 2, pick(548.0, 557.0) - v / 2
+    top, waist, end, bar = p.asc + 8 - h / 2, 428.0, pick(c - 56, c - 30), h * 0.92
     p.trace(g, [
-        (x, 0, 90, v), (x, 572, 90, v), (c - 26, top, 0, h), (r1, 604, -90, v), (c + 14, waist, 180, bar), (end, waist, 180, bar),
+        (x, 0, 90, v), (x, 572, 90, v), (c - 24, top, 0, h), (r1, 604, -90, v), (c + 13, waist, 180, bar), (end, waist, 180, bar),
     ], head=SPURS)
     y0, y1, t = waist - bar / 2, waist + bar / 2, (v + h) / 2 * 1.02
-    tip = p.end("bl", pick(c - 88, c - 62), pick(54.0, 66.0), False, 0.94)
+    tip = p.end("bl", pick(c - 80, c - 56), pick(54.0, 66.0), False, 0.94)
     p.band(
         g,
-        [(end, y1, 0), (c + 34, y1, 0), (r2 + v / 2, 208, -90), (c + 22, -p.ov, 180), tip[0]],
-        [(end, y0, 0), (c + 30, y0, 0), (r2 - v / 2, 206, -90), (c + 20, h - p.ov, 180), tip[1]],
+        [(end, y1, 0), (c + 31, y1, 0), (r2 + v / 2, 208, -90), (c + 20, -p.ov, 180), tip[0]],
+        [(end, y0, 0), (c + 27, y0, 0), (r2 - v / 2, 206, -90), (c + 18, h - p.ov, 180), tip[1]],
         fit=[(1, 1, t), (2, 2, t)], spur_end=2,
     )
     return _lean(g, s, p.xh / 2)
@@ -137,8 +137,8 @@ def section(s: StyleConfig) -> GlyphCanvas:
     p = Graver(s)
     g, c, w, t = p.canvas(), p.c, p.v * p.pick(0.80, 0.70), p.h * p.pick(0.82, 0.70)
     p.trace(g, [
-        (c + 168, 636, 152, t), (c + 6, 734 - t / 2, 180, t), (c - 178, 590, -90, w), (c, 456, -20, w),
-        (c + 178, 322, -90, w), (c, 164, 160, w),
+        (c + 153, 636, 152, t), (c + 5, 734 - t / 2, 180, t), (c - 162, 590, -90, w), (c, 456, -20, w),
+        (c + 162, 322, -90, w), (c, 164, 160, w),
     ], cut_start=True)
     turned = g.copy()
     turned.rotate(180, c, 310)
@@ -149,13 +149,13 @@ def section(s: StyleConfig) -> GlyphCanvas:
 def pi(s: StyleConfig) -> GlyphCanvas:
     p = Graver(s)
     g, v, h, xh = p.canvas(), p.v * 0.94, p.h * 0.98, p.xh
-    p.bar(g, 52, p.W - 52, xh - h, xh, (spur(), None))
-    p.stem(g, 142, 142 + v, 0, xh - h / 2, (spur(), spur()))
-    x, tip = p.W - 142 - v, p.end("br", p.W - 46, p.pick(54.0, 62.0), False)
+    p.bar(g, 47, p.W - 47, xh - h, xh, (spur(), None))
+    p.stem(g, 128, 128 + v, 0, xh - h / 2, (spur(), spur()))
+    x, tip = p.W - 128 - v, p.end("br", p.W - 42, p.pick(54.0, 62.0), False)
     p.band(
         g,
-        [(x, xh - h / 2, -90), (x, 140, -90), (x + 104, -p.ov, 0), tip[0]],
-        [(x + v, xh - h / 2, -90), (x + v, 134, -90), (x + 122, h - p.ov, 0), tip[1]],
+        [(x, xh - h / 2, -90), (x, 140, -90), (x + v + 3, -p.ov, 0), tip[0]],
+        [(x + v, xh - h / 2, -90), (x + v, 134, -90), (x + v + 20, h - p.ov, 0), tip[1]],
         spur_end=2,
     )
     return g

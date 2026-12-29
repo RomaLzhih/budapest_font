@@ -12,12 +12,12 @@ def test_plaque_member():
     assert all(s.design == "plaque" for s in PLAQUE_STYLES.values())
     for key, s in PLAQUE_STYLES.items():
         assert s.family_name == "Budapest Mono Plaque" and s.postscript_name == "BudapestMonoPlaque-" + key
-        assert (s.advance, s.ascender, s.descender, s.cap_height, s.x_height) == (660, 880, -240, 700, 530)
+        assert (s.advance, s.ascender, s.descender, s.cap_height, s.x_height) == (600, 880, -240, 700, 530)
 
 
 @pytest.mark.parametrize(
     "key,v,h,thin",
-    [("Regular", 95, 86, 70), ("Bold", 134, 114, 92), ("Italic", 92, 83, 72), ("BoldItalic", 130, 110, 92)],
+    [("Regular", 92, 84, 70), ("Bold", 130, 112, 90), ("Italic", 89, 81, 72), ("BoldItalic", 126, 108, 90)],
 )
 def test_plaque_weights(key, v, h, thin):
     s = PLAQUE_STYLES[key]

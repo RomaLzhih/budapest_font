@@ -55,13 +55,13 @@ def build_punctuation(s: StyleConfig, capital_s: GlyphCanvas) -> dict[str, Glyph
 
     # @ : a small single-storey a whose stem runs on around it
     g = p.canvas()
-    x, a, b = 446.0, pick(58.0, 66.0), pick(602.0, 594.0)
+    x, a, b = 405.0, pick(57.0, 64.0), pick(543.0, 536.0)
     w, t = v * 0.64, h * 0.78
     p.trace(g, [
-        (c + 165, 22, 198, t), (c + 28, -3, 180, t), (a, 335, 90, w), (352, 722, 0, t), (b, 352, -90, w),
-        (500, 124, 180, t * 0.94), (x, 236, 90, w), (x, 480, 90, w),
+        (c + 150, 22, 198, t), (c + 25, -3, 180, t), (a, 335, 90, w), (320, 722, 0, t), (b, 352, -90, w),
+        (pick(460.0, 459.0), 124, 180, t * 0.94), (x, 236, 90, w), (x, 480, 90, w),
     ])
-    p.ring(g, 180, x + 4, 198, 480, w * 1.03, t)
+    p.ring(g, 162, x + 4, 198, 480, w * 1.03, t)
     G["at"] = g
 
     # * : six cuts that widen outwards
@@ -78,7 +78,7 @@ def build_punctuation(s: StyleConfig, capital_s: GlyphCanvas) -> dict[str, Glyph
     g.polygon(star)
     G["asterisk"] = g
 
-    # + : as wide as the other operators of the wide cell
+    # + : as wide as the other operators
     g = p.canvas()
     r, t = pick(218.0, 222.0), h * 0.475
     g.rect(c - r, om - t, c + r, om + t)

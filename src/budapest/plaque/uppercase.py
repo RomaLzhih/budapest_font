@@ -19,8 +19,8 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     W, c, ov, C = p.W, p.c, p.ov, p.cap
     L, R = p.stem_x - 6, W - p.stem_x + 6
     OL, OR = p.round_x - 2, W - p.round_x + 2
-    VL = p.v_x - 2
-    arm = W - 55.5  # right end of the arms of E F L
+    VL = p.v_x
+    arm = W - 50  # right end of the arms of E F L
     x0 = L + hv  # bars and bowls start inside the stem
     half = h * 0.47  # half of a middle bar
     G: dict[str, GlyphCanvas] = {}
@@ -40,7 +40,7 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     m = C * WAIST
     g = p.canvas()
     p.stem(g, L, L + v, 0, C, LEFT_SPUR, LEFT_SPUR)
-    bowl(g, OR - pick(27.5, 25.0), 0.42, m - half, C)
+    bowl(g, OR - pick(26.0, 23.5), 0.42, m - half, C)
     bowl(g, OR - 2, 0.42, 0, m + half)
     G["B"] = g
 
@@ -101,7 +101,7 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         g = p.canvas()
         p.stem(g, L, L + v, 0, C, LEFT_SPUR if name == "E" else SPURS, LEFT_SPUR)
         p.bar(g, x0, arm, C - h, C, None, LEFT_SPUR)
-        p.bar(g, x0, arm - 66, m - half, m + half, None, SPURS)
+        p.bar(g, x0, arm - 62, m - half, m + half, None, SPURS)
         if name == "E":
             p.bar(g, x0, arm + 4, 0, h, None, RIGHT_SPUR)
         G[name] = g
@@ -113,7 +113,7 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     g = p.canvas()
     p.stem(g, c - hv, c + hv, 0, C - h * 0.4, SPURS)
-    p.bar(g, 49, W - 49, C - h, C, LEFT_SPUR, LEFT_SPUR)
+    p.bar(g, 44, W - 44, C - h, C, LEFT_SPUR, LEFT_SPUR)
     G["T"] = g
 
     g = p.canvas()
@@ -128,33 +128,33 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     G["H"] = g
 
     g = p.canvas()
-    reach = slab(pick(162, 146))
+    reach = slab(pick(152, 136))
     p.stem(g, c - hv, c + hv, 0, C, (reach, reach), (reach, reach))
     G["I"] = g
 
     g = p.canvas()
-    x = c + 114
-    outer, inner = p.end("bl", x - pick(314, 318), pick(78.0, 88.0), False, 1.05)
+    x = c + 108
+    outer, inner = p.end("bl", x - pick(294, 298), pick(78.0, 88.0), False, 1.05)
     p.band(
         g,
-        [(x + hv, C, -90), (x + hv, 204, -90), (x - 158, -ov, 180), outer],
-        [(x - hv, C, -90), (x - hv, 200, -90), (x - 166, h - ov, 180), inner],
-        fit=[(1, 1, t)], head=Corners((spur(), slab(pick(160, 146)))), spur_end=2,
+        [(x + hv, C, -90), (x + hv, 204, -90), (x - 150, -ov, 180), outer],
+        [(x - hv, C, -90), (x - hv, 200, -90), (x - 158, h - ov, 180), inner],
+        fit=[(1, 1, t)], head=Corners((spur(), slab(pick(150, 136)))), spur_end=2,
     )
     g.center_x_in_cell()
     G["J"] = g
 
     g = p.canvas()
     p.stem(g, L, L + v, 0, C, SPURS, SPURS)
-    arm_and_leg(p, g, L + v, pick(597.0, 602.0), pick(611.0, 616.0), C, 0.37, 0.40, 1.04)
+    arm_and_leg(p, g, L + v, pick(540.0, 548.0), pick(556.0, 562.0), C, 0.37, 0.40, 1.04)
     g.center_x_in_cell()
     G["K"] = g
 
     g = p.canvas()
-    left, w = p.m_x - 1, v * pick(0.88, 0.80)
+    left, w = p.m_x - 1, v * pick(0.88, 0.76)
     p.stem(g, left, left + w, 0, C, FINE, (FINE[0], None))
     p.stem(g, W - left - w, W - left, 0, C, FINE, (None, FINE[1]))
-    k = pick(1.0, 0.90)
+    k = pick(1.0, 0.86)
     p.zigzag(g, [left + w * 0.12, c, W - left - w * 0.12], [C, C * 0.20, C], [v * 0.80 * k, v * 0.74 * k], p.flat * 0.80)
     G["M"] = g
 

@@ -49,12 +49,12 @@ class Quill(Graver):
     def __init__(self, s: StyleConfig):
         super().__init__(s)
         self.up = s.thin_stem * 1.09  # an upstroke: the slant takes 9% of its thickness away
-        self.L, self.R = self.pick(96.0, 84.0), self.pick(550.0, 562.0)  # outer edges of the stems of n
+        self.L, self.R = self.pick(87.0, 76.0), self.pick(501.0, 512.0)  # outer edges of the stems of n
         self.top, self.low = self.xh + self.ov * 0.8, -self.ov
 
     # ---- how a stem starts ---------------------------------------------
 
-    def entry(self, xl, v=None, reach=80.0, lean=0.0) -> Cap:
+    def entry(self, xl, v=None, reach=73.0, lean=0.0) -> Cap:
         """The stroke that comes in from the left and becomes a stem with its left edge at xl.
 
         lean: how far the stem moves to the right for every unit it goes down.
@@ -70,7 +70,7 @@ class Quill(Graver):
     def loop(self, g, xl) -> Cap:
         """The ascender of b h k l: a thin stroke out of the stem that turns over and comes down as the stem."""
         v, t, h = self.v, self.up * self.pick(0.96, 0.84), self.h * self.pick(0.92, 0.80)
-        xr, top, gap = xl + v, self.asc + 18, self.pick(80.0, 64.0)
+        xr, top, gap = xl + v, self.asc + 18, self.pick(75.0, 60.0)
         x1, y, y0 = xr + gap + t, top - self.pick(116.0, 122.0), 474.0
         y1 = y0 + t * 1.26
         inner = [(xr, y1, 38), (x1 - t, y, 90), (xr + gap * 0.44, top - h, 180), (xr, y - 16, -90), (xr, y1, -90)]
@@ -87,13 +87,14 @@ class Quill(Graver):
     def _flick(self, xl, v, reach, base=0.0) -> tuple[list, list]:
         """Left and right edge of a stem's foot that turns and leaves the letter to the right."""
         h, xr, y, low = self.h * 0.95, xl + v, base + 128.0, base + self.low
-        tip, cut = (xr + reach, base + 46.0), self.up * 0.80
+        tip, cut = (xr + reach, base + 46.0), self.up * 0.80 * max(v / self.v, 0.80)
+        turn = min(29.0, reach * 0.30)  # a short flick has to turn sooner, or its upper edge waves
         return (
             [(xl, y, -90), (xl + v * 0.98, low, 0), (*tip, 44)],
-            [(xr, y - 6, -90), (xr + 32, low + h, 0), (tip[0], tip[1] + cut, 46)],
+            [(xr, y - 6, -90), (xr + turn, low + h, 0), (tip[0], tip[1] + cut, 46)],
         )
 
-    def flick(self, g, xl, head, y1=0.0, reach=104.0, base=0.0) -> None:
+    def flick(self, g, xl, head, y1=0.0, reach=95.0, base=0.0) -> None:
         """A stem that leaves the letter to the right. y1: its height, if no cap gives it."""
         left, right = self._flick(xl, self.v, reach, base)
         self.band(g, [(xl, y1, -90), *left], [(xl + self.v, y1, -90), *right], square=ROUND, head=head)
@@ -136,12 +137,12 @@ class Quill(Graver):
         one = [(xs + 44, xh, 180), (xl + w * 0.62, xh, 180), (xl, m, -90), (xl + w * 0.40, self.low, 0), rise, root(rise, 1)]
         two = [
             (xs + 44, xh - h, 180), (xl + w * 0.66, xh - h, 180), (xl + v, m, -90),
-            (xl + w * 0.43, self.low + h * 0.95, 0), (xs, 150 + t * 2.7, 90), (xs + 44, 150 + t * 2.7, None),
+            (xl + w * self.pick(0.43, 0.485), self.low + h * 0.95, 0), (xs, 150 + t * 2.7, 90), (xs + 44, 150 + t * 2.7, None),
         ]
         mean = (v + h) / 2 * 1.02
         self.band(g, one, two, fit=[(1, 1, mean), (2, 2, mean), (3, 3, t * 1.04)], square=ROUND)
 
-    def cup(self, g, xl, points: list[float], xr, thick, thin, flat, reach=80.0) -> None:
+    def cup(self, g, xl, points: list[float], xr, thick, thin, flat, reach=73.0) -> None:
         """v and w: in from the left at xl, down and up through the points on the baseline, up to xr, where the stroke bends in."""
         xh, end = self.xh, points[-1] + flat / 2
         w = thick
@@ -157,8 +158,11 @@ class Quill(Graver):
         # the last stroke
         y = xh - 104.0
         a = math.degrees(math.atan2(y, xr - thin - end)) - 5
+        # it grows out of the foot, which is w wide, and stays inside it on the left
+        slope = math.radians(a)
+        foot = max(end - thin * 0.62, end - w + 1 + thin / 2 / math.sin(slope) - 8 / math.tan(slope))
         self.trace(g, [
-            (end - thin * 0.62, -8, a, thin), (xr - thin * 0.54, y, 87, thin * 1.06), (xr - thin * 1.02, xh - thin * 0.20, 138, thin * 0.86),
+            (foot, -8, a, thin), (xr - thin * 0.54, y, 87, thin * 1.06), (xr - thin * 1.02, xh - thin * 0.20, 138, thin * 0.86),
         ], square=0.96, clip=[ABOVE(0.0)])
 
 
@@ -172,42 +176,42 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     v, h, t, pick = p.v, p.h, p.up, p.pick
     xh, asc, desc, L, R, top, low = p.xh, p.asc, p.desc, p.L, p.R, p.top, p.low
     xi, hv, mean, c = R - v, v / 2, p.mean * 1.02, p.c
-    OL, OR = pick(78.0, 66.0), p.W - pick(78.0, 66.0)
+    OL, OR = pick(71.0, 60.0), p.W - pick(71.0, 60.0)
     G: dict[str, GlyphCanvas] = {}
 
     # a d g q: the pod and a stem on its right
-    PL = pick(64.0, 52.0)
+    PL = pick(58.0, 47.0)
     g = p.canvas()
     p.pod(g, PL, xi)
     p.flick(g, xi, RIGHT_SPUR, xh)
     G["a"] = g
 
     g = p.canvas()
-    p.pod(g, PL - 12, xi - 12)
-    p.flick(g, xi - 12, LEFT_SPUR, asc)
+    p.pod(g, PL - 11, xi - 11)
+    p.flick(g, xi - 11, LEFT_SPUR, asc)
     G["d"] = g
 
     g = p.canvas()
     p.pod(g, PL + 6, xi + 6)
-    p.sweep(g, R + 6, RIGHT_SPUR, pick(430.0, 440.0))
+    p.sweep(g, R + 6, RIGHT_SPUR, pick(391.0, 400.0))
     G["g"] = g
     G["g.ss03"] = g.copy()
 
     g = p.canvas()
     p.pod(g, PL + 2, xi + 2)
-    p.flick(g, xi + 2, RIGHT_SPUR, xh, 78.0, desc + 6)
+    p.flick(g, xi + 2, RIGHT_SPUR, xh, 71.0, desc + 6)
     G["q"] = g
 
     # h n r u m
     for name in "hn":
         g = p.canvas()
         p.post(g, L, p.loop(g, L) if name == "h" else p.entry(L), SPURS)
-        p.spring(g, L + v, R, reach=104.0)
+        p.spring(g, L + v, R, reach=95.0)
         G[name] = g
 
     g = p.canvas()
-    x = L + pick(30.0, 26.0)
-    xs, xe = x + v, R + 10
+    x = L + pick(27.0, 24.0)
+    xs, xe = x + v, R + 9
     p.post(g, x, p.entry(x), SPURS)
     end, yo = p.end("tr", xe, xh - pick(64.0, 72.0), False), xh - 132
     p.band(
@@ -224,11 +228,11 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     G["u"] = g
 
     g = p.canvas()
-    w, x0, x1 = v * pick(0.84, 0.74), pick(88.0, 76.0), pick(590.0, 600.0)
+    w, x0, x1 = v * pick(0.80, 0.70), pick(80.0, 69.0), pick(537.0, 546.0)
     mid, arch = (x0 + x1) / 2 + w / 2, (w, h * 0.90, t * pick(0.82, 0.74), 92.0)
-    p.post(g, x0, p.entry(x0, w, 58.0), FINE, w)
+    p.post(g, x0, p.entry(x0, w, 53.0), FINE, w)
     p.spring(g, x0 + w, mid, *arch, foot=FINE)
-    p.spring(g, mid, x1, *arch, reach=66.0)
+    p.spring(g, mid, x1, *arch, reach=60.0)
     G["m"] = g
 
     # b p
@@ -238,21 +242,21 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.band(
         g,
         [(x, xh, -90), (x, 180, -90), (x + w * 0.50, low, 0), (r, m, 90), (xs + (r - xs) * 0.54, top, 180), (xs, yo, 238), root((xs, yo, 238), 1)],
-        [(xs, xh, -90), (xs, 176, -90), (x + w * 0.52, low + h, 0), (r - v, m, 90), (xs + (r - xs) * 0.50, top - h, 180),
+        [(xs, xh, -90), (xs, 176, -90), (x + w * 0.52, low + h, 0), (r - v, m, 90), (xs + (r - xs) * pick(0.50, 0.45), top - h, 180),
          (xs, yo - t * 2.7, -90), (xs - 44, yo - t * 2.7, None)],
         fit=[(1, 1, mean), (2, 2, mean), (3, 3, mean), (4, 4, t * 1.04)], head=p.loop(g, x), square=ROUND,
     )
     G["b"] = g
 
     g = p.canvas()
-    x, r = L + pick(32.0, 28.0), OR + pick(24.0, 18.0)
+    x, r = L + pick(29.0, 25.0), OR + pick(22.0, 16.0)
     xs, yo = x + v, xh - 132
     w = r - xs
     p.post(g, x, p.entry(x), SPURS, y0=desc)
     p.band(
         g,
         [root((xs, yo, 60)), (xs, yo, 60), (xs + w * 0.52, top, 0), (r, m, -90), (xs + w * 0.44, low, 180), (xs, 30, 158), root((xs, 30, 158), 1)],
-        [(xs - 44, yo - t * 2.9, None), (xs, yo - t * 2.9, 90), (xs + w * 0.50, top - h, 0), (r - v, m, -90), (xs + w * 0.44, low + h, 180),
+        [(xs - 44, yo - t * 2.9, None), (xs, yo - t * 2.9, 90), (xs + w * pick(0.50, 0.44), top - h, 0), (r - v, m, -90), (xs + w * 0.44, low + h, 180),
          (xs, 34 + h * 1.02, 160), root((xs, 34 + h * 1.02, 160), 1)],
         fit=[(1, 1, t * 1.04), (2, 2, mean), (3, 3, mean)], square=ROUND,
     )
@@ -261,7 +265,7 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # c e o s
     m, xl = xh * 0.48, OL - 4
     g = p.canvas()
-    end, tip = p.end("tr", OR - 18, xh - pick(92.0, 102.0), True), (OR + 32, 66.0)
+    end, tip = p.end("tr", OR - 16, xh - pick(92.0, 102.0), True), (OR + 29, 66.0)
     p.band(
         g,
         [end[0], (c + 16, top, 180), (xl, m, -90), (c + 18, low, 0), (*tip, 40)],
@@ -287,99 +291,99 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     G["o"] = g
 
     g = p.canvas()
-    s_curve(p, g, OL + 14, OR - 14, low, top + 2, v * 0.985, h, -17.0, 10.0, pick(98.0, 108.0))
+    s_curve(p, g, OL + 13, OR - 13, low, top + 2, v * 0.985, h, -17.0, 10.0, pick(98.0, 108.0))
     G["s"] = g
 
     # f t
     g = p.canvas()  # from the hook below, up the stem, to the hook at the top
     x = c + 2
-    low_end = p.end("bl", x - pick(214, 220), desc + pick(58, 66), True)
-    top_end = p.end("tr", x + pick(208, 214), asc - pick(56, 66), False)
+    low_end = p.end("bl", x - pick(195, 200), desc + pick(58, 66), True)
+    top_end = p.end("tr", x + pick(190, 195), asc - pick(56, 66), False)
     p.band(
         g,
-        [low_end[1], (x - 118, desc - 6 + h, 0), (x - hv, desc + 176, 90), (x - hv, asc - 180, 90), (x + 104, asc + 10, 0), top_end[0]],
-        [low_end[0], (x - 106, desc - 6, 0), (x + hv, desc + 180, 90), (x + hv, asc - 176, 90), (x + 116, asc + 10 - h, 0), top_end[1]],
+        [low_end[1], (x - 108, desc - 6 + h, 0), (x - hv, desc + 176, 90), (x - hv, asc - 180, 90), (x + 95, asc + 10, 0), top_end[0]],
+        [low_end[0], (x - 97, desc - 6, 0), (x + hv, desc + 180, 90), (x + hv, asc - 176, 90), (x + 106, asc + 10 - h, 0), top_end[1]],
         fit=[(3, 3, p.mean)], fit_one=[(1, 1, p.mean)], spur_start=1, spur_end=2, square=ROUND,
     )
-    p.bar(g, x - hv - pick(124, 108), x + hv + pick(136, 120), xh - h * 0.98, xh, LEFT_SPUR, RIGHT_SPUR)
+    p.bar(g, x - hv - pick(113, 98), x + hv + pick(124, 109), xh - h * 0.98, xh, LEFT_SPUR, RIGHT_SPUR)
     G["f"] = g
 
     g = p.canvas()
-    x = c - 104
-    p.flick(g, x, LEFT_SPUR, xh + 146, pick(168.0, 160.0))
-    p.bar(g, x - pick(124, 108), x + v + pick(166, 150), xh - h * 0.98, xh, LEFT_SPUR, RIGHT_SPUR)
+    x = c - 96
+    p.flick(g, x, LEFT_SPUR, xh + 146, pick(153.0, 145.0))
+    p.bar(g, x - pick(113, 98), x + v + pick(151, 136), xh - h * 0.98, xh, LEFT_SPUR, RIGHT_SPUR)
     G["t"] = g
 
     # i j l
     for name, dotted in (("i", True), ("dotlessi", False)):
         g = p.canvas()
-        x = c - 58
-        p.flick(g, x, p.entry(x, reach=pick(120.0, 108.0)), reach=pick(150.0, 140.0))
+        x = c - 54
+        p.flick(g, x, p.entry(x, reach=pick(109.0, 98.0)), reach=pick(137.0, 127.0))
         if dotted:
             _dot(p, g, x + hv + 8)
         G[name] = g
 
     g = p.canvas()
-    x = c + 54
-    p.sweep(g, x + v, p.entry(x, reach=pick(132.0, 118.0)), pick(330.0, 340.0))
+    x = c + 48
+    p.sweep(g, x + v, p.entry(x, reach=pick(120.0, 107.0)), pick(300.0, 309.0))
     _dot(p, g, x + hv + 8)
     G["j"] = g
 
     g = p.canvas()
-    x = c - 130
-    p.flick(g, x, p.loop(g, x), reach=pick(172.0, 162.0))
+    x = c - 120
+    p.flick(g, x, p.loop(g, x), reach=pick(156.0, 147.0))
     G["l"] = g
 
     # k: the arm closes into a small bowl, and the leg leaves from there
     g = p.canvas()
-    x, r, yo = L - 4, R - pick(18.0, 12.0), xh - 160
+    x, r, yo = L - 4, R - pick(16.0, 11.0), xh - 160
     xs, y0 = x + v, xh * 0.46
     w = r - xs
     p.post(g, x, p.loop(g, x), SPURS)
     p.band(
         g,
         [root((xs, yo, 60)), (xs, yo, 60), (xs + w * 0.60, top, 0), (r, xh - 126, -90), (xs + w * 0.42, y0 - h * 0.44, 188), (xs + 3, y0 - h * 0.44 - 10, 188)],
-        [(xs - 44, yo - t * 2.6, None), (xs, yo - t * 2.6, 90), (xs + w * 0.58, top - h * 0.96, 0), (r - v * 0.95, xh - 130, -90),
+        [(xs - 44, yo - t * 2.6, None), (xs, yo - t * 2.6, 90), (xs + w * pick(0.58, 0.53), top - h * 0.96, 0), (r - v * 0.95, xh - 130, -90),
          (xs + w * 0.42, y0 + h * 0.44, 188), (xs + 3, y0 + h * 0.44 - 10, 188)],
         fit=[(1, 1, t), (2, 2, mean * 0.98), (3, 3, mean * 0.96)], square=ROUND,
     )
-    tip = (R + 104, 68.0)
+    tip = (R + 95, 68.0)
     p.trace(g, [
-        (xs + w * 0.16, y0 - 6, -12, h * 0.80), (xs + w * 0.66, y0 * 0.50, -52, v * 0.98), (r + 4, low + h * 0.46, 0, h * 0.92), (*tip, 44, t * 0.60),
+        (xs + w * 0.16, y0 - 6, -12, h * 0.80), (xs + w * 0.66, y0 * 0.50, -56, v * 0.98), (r + 4, low + h * 0.46, 0, h * 0.92), (*tip, 44, t * 0.60),
     ], square=1.04, cut_end=True)
     G["k"] = g
 
     # v w x y z
     g = p.canvas()
-    p.cup(g, L + 10, [c - 16], R + 24, v * 0.97, t * 1.06, p.flat * 0.86)
+    p.cup(g, L + 9, [c - 15], R + 22, v * 0.97, t * 1.06, p.flat * 0.86)
     G["v"] = g
 
     g = p.canvas()
-    a, b = pick(78.0, 68.0), pick(596.0, 604.0)
-    p.cup(g, a, [a + (b - a) * 0.235, a + (b - a) * 0.70], b, v * pick(0.86, 0.74), t * pick(0.94, 0.86), p.flat * pick(0.74, 0.68), 58.0)
+    a, b = pick(71.0, 62.0), pick(542.0, 549.0)
+    p.cup(g, a, [a + (b - a) * 0.235, a + (b - a) * 0.70], b, v * pick(0.82, 0.70), t * pick(0.92, 0.82), p.flat * pick(0.72, 0.64), 53.0)
     G["w"] = g
 
     g = p.canvas()
     a, b = L - 6, R + 4
-    wa = level_width((b, xh), (a + 90, 0), t) / 2
-    p.diagonal(g, (b + 12 - wa, xh), (a + wa, 0), t, SPURS, SPURS)
+    wa = level_width((b, xh), (a + 82, 0), t) / 2
+    p.diagonal(g, (b + 11 - wa, xh), (a + wa, 0), t, SPURS, SPURS)
     p.trace(g, [
-        (a - 58, xh - 126, 46, t * 0.66), (a + 42, top - h * 0.46, 0, h * 0.92), (c - 6, xh * 0.5, -62, v * 0.98),
-        (b - 40, low + h * 0.46, 0, h * 0.92), (b + 74, 82, 46, t * 0.66),
+        (a - 53, xh - 126, pick(52, 50), t * pick(0.585, 0.61)), (a + 38, top - h * 0.46, 0, h * 0.92), (c - 6, xh * 0.5, -66, v * 0.98),
+        (b - 36, low + h * 0.46, 0, h * 0.92), (b + 67, 82, 46, t * 0.66),
     ], square=1.0, cut_start=True, cut_end=True)
     G["x"] = g
 
     g = p.canvas()
     p.spring(g, L, xi + 6, foot=p.entry(L), turned=True)
-    p.sweep(g, R + 6, RIGHT_SPUR, pick(430.0, 440.0))
+    p.sweep(g, R + 6, RIGHT_SPUR, pick(391.0, 400.0))
     G["y"] = g
 
     g = p.canvas()  # one outline: the bar at the top, the diagonal, and a foot that leaves with a flick
     a, b, k = L - 2, R + 4, h * 0.98
-    w, tip = level_width((b, xh), (a, 0), t * 1.04), (b + 46, 62.0)
+    w, tip = level_width((b, xh), (a, 0), t * 1.04), (b + 42, 62.0)
     c0, corner = reverse(p._corner((a, xh - k), (0.0, -1.0), (1.0, 0.0), spur()))
-    _, under = reverse(((a, 0.0), edge([(a, 0, 0), (b - 100, 0, 0), (*tip, 42)])))
-    over = edge([(a + w, k, 0), (b - 96, k, 0), (tip[0], tip[1] + t * 0.80, 44)])
+    _, under = reverse(((a, 0.0), edge([(a, 0, 0), (b - 91, 0, 0), (*tip, 42)])))
+    over = edge([(a + w, k, 0), (b - 87, k, 0), (tip[0], tip[1] + t * 0.80, 44)])
     outline(g, (a, xh), [
         ("L", (b, xh)), ("L", (b, xh - k)), ("L", (a + w, k)), *over, ("L", tip), *under, ("L", (a, k)), ("L", (b - w, xh - k)), ("L", c0), *corner,
     ])

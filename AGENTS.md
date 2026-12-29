@@ -10,39 +10,41 @@ All design decisions below were iteratively reviewed and confirmed with the auth
 
 ### Single Unified Family, Two Members (`Budapest Mono Plaque` + `Budapest Mono Beitie`)
 - The family has **two members**, each with four styles (Regular, Bold, Italic, Bold Italic), and every style of each member ships all-in-one (Latin + 2:1 CJK + Nerd Font icons):
-  - **`Budapest Mono Plaque`** (铭牌): an engraved calling card in a wide cell, with a cursive italic, `dist/ttf/BudapestMonoPlaque-*.ttf`. Redrawn from scratch on 2026-12-28; what it was before, a narrower semi-serif, is called *the first design* below. Everything in this section outside the Beitie subsection describes Plaque.
+  - **`Budapest Mono Plaque`** (铭牌): an engraved calling card with a cursive italic, `dist/ttf/BudapestMonoPlaque-*.ttf`. Redrawn from scratch on 2026-12-28; what it was before, a semi-serif with narrower letters, is called *the first design* below. Everything in this section outside the Beitie subsection describes Plaque.
   - **`Budapest Mono Beitie`** (碑帖): carved roman, written italic, `dist/ttf/BudapestMonoBeitie-*.ttf`. See *Budapest Mono Beitie (碑帖) Design Rules* below.
   - Both members share this repository, the build, QA, the docs and one `__version__`.
-  - **Their cells differ:** 660 / 1000 em in Plaque, 600 in Beitie. The line height is the same, so switching members keeps the rows and reflows the columns. Never assume 600 (or 1200 compiled) anywhere: read `StyleConfig.advance`.
+  - **Both cells are 600 / 1000 em wide** and the line height is the same, so switching members moves no text. The cell is still a value of the style: never write 600 (or 1200 compiled) into code, read `StyleConfig.advance`. Plaque was 660 wide for one evening (commit `274b5a8`), and everything shared can handle cells of different widths since.
 - Do **not** split Chinese or Nerd Font support into separate font families. This rule is about CJK and icons, and it holds for both members.
 - **The two members must keep different font names.** Editors and terminals pick a font only by name + weight + slant, and the two members have exactly the same weights and slants. If they shared name ID 1, or if a typographic family (name ID 16) grouped all eight fonts, matchers such as fontconfig could not tell them apart, and a terminal set to `Budapest Mono Plaque` could get Beitie. So name ID 1 is `Budapest Mono Plaque` vs `Budapest Mono Beitie` (PostScript `BudapestMonoPlaque-*` vs `BudapestMonoBeitie-*`), and neither sets a shared name ID 16. "One family" lives in the name prefix, the repository, the build, the docs and the version, the way Monaspace Neon and Argon are one family.
 - **`Budapest Mono Plaque`** (`dist/ttf/BudapestMonoPlaque-{Regular,Bold,Italic,BoldItalic}.ttf`) ships all-in-one with **32,730 glyphs per style**:
   1. **Original Latin & Coding Symbols** (ASCII + Hungarian/Central European Latin + Math/Typographic + Box Drawing + Block Elements + Powerline + 35+ OpenType `calt` programming ligatures).
   2. **Built-in 2:1 Chinese (CJK)** (`21,891` glyphs: Unified Ideographs + fullwidth Simplified Chinese punctuation + Kana):
-     - `Regular` → **Noto Sans CJK SC Medium** (matches the optical gray of the Latin, `v_stem = 95`)
+     - `Regular` → **Noto Sans CJK SC Medium** (matches the optical gray of the Latin, `v_stem = 92`)
      - `Bold` → **Noto Sans CJK SC Bold**
      - `Italic` → **AR PL UKai CN (`文鼎楷体`)** with a subtle `-5°` calligraphic lean, echoing the fountain-pen cursive English italic (falls back to Noto Sans CJK SC for rare characters outside UKai)
      - `Bold Italic` → **Noto Sans CJK SC Bold** with `-8°` lean
-     - Scaled 2.12 (Noto) and 2.16 (UKai) and centred in the 2640 cell. The cell grew by 10% in the redesign and the characters by 4%: any larger and they tower over the Latin, whose heights did not grow. UKai sits low in its em and is raised by 20, or 28 characters would leave the line.
+     - Scaled 2.04 (Noto) and 2.10 (UKai) and centred in the 2400 cell, as in the first design. UKai sits low in its em: from a scale of 2.14 on, characters leave the line.
   3. **Built-in Nerd Font v3 Icons** (`10,381` icons: Devicons, Seti-UI, Font Awesome + Ext, Codicons, Octicons, Pomicons, Weather, Font Logos, Powerline Extra, IEC Power, and Material Design Icons in supplementary Plane 15 `U+F0001–F1AF0` via `cmap` Format 12). They grow with the cell (`s.advance / 600`), so icons that join their neighbours, such as progress bars, still reach both edges.
 - `dist/woff2/BudapestMonoPlaque-*.woff2` remains a lightweight Latin-only webfont (~16 KB) for the browser playground (`specimen/index.html`).
 - **`Budapest Mono Beitie`** ships the same way with **32,746 glyphs per style**. The 16 extra glyphs are CJK `U+9FF0–9FFF`, which Source Han Serif has and Noto Sans CJK does not. Its Latin-only webfonts `dist/woff2/BudapestMonoBeitie-*.woff2` (~18–24 KB) serve `specimen/beitie.html`, which loads Chinese from the TTFs through `unicode-range`.
 
 ### Upright Aesthetic: Engraved Calling Card (名片)
-The author chose this design at this width on 2026-12-28 from three wider proposals (brass plaque 600, calling card 660, signboard 720), judging the Regular. **They have not reviewed the Bold, the redrawn cursive or anything in the terminal yet.** Glyphs live in `src/budapest/plaque/`; values below are design units (1000 UPM).
+The author chose this design on 2026-12-28 from three proposals (brass plaque 600, calling card 660, signboard 720). At 660 it proved too wide in their own terminals; mock-ups of kitty and Ghostty at 13 pt settled it at 600 the same day. **They have seen the 600 version only in those mock-ups so far.** Glyphs live in `src/budapest/plaque/`; values below are design units (1000 UPM).
+
+A terminal rounds the cell to whole pixels. At 13 pt on the author's Mac (26 px per em) 600 is 16 px in kitty and Ghostty; 660 is 18 px in kitty, which rounds up, and 17 px in Ghostty, which rounds to the nearest. Before changing the cell or the weights, show them mock-ups with the real cells.
 
 - **The idea:** lettering cut into a copper plate for a visiting card. Strokes of almost even weight, rounds that lean towards a square, and a needle-fine spur at every corner where a stroke ends.
 - **Weights** (`PLAQUE_STYLES` in `metrics.py`):
 
   | Style | `v_stem` | `h_stem` | `thin_stem` (upstrokes of the cursive) |
   |---|---|---|---|
-  | Regular | 95 | 86 | 70 (not used) |
-  | Bold | 134 | 114 | 92 (not used) |
-  | Italic | 92 | 83 | 72 |
-  | Bold Italic | 130 | 110 | 92 |
+  | Regular | 92 | 84 | 70 (not used) |
+  | Bold | 130 | 112 | 90 (not used) |
+  | Italic | 89 | 81 | 72 |
+  | Bold Italic | 126 | 108 | 90 |
 
 - **Heights:** capitals and figures 700, x-height 530, ascenders 774, descenders −205, overshoot 12.
-- **Coding-safe contrast:** level strokes keep at least 75% of the upright ones (now 85–91%), and the thinnest bars and upstrokes stay at 1.75 px or more at 24.58 px per em, the author's terminal (tapered tips aside). `tests/test_members.py` holds both.
+- **Coding-safe contrast:** level strokes keep at least 75% of the upright ones (now 86–91%), and the bars of letters and figures stay at 1.75 px or more at 24.58 px per em, the author's 4K terminal. `tests/test_members.py` holds both. The upstrokes of the cursive are 1.77 px there, thinner where room is short: 1.70 in the loops of `b h k l`, 1.63 in `w`, 1.45 in the arches of `m`.
 - **Rounds:** squareness 1.19 (`SQUARE` in `plaque/kit.py`; 1.0 is an ellipse), 1.12 in the cursive.
 - **Spurs** reach 16 out of a corner, 13 at the end of a curve, 11 on `m w M W`. That is 0.4 px in the terminal on purpose: at text sizes they only sharpen the corners, from about 40 px up they are the character of the face. Do not thicken them into serifs.
 - **Slabs:** flat feet as thick as a level stroke fill the cell of `i j l r 1 I`.
@@ -55,7 +57,7 @@ The author chose this design at this width on 2026-12-28 from three wider propos
 
 ### Italic Aesthetic: Fountain-Pen Cursive Handwriting
 - True cursive lowercase (`plaque/italic.py`): single-story `a`, looped tall ascenders (`b, h, k, l`), sweeping descenders (`f, g, j, y`), strokes that enter from the left and leave with an upward flick, paired with the slanted upright capitals and figures and `AR PL UKai` Chinese calligraphy.
-- It was redrawn with the upright, on the same graver, with flat cuts and spurs. The first cursive (`glyphs/italic_lower.py`, now drawn by Beitie only) could not be stretched to a 660 cell: its loops closed to pinholes and its joins opened.
+- It was redrawn with the upright, on the same graver, with flat cuts and spurs. The first cursive (`glyphs/italic_lower.py`, now drawn by Beitie only) could not be stretched when the letters grew wider: its loops closed to pinholes and its joins opened.
 - Everything is drawn upright and sheared by −11° at the end. The slant takes 9% off an upstroke, which `Quill` adds beforehand.
 
 ### Budapest Mono Beitie (碑帖) Design Rules
@@ -98,21 +100,22 @@ Carved roman, written italic: the upright is cut like an inscription, the italic
   - body widths: rounds are narrower (`o` ≈ 448), serifed letters wider (`n` ≈ 518), and narrow letters fill the cell with blades and tails. What remains of the first design's rule is its purpose, no fake mid-word spaces: `i l t f r I 1`, blades and tails included, stay at least 380 wide, `j` at least 340.
   The price: at 100% scaling and 12–13 px the thin horizontals are still under a pixel (76 units is 0.97 px at 13 px) and the wedge tips are far thinner, so they turn grey. Beitie targets screens at 150% scaling or more.
 - **Still binding for Beitie:** fixed pitch; the sidebearing rule (upright alphanumerics `LSB, RSB >= 30`, Bold `>= 24`, `|LSB - RSB| <= 36`), met by reshaping or moving glyphs, never by loosening thresholds; printable ASCII of the upright inside `[0, 1200]`; no polyline facets.
-- **Italic capitals and figures** are the upright ones slanted, as in Plaque, so they overhang the cell: worst cases Italic 29 left / 49 right, Bold Italic 35.5 / 55.5 (Plaque 22 / 42 and 32 / 52). The author decided this needs no limit; `qa.py` prints the worst values and never fails on them.
+- **Italic capitals and figures** are the upright ones slanted, as in Plaque, so they overhang the cell: worst cases Italic 29 left / 49 right, Bold Italic 35.5 / 55.5 (Plaque 26 / 46 and 34 / 54). The author decided this needs no limit; `qa.py` prints the worst values and never fails on them.
 - **Stroke machinery:** `drawing.py` is shared by both members, which change it only through pen styles. Beitie uses `CARVED` for the upright (lozenge dots, butt caps, mitred joins) and `CARVED_ITALIC` (lozenge dots), Plaque `ENGRAVED` and `ENGRAVED_ITALIC` (square dots, butt caps, mitred joins). `beitie/kit.py` trims stroke ends flat and clips outlines exactly, so curves stay cubic. A change to shared code that moves one point of either member fails `tests/test_original_unchanged.py`.
 - Both members store hmtx `lsb = xMin` of the compiled outline for every glyph, keeping `head.flags = 0x0003` (bit 1 set).
 
 ### Strict Monospace & Optical Rhythm Rules (Hard-Won Lessons!)
 - **Design space vs Compiled UPM:**
-  - All glyph builders author in clean **1000 UPM** coordinates (`ascender = 880`, `descender = -240`; Plaque `advance = 660`, `cap_height = 700`, `x_height = 530`; Beitie `600`, `725`, `560`).
-  - `builder.py` compiles at **`UPM_SCALE = 2` → `2000 UPM`** (Plaque `1320` halfwidth and `2640` fullwidth CJK, Beitie `1200` and `2400`; `ascender = 1760`, `descender = -480`) for 2× finer HiDPI TrueType curve resolution with exact zero-drift integer scaling.
+  - All glyph builders author in clean **1000 UPM** coordinates (`advance = 600`, `ascender = 880`, `descender = -240`; Plaque `cap_height = 700`, `x_height = 530`; Beitie `725`, `560`).
+  - `builder.py` compiles at **`UPM_SCALE = 2` → `2000 UPM`** (`1200` halfwidth and `2400` fullwidth CJK, `ascender = 1760`, `descender = -480`) for 2× finer HiDPI TrueType curve resolution with exact zero-drift integer scaling.
   - The modules both members share (`glyphs/`) were drawn for a 600 cell and stretch their wide symbols by `k = s.advance / 600`. New symbols there must do the same.
 - **Harmonized width envelope (critical for smooth terminal reading!):**
-  - In Plaque `a e g n o` are 554–558 wide (Bold 575–580), `m` and `w` 586–590 (606); narrow letters (`i, l, t, f, r, I, 1`) are widened with slabs and bars to 423–459 (431–458) and centred, so there are **no fake mid-word spaces**. `j` is 321 (344), as its hook and flag both point left. *(Beitie has its own widths, see its rules. The sidebearing rule below applies to both members.)*
+  - In Plaque `a e g n o` are 507–512 wide (Bold 524–532), `m` and `w` 534–538 (550); narrow letters (`i, l, t, f, r, I, 1`) are widened with slabs and bars to 400–436 (407–434) and centred, so there are **no fake mid-word spaces**; they may not fall below 380. `j` is 304 (327), as its hook and flag both point left. *(Beitie has its own widths, see its rules. The sidebearing rule below applies to both members.)*
   - **No overhangs / asymmetric shifts:** Every upright alphanumeric MUST have `LSB >= 30`, `RSB >= 30` (Bold `>= 24`), and `|LSB - RSB| <= 36` (enforced automatically by `scripts/qa.py`).
-  - **Balanced `a` vs `g`:** `g` width must stay within `0.85–1.20×` of `a` width (Plaque: `a = 1109, g = 1113` in 2000 UPM).
+  - **Balanced `a` vs `g`:** `g` width must stay within `0.85–1.20×` of `a` width (Plaque: `a = 1014, g = 1018` in 2000 UPM).
 - **HiDPI Curve Quality Rules:**
   - **A stem and the curve it turns into are ONE outline.** Two outlines that only just meet come apart on screen: the fonts carry no bytecode, so FreeType's auto-hinter (Ghostty, Pillow) moves every edge by itself. The first Bold `n` and `h` of the calling card had an arch and a stem overlapping by 1 unit and showed a light line across the shoulder at 56 px. Where a stroke does grow out of a stem, start it well inside (`root` in `plaque/kit.py`: 44 units). `tests/test_plaque_glyphs.py` renders the letters at risk and looks for such lines. The `5` had the same fault as a small tooth, seen only from about 200 px up: enlarge a glyph after redrawing it.
+  - **After changing a width, compare every curve with the one before.** A curve whose ends move closer while its directions stay bends back or turns in a single spot. From 660 to 600 the entry of the italic `x` got a wave, the counters of the bold italic `a b d g p q` ran to a point, and the last stroke of `w` stuck out of its foot. Give the turn more room or a steeper direction.
   - Plaque draws a stroke from its two edges, each a chain of single cubics (`plaque/kit.py`): nothing is offset, sampled or fitted. The next two rules are about the shared `drawing.py` and Beitie.
   - Elliptical arcs (`e, c, C, G, B, D, P, R`) use **exact analytical inner/outer cubic arcs** in `drawing.py` (~32–60 pts, zero facets).
   - General stroked curves (`s, S, a, b, d, g, r`, all cursive italic) run **inner-bend bowtie/self-intersection removal** followed by **Philip Schneider least-squares cubic Bézier fitting** (`samples_per_seg = 32`, `fit_tol = 0.45`), keeping floating-point precision all the way into `Cu2QuPen(RoundingPen(TTGlyphPen), max_err=0.45)`.
@@ -295,7 +298,7 @@ A running terminal keeps the installed font files mapped. To update them, copy e
 
 1. **Always run `python3 scripts/qa.py` and `python3 -m pytest tests` after any change.** `qa.py` audits both members (all 8 fonts; `--member` and `--ttf-dir` narrow it) and enforces:
    - `post.isFixedPitch == 1` & `OS/2.panose.bProportion == 9`
-   - Strict advance widths of one cell, or two for fullwidth CJK: `1320` / `2640` in Plaque, `1200` / `2400` in Beitie
+   - Strict advance widths of one cell, or two for fullwidth CJK: `1200` / `2400` in both members
    - Symmetric sidebearings & zero cell-edge collisions across all 62 upright alphanumerics
    - Balanced `a` vs `g` visual width
    - Live HarfBuzz `calt` ligature substitution & width preservation

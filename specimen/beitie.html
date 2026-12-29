@@ -96,7 +96,7 @@ i, em { font-style: italic; }
 .set { font-size: 33px; line-height: 1.5; white-space: pre; font-feature-settings: 'calt' 0; }
 .set.it { font-style: italic; } .set.bd { font-weight: 700; } .set.bi { font-weight: 700; font-style: italic; }
 
-.panes { display: grid; grid-template-columns: 11fr 10fr; gap: 18px; }  /* the ratio of the two cells, 660 and 600 */
+.panes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .pane { background: var(--ink); color: #e6dece; border-radius: 6px; overflow: hidden; }
 .pane .bar { font-size: 12.5px; line-height: 30px; padding: 0 22px; color: #9a907e; border-bottom: 1px solid #2a2520; display: flex; }
 .pane .bar b { font-weight: 400; color: #e9dfcb; margin-right: 10px; }
@@ -207,7 +207,7 @@ i, em { font-style: italic; }
 
 <section class="sec"><div class="wrap">
   <div class="sh"><span class="no">05</span><h2>在编辑器里</h2><span class="en">at work</span></div>
-  <p class="lead">13px，和你编辑器里现在的字号一样。左边是改版后的铭牌，它的格子比碑帖宽一成。碑帖的注释和关键字用斜体，中文注释落在霞鹜文楷上，字符串里的中文落在思源宋体上。</p>
+  <p class="lead">13px，和你编辑器里现在的字号一样。左边是改版后的铭牌，两边格子一样宽。碑帖的注释和关键字用斜体，中文注释落在霞鹜文楷上，字符串里的中文落在思源宋体上。</p>
   <div class="panes">
     <div class="pane plaque"><div class="bar"><b>铭牌</b>Budapest Mono Plaque · 思源黑体 / 文鼎楷体</div><pre><span class="c">// 前台：给客人分房。常客优先，套房留到最后。</span>
 <span class="k">use</span> hotel<span class="o">::</span><span class="o">{</span><span class="t">Guest</span><span class="o">,</span> <span class="t">Lobby</span><span class="o">,</span> <span class="t">Room</span><span class="o">,</span> <span class="t">State</span><span class="o">}</span><span class="o">;</span>
@@ -215,10 +215,7 @@ i, em { font-style: italic; }
 <span class="k">const</span> <span class="n">SUITE_FLOOR</span><span class="o">:</span> <span class="t">u8</span> <span class="o">=</span> <span class="n">13</span><span class="o">;</span>
 <span class="k">const</span> <span class="n">MAX_RATE</span><span class="o">:</span> <span class="t">u32</span> <span class="o">=</span> <span class="n">0x10FF</span><span class="o">;</span>
 
-<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>
-    guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span>
-    lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">,</span>
-<span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span> lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
     <span class="k">let</span> floor <span class="o">=</span> <span class="k">if</span> guest<span class="o">.</span>nights <span class="o">&gt;=</span> <span class="n">7</span> <span class="o">{</span> <span class="n">SUITE_FLOOR</span> <span class="o">}</span> <span class="k">else</span> <span class="o">{</span> <span class="n">4</span> <span class="o">}</span><span class="o">;</span>
     <span class="k">for</span> room <span class="k">in</span> lobby<span class="o">.</span>rooms<span class="o">.</span><span class="f">iter_mut</span><span class="o">(</span><span class="o">)</span> <span class="o">{</span>
         <span class="c">// 0 和 O、1 和 l，在这里必须一眼分清</span>
@@ -240,10 +237,7 @@ i, em { font-style: italic; }
 <span class="k">const</span> <span class="n">SUITE_FLOOR</span><span class="o">:</span> <span class="t">u8</span> <span class="o">=</span> <span class="n">13</span><span class="o">;</span>
 <span class="k">const</span> <span class="n">MAX_RATE</span><span class="o">:</span> <span class="t">u32</span> <span class="o">=</span> <span class="n">0x10FF</span><span class="o">;</span>
 
-<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>
-    guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span>
-    lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">,</span>
-<span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
+<span class="k">pub</span> <span class="k">fn</span> <span class="d">assign</span><span class="o">(</span>guest<span class="o">:</span> <span class="o">&amp;</span><span class="t">Guest</span><span class="o">,</span> lobby<span class="o">:</span> <span class="o">&amp;</span><span class="k">mut</span> <span class="t">Lobby</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="t">Option</span><span class="o">&lt;</span><span class="t">Room</span><span class="o">&gt;</span> <span class="o">{</span>
     <span class="k">let</span> floor <span class="o">=</span> <span class="k">if</span> guest<span class="o">.</span>nights <span class="o">&gt;=</span> <span class="n">7</span> <span class="o">{</span> <span class="n">SUITE_FLOOR</span> <span class="o">}</span> <span class="k">else</span> <span class="o">{</span> <span class="n">4</span> <span class="o">}</span><span class="o">;</span>
     <span class="k">for</span> room <span class="k">in</span> lobby<span class="o">.</span>rooms<span class="o">.</span><span class="f">iter_mut</span><span class="o">(</span><span class="o">)</span> <span class="o">{</span>
         <span class="c">// 0 和 O、1 和 l，在这里必须一眼分清</span>
@@ -321,7 +315,7 @@ The quick brown fox jumps over the lazy dog.</div>
   <div class="sh"><span class="no">10</span><h2>交代几件事</h2><span class="en">fine print</span></div>
   <div class="notes">
     <div><h3>和原版相同的</h3><ul>
-      <li>格子：每个字符 600 宽，中文占两格。行高、x 高、大写高和原版一致。铭牌改版后是 660 宽，两个成员互换时行高不变，折行会变。</li>
+      <li>格子：每个字符 600 宽，中文占两格。行高、x 高、大写高和原版一致。改版后的铭牌也是这个格子和行高，两个成员互换不改变排版。</li>
       <li>斜体小写的草书骨架。只把 b、h、k、l 升部的圈拉直了，入笔处留一个小喙。</li>
       <li>连字、ss01 到 ss03、框线字符、Nerd Font 图标。框线在碑帖里向格子外多伸出一点，拼接处不留发丝缝。</li>
     </ul></div>

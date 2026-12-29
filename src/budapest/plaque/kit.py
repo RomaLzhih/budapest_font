@@ -217,15 +217,15 @@ class Graver:
         self.xh, self.cap = float(s.x_height), float(s.cap_height)
         self.asc, self.desc, self.ov = float(s.asc_height), float(s.desc_depth), float(s.overshoot)
         # Left edges inside the cell; the right ones mirror them.
-        self.stem_x = 67.0 if not b else 56.0  # outer edge of a stem; its spurs reach SPUR further
-        self.round_x = 51.5 if not b else 42.0
-        self.m_x = 48.0 if not b else 38.0
-        self.v_x = 53.0 if not b else 46.0  # tops of v, y, A, V, X, Y
-        self.w_x = 46.0 if not b else 38.0
-        self.z_x = 68.0 if not b else 60.0
+        self.stem_x = 60.0 if not b else 50.0  # outer edge of a stem; its spurs reach SPUR further
+        self.round_x = 46.0 if not b else 38.0
+        self.m_x = 44.0 if not b else 36.0
+        self.v_x = 48.0 if not b else 42.0  # tops of v, y, A, V, X, Y
+        self.w_x = 42.0 if not b else 36.0
+        self.z_x = 62.0 if not b else 55.0
         # Diagonals: the main and the secondary stroke, and the flat where two of them meet.
         self.thick, self.thin = self.v * 0.97, self.v * 0.93
-        self.flat = 88.0 if not b else 118.0
+        self.flat = 88.0 if not b else 114.0
         # Mean thickness of a round where it runs neither level nor upright.
         self.mean = (self.v + self.h) / 2
 

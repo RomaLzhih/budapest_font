@@ -42,7 +42,7 @@ TITLE = "BUDAPEST MONO PLAQUE"
 SUBTITLE = "默认内置中英文严格 2:1 等宽（思源黑体正体 + 文鼎楷体斜体）· 10,380+ Nerd Font v3 图标"
 CARD1_TITLE = "01 · 四字重中英混排对比（正体黑体 · 斜体楷书）"
 CELL = MEMBERS["plaque"]["Regular"].advance * UPM_SCALE
-CODE_SIZE = 25.75  # px; the cell is just under 17 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
+CODE_SIZE = 26  # px; the cell is just under 16 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
 
 BEITIE_THEME = {
     "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
@@ -57,8 +57,6 @@ BEITIE_THEME = {
     "TITLE": "BUDAPEST MONO BEITIE",
     "SUBTITLE": "默认内置中英文严格 2:1 等宽（思源宋体正体 + 霞鹜文楷斜体）· 10,380+ Nerd Font v3 图标",
     "CARD1_TITLE": "01 · 四字重中英混排对比（正体宋体 · 斜体楷书）",
-    "CELL": MEMBERS["beitie"]["Regular"].advance * UPM_SCALE,
-    "CODE_SIZE": 26,
 }
 
 
@@ -67,6 +65,7 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
     g = globals()
     g["FONT_PREFIX"] = MEMBERS[member]["Regular"].postscript_name.rsplit("-", 1)[0]
     g["OUT_PREFIX"] = "" if member == "plaque" else f"{member}_"
+    g["CELL"] = MEMBERS[member]["Regular"].advance * UPM_SCALE
     if member == "beitie":
         g.update(BEITIE_THEME)
     if ttf_dir is not None:

@@ -2,7 +2,7 @@
 
 Turns the core 2000-UPM fonts of both family members into the complete ones in dist/ttf/:
 ~10,380 official Nerd Font v3 icons, one cell wide, and 21,500+ Chinese glyphs, exactly two
-cells wide. A cell is `StyleConfig.advance`: 1200 units in Beitie, 1320 in Plaque.
+cells wide. A cell is `StyleConfig.advance`: 1200 units in both members.
 
 Chinese of the Plaque member (inject_cjk; for Beitie see inject_cjk_beitie):
     * Regular     -> Noto Sans CJK SC Medium
@@ -392,9 +392,9 @@ def inject_nerd_font(
     nf_is_cff = "CFF " in nf or "CFF2" in nf
 
     target_upm = font["head"].unitsPerEm  # 2000
-    target_adv = s.advance * UPM_SCALE    # 1200 or 1320
-    # 2.0 for JetBrainsMonoNF (1000 UPM, 600-unit cell); icons grow with a wider cell, so those
-    # that join their neighbours (progress bars, dividers) still reach both edges.
+    target_adv = s.advance * UPM_SCALE    # 1200
+    # 2.0 for JetBrainsMonoNF (1000 UPM, 600-unit cell). In a wider cell the icons would grow with
+    # it, so that those that join their neighbours (progress bars, dividers) still reach both edges.
     scale = target_upm / float(nf_upm) * (s.advance / 600.0)
 
     # Vertical alignment: match Powerline / icon vertical center cleanly
@@ -474,13 +474,8 @@ def inject_cjk(
     noto_bold_path: Path = DEFAULT_NOTO_SANS_BOLD,
     ukai_path: Path = DEFAULT_UKAI,
 ) -> int:
-    """Inject the Plaque member's 21,500+ Chinese glyphs strictly at 2640 units (2:1).
-
-    The 660 cell is 10% wider than the 600 one these donors were first placed in. The Chinese
-    takes 4% of that as size and leaves the rest as space: any larger, and it would tower over
-    the Latin, whose heights did not grow.
-    """
-    target_cjk_adv = s.advance * UPM_SCALE * 2  # 2640 = 2 * 1320
+    """Inject the Plaque member's 21,500+ Chinese glyphs strictly at 2400 units (2:1)."""
+    target_cjk_adv = s.advance * UPM_SCALE * 2  # 2400 = 2 * 1200
     bd_y_center = 640.0  # Optical center of Budapest Mono in 2000 UPM ([-480..1760])
 
     # Load primary Noto Sans CJK SC (matching weight)
@@ -488,7 +483,7 @@ def inject_cjk(
     noto = _load_noto_sc(noto_path)
     noto_gs = noto.getGlyphSet()
     noto_cmap = noto.getBestCmap()
-    noto_scale = 2.12
+    noto_scale = 2.04
     noto_dx = (target_cjk_adv - 1000.0 * noto_scale) * 0.5
     noto_dy = bd_y_center - 382.0 * noto_scale
     # For Bold Italic: apply gentle -8 deg slant to Noto Sans CJK SC Bold
@@ -499,9 +494,9 @@ def inject_cjk(
     ukai = None
     ukai_gs = None
     ukai_cmap = {}
-    ukai_scale = 2.16
+    ukai_scale = 2.10
     ukai_dx = (target_cjk_adv - 1024.0 * ukai_scale) * 0.5
-    ukai_dy = bd_y_center + 20.0 - 406.0 * ukai_scale  # it sits low in its em: not raised, 28 characters would leave the line
+    ukai_dy = bd_y_center - 406.0 * ukai_scale  # it sits low in its em: from a scale of 2.14 on, characters leave the line
     ukai_shear = math.tan(math.radians(5.0))                # Graceful 5 deg italic lean
     if use_ukai:
         ukai = _load_ukai_cn(ukai_path)
@@ -767,7 +762,7 @@ def build_variant(
 
     fam = family_name or s.family_name
     ps_prefix = ps_prefix or s.postscript_name.rsplit("-", 1)[0]
-    desc_parts = ["Budapest Mono Plaque: wide coding font engraved like a calling card, with cursive italic"]
+    desc_parts = ["Budapest Mono Plaque: coding font engraved like a calling card, with cursive italic"]
     if include_cjk:
         desc_parts.append("2:1 Chinese CJK (Noto Sans CJK SC + AR PL UKai italic)")
     if include_nf:
