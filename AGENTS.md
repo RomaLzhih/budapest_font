@@ -6,7 +6,7 @@ This repository contains the design and build system for **Budapest Mono**, a co
 
 ## 1. Design Vision & Finalized Aesthetic Decisions
 
-All design decisions below were iteratively reviewed and confirmed with the author (including real-terminal testing):
+All design decisions below were iteratively reviewed and confirmed with the author (including real-terminal testing), except where a section says otherwise:
 
 ### Single Unified Family, Two Members (`Budapest Mono Plaque` + `Budapest Mono Beitie`)
 - The family has **two members**, each with four styles (Regular, Bold, Italic, Bold Italic), and every style of each member ships all-in-one (Latin + 2:1 CJK + Nerd Font icons):

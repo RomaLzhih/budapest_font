@@ -65,7 +65,7 @@ Each member has 4 styles, and every style includes **English/Central European La
 | `ss02` | Art Deco diamond zero | round-dot zero |
 | `ss03` | two-story `g` (default: single-story) | single-story `g` (default: two-story) |
 
-**Made for high-DPI screens.** The wedge serifs and the thin horizontals (about 65% of the stems) are drawn for displays at 150% scaling or more, such as a 4K panel at 175%. At 100% scaling and 12–14 px the horizontals fall under one pixel and turn grey; **Budapest Mono Plaque** is the better choice there.
+**Made for high-DPI screens.** The wedge serifs and the thin horizontals (79% of the stems in Regular, 67% in Bold) are drawn for displays at 150% scaling or more, such as a 4K panel at 175%. At 100% scaling and 12–13 px the horizontals fall under one pixel and turn grey; **Budapest Mono Plaque** is the better choice there.
 
 **Chinese pairing** (strict 2:1, like Plaque):
 
