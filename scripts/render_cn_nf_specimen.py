@@ -45,7 +45,7 @@ CARD1_TITLE = "01 · 四字重中英混排对比（正体黑体 · 斜体楷书�
 CELL = MEMBERS["budapest"]["Regular"].advance * UPM_SCALE
 CODE_SIZE = 26  # px; the cell is just under 16 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
 
-# Prague, London, Paris and Milan take Chinese with serifs.
+# Prague, London, Paris, Milan and Copenhagen take Chinese with serifs.
 SERIF_TITLES = {
     "SUBTITLE": "默认内置中英文严格 2:1 等宽（思源宋体正体 + 霞鹜文楷斜体）· 10,380+ Nerd Font v3 图标",
     "CARD1_TITLE": "01 · 四字重中英混排对比（正体宋体 · 斜体楷书）",

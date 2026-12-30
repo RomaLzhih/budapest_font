@@ -1,4 +1,4 @@
-"""spacing.py: letters of London, Paris and Milan stand where the white on their two sides looks alike."""
+"""spacing.py: letters of London, Paris, Milan and Copenhagen stand where the white on their two sides looks alike."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from grandmono.glyphs.latin_ext import DIACRITIC_SPECS
 from grandmono.metrics import MEMBERS, PARIS_STYLES
 from helpers import STYLE_KEYS
 
-spaced = pytest.mark.parametrize("member", ["london", "paris", "milan"])
+spaced = pytest.mark.parametrize("member", ["london", "paris", "milan", "copenhagen"])
 every_style = pytest.mark.parametrize("key", STYLE_KEYS)
 
 

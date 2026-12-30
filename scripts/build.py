@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Build the Grand Mono family into dist/ttf/ and dist/woff2/.
 
-The family has four members, each with four styles:
-  budapest  Grand Mono Budapest   (GrandMonoBudapest-*.ttf)
-  prague    Grand Mono Prague     (GrandMonoPrague-*.ttf)
-  london    Grand Mono London     (GrandMonoLondon-*.ttf)
-  paris     Grand Mono Paris      (GrandMonoParis-*.ttf)
+The family has six members, each with four styles:
+  budapest    Grand Mono Budapest     (GrandMonoBudapest-*.ttf)
+  prague      Grand Mono Prague       (GrandMonoPrague-*.ttf)
+  london      Grand Mono London       (GrandMonoLondon-*.ttf)
+  paris       Grand Mono Paris        (GrandMonoParis-*.ttf)
+  milan       Grand Mono Milan        (GrandMonoMilan-*.ttf)
+  copenhagen  Grand Mono Copenhagen   (GrandMonoCopenhagen-*.ttf)
 
 By default builds all members complete (Latin + 2:1 Chinese CJK + 10,380+ Nerd
 Font v3 icons + 35+ programming ligatures) into dist/ttf/, plus lightweight
 Latin web fonts in dist/woff2/ for the browser specimen.
 
-  --member NAME                  which member to build: one of the four, or all (default)
+  --member NAME                  which member to build: one of the six, or all (default)
   --out-dir PATH                 write <PATH>/ttf and <PATH>/woff2 instead of dist/
   --lite                         skip CJK & Nerd Font merging for rapid Latin iteration
   --styles Regular Bold ...      only these styles

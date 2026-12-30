@@ -5,7 +5,7 @@
 - 本文记录第一版的设计意图和数值，以及从 v2 草图到第一版改了什么、为什么改。
 - 基准提交：`d6c327a`。`budapest` 与 `prague` 的字形、度量和 `dist/` 里的文件都没有变。
 - 源码：`src/grandmono/london/`、`src/grandmono/paris/`，两款共用 `src/grandmono/nodes.py`（逐点画轮廓）和 `src/grandmono/glyphs/marks.py`（重音、引号、括号）。
-- v2 草图留在 `prototypes/london-paris/`（被 `.git/info/exclude` 忽略），当时的规格书原文是其中的 `design-v2.md`。
+- v2 草图和当时的规格书原文只放在本机的 `prototypes/`，没有进 git，已于 2026-12-30 删除。
 
 ---
 

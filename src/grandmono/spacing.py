@@ -1,4 +1,4 @@
-"""Where the letters of London, Paris and Milan stand in their cells.
+"""Where the letters of London, Paris, Milan and Copenhagen stand in their cells.
 
 In a fixed cell a c or a k that is centred by its outermost points looks as if it stood on the
 left, because its right side is open, and the gap after it looks wider than the one before.

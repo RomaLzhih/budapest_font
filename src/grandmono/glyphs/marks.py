@@ -1,5 +1,5 @@
-"""Accents, quotes and dots of London, Paris and Milan. The shared module says which letter takes
-which mark (DIACRITIC_SPECS); the shapes are drawn here, and every member cuts its own dots.
+"""Accents, quotes and dots of London, Paris, Milan and Copenhagen. The shared module says which letter
+takes which mark (DIACRITIC_SPECS); the shapes are drawn here, and every member cuts its own dots.
 
 No mark may rise above the ascender line (880): macOS makes every line of a font higher as soon
 as its À does.
@@ -99,9 +99,12 @@ class Marks:
             (x - 66, -164 + w * 1.05, (None, -20)), (x - 12, -182 + w * 1.02, 0), (x + 68 - t, -113, 90), (x + 2, -84, 180), (x - w * 0.70, -86),
         ])
 
+    def tuck(self, letter: str) -> float:
+        """How far inside the right end of its letter an ogonek starts."""
+        return {"A": 76.0, "a": 80.0, "E": 84.0, "e": 92.0}[letter]
+
     def ogonek(self, g, letter: str, base: GlyphCanvas) -> None:
-        inside = {"A": 76.0, "a": 80.0, "E": 84.0, "e": 92.0}[letter]
-        x = level_crossings(base, 24.0)[-1] - inside
+        x = level_crossings(base, 24.0)[-1] - self.tuck(letter)
         w, t = self.thin * 0.60, self.thick * 0.60
         contour(g, [
             (x + 10, 20, (None, -128)), (x - 44, -90, -90), (x + 24, -174, 0), (x + 78, -154, (26, None)), (x + 68, -154 + w * 1.05, (None, 206)), (x + 34, -174 + w * 1.02, 180),

@@ -73,6 +73,7 @@ def assemble_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, s
     """Generate all glyphs and Unicode cmap for one style."""
     # imported here: all of these modules import this one
     from grandmono.budapest.assemble import assemble_budapest_glyphs
+    from grandmono.copenhagen.assemble import assemble_copenhagen_glyphs
     from grandmono.london.assemble import assemble_london_glyphs
     from grandmono.milan.assemble import assemble_milan_glyphs
     from grandmono.paris.assemble import assemble_paris_glyphs
@@ -84,6 +85,7 @@ def assemble_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, s
         "london": assemble_london_glyphs,
         "paris": assemble_paris_glyphs,
         "milan": assemble_milan_glyphs,
+        "copenhagen": assemble_copenhagen_glyphs,
     }
     return assemble[s.design](s)
 
@@ -95,7 +97,7 @@ UPM_SCALE = 2
 
 # Members whose letters are put together from strokes that run into each other. Their strokes are
 # welded into one border before they are compiled, so that nothing overlaps (see weld.py).
-WELDED = ("london", "paris", "milan")
+WELDED = ("london", "paris", "milan", "copenhagen")
 
 
 def weld_glyphs(glyphs: dict[str, GlyphCanvas], cmap: dict[int, str]) -> set[str]:
@@ -145,6 +147,10 @@ _DESCRIPTIONS: dict[str, str] = {
         "Grand Mono Milan: a monospace coding typeface inspired by Milan Fashion Week and La Scala, "
         "with ultra-airy stems, sinuous S-wave silk ribbons, willow-petal dots, a flowing Italian italic and programming ligatures."
     ),
+    "copenhagen": (
+        "Grand Mono Copenhagen: a monospace coding typeface inspired by Hans Christian Andersen fairy tales, "
+        "blending Nordic Half-Uncial arches and papercut silhouettes with North Star dots and programming ligatures."
+    ),
 }
 
 # PANOSE of each family member: serif style, contrast (4 low, 5 medium low).
@@ -154,6 +160,7 @@ _PANOSE: dict[str, tuple[int, int]] = {
     "london": (4, 4),  # square cove: bracketed slabs
     "paris": (7, 5),  # thin
     "milan": (7, 5),  # thin calligraphic
+    "copenhagen": (10, 4),  # Nordic papercut wedge / Uncial
 }
 
 

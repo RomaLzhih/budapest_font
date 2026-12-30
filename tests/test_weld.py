@@ -1,4 +1,4 @@
-"""weld.py: the strokes of London, Paris and Milan melt into one border, cut exactly where they cross."""
+"""weld.py: the strokes of London, Paris, Milan and Copenhagen melt into one border, cut exactly where they cross."""
 
 from __future__ import annotations
 

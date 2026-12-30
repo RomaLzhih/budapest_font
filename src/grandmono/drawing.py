@@ -973,7 +973,7 @@ class GlyphCanvas:
 
     def dot_oval(self, cx: float, cy: float, r: float = 48.0) -> None:
         dot = _active_pen_style.dot
-        if callable(dot):  # London, Paris and Milan bring their own
+        if callable(dot):  # London, Paris, Milan and Copenhagen bring their own
             dot(self, cx, cy, r)
             return
         if dot == "lozenge":

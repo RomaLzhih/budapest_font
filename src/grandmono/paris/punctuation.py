@@ -152,8 +152,11 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     return G
 
 
-def _ampersand(p: Atelier) -> GlyphCanvas:
-    """One stroke: from an arm with a flat serif round the lower bowl, over the loop at the top, and down the heavy diagonal."""
+def _ampersand(p: Atelier, bend: float = 300.0) -> GlyphCanvas:
+    """One stroke: from an arm with a flat serif round the lower bowl, over the loop at the top, and down the heavy diagonal.
+
+    bend: where the arm starts to turn. Below a thicker serif it has to lie lower.
+    """
     g, v, h, pick, W, top, low = p.canvas(), p.v, p.h, p.pick, p.W, p.cap + p.ov, -p.ov
     x = W - pick(85.0, 73.0)
     foot = p.leg((x, 0.0), (x - 264.0, 400.0), v * pick(1.0, 0.92), "right")
@@ -162,7 +165,7 @@ def _ampersand(p: Atelier) -> GlyphCanvas:
     xl, xr, xt, yl, yr = pick(106.0, 92.0), pick(414.0, 430.0), pick(266.0, 270.0), 588.0, 602.0
     cx, cy, a = pick(222.0, 224.0), pick(386.0, 388.0), 35.0  # where the hairline crosses the diagonal
     n = (math.sin(math.radians(a)) * h * 0.52, -math.cos(math.radians(a)) * h * 0.52)
-    arm, ya, T = (pick(520.0, 528.0), 300.0), 385.0, p.T
+    arm, ya, T = (pick(520.0, 528.0), bend), 385.0, p.T
     foot0, up0 = p.hair((xb, low), arm, 0, 88, (0.56, 0.60), 1)
     y1, y2 = 380.0, 300.0
     contour(g, [

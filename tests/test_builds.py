@@ -55,6 +55,7 @@ def test_fea_labels():
         ("london", "Round-Dot Zero", "Single-Story g"),
         ("paris", "Pearl Zero", "Single-Story g"),
         ("milan", "Willow-Petal Zero", "Single-Story g"),
+        ("copenhagen", "Crescent Moon Zero", "Single-Story g"),
     ):
         assert generate_fea(member) == generate_fea().replace("Art Deco Diamond Zero", zero).replace("Two-Story g", g)
 

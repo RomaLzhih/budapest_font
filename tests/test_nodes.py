@@ -1,4 +1,4 @@
-"""The drawing core of London, Paris and Milan: outlines from nodes, balls, bars, and strokes from their middle line."""
+"""The drawing core of London, Paris, Milan and Copenhagen: outlines from nodes, balls, bars, and strokes from their middle line."""
 
 from __future__ import annotations
 

@@ -117,6 +117,22 @@ THEMES: dict[str, dict] = {
         "SUBTITLE": "La Scala Silk Ribbon  ·  S-Wave Horizontals & Flowing Italic  ·  600 em Fixed-Pitch",
         "ITALIC_NOTE": "(cancellaresca italic)",
     },
+    "copenhagen": {
+        "BG_CREAM": (243, 241, 234),     # Nordic parchment #f3f1ea
+        "CARD_LIGHT": (252, 250, 247),   # fairy-tale paper #fcfaf7
+        "CARD_DARK": (23, 25, 38),       # midnight fjord #171926
+        "BANNER": (33, 45, 82),          # Copenhagen twilight indigo #212d52
+        "ROSE_PINK": (205, 211, 224),    # frosty rule #cdd3e0
+        "GOLD_BRASS": (196, 146, 76),    # Nyhavn amber brass #c4924c
+        "BURGUNDY": (41, 56, 107),       # storybook indigo #29386b
+        "INK_DARK": (25, 24, 23),        # ink #191817
+        "INK_MUTED": (96, 102, 118),     # Nordic slate #606676
+        "GRID_LINE": (228, 226, 218),
+        "GUIDE_LINE": (205, 211, 224),
+        "TITLE": "GRAND MONO COPENHAGEN",
+        "SUBTITLE": "Nordic Fairy-Tale Half-Uncial  ·  Andersen Papercut & North Star Dots  ·  600 em Fixed-Pitch",
+        "ITALIC_NOTE": "(nordic fairy-tale italic)",
+    },
 }
 
 

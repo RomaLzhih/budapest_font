@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Automated font quality assurance for Grand Mono (Latin + 2:1 CJK + Nerd Font v3).
 
-  --member budapest|prague|london|paris|all   which family member to audit (default: all)
-  --ttf-dir PATH                              where the .ttf files are (default: dist/ttf)
+  --member NAME    which family member to audit: budapest, prague, london, paris, milan, copenhagen or all (default)
+  --ttf-dir PATH   where the .ttf files are (default: dist/ttf)
 """
 
 from __future__ import annotations

@@ -4,8 +4,8 @@ Turns the core 2000-UPM fonts of all family members into the complete ones in di
 ~10,380 official Nerd Font v3 icons, one cell wide, and 21,500+ Chinese glyphs, exactly two
 cells wide. A cell is `StyleConfig.advance`: 1200 units in every member.
 
-Prague, London, Paris and Milan take Chinese with serifs: Song for the upright styles, Kaiti
-for the italic ones (inject_cjk_serif). Chinese of Budapest (inject_cjk):
+Prague, London, Paris, Milan and Copenhagen take Chinese with serifs: Song for the upright
+styles, Kaiti for the italic ones (inject_cjk_serif). Chinese of Budapest (inject_cjk):
     * Regular     -> Noto Sans CJK SC Medium
     * Bold        -> Noto Sans CJK SC Bold
     * Italic      -> AR PL UKai CN (calligraphic Kaiti, gentle -5 deg lean,
@@ -181,6 +181,7 @@ SERIF_MEMBERS: dict[str, tuple[float, str]] = {
     "london": (5.0, "Grand Mono London: Oxford Gothic coding font with lancet arches and Tudor Bastarda italic"),
     "paris": (7.0, "Grand Mono Paris: 1900 Art Nouveau coding font with corset stems, arched canopies and copperplate italic"),
     "milan": (7.0, "Grand Mono Milan: Milan Fashion Week silk-ribbon coding font with S-wave bars and flowing italic"),
+    "copenhagen": (6.0, "Grand Mono Copenhagen: Nordic fairy-tale Half-Uncial and Andersen papercut coding font"),
 }
 
 # role -> (environment variable that can point at the file, file names to look for)

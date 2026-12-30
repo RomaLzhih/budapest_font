@@ -1,12 +1,13 @@
 """Shared typographic metrics and style configurations for Grand Mono.
 
-The family has five members, each named after the city its style brings to mind:
+The family has six members, each named after the city its style brings to mind:
 
 - Budapest: cut with a turning round bit, like the engraved plaque on a door.
 - Prague: cut with a chisel, like an inscription in stone.
 - London: Oxford Gothic upright with lancet arches and Tudor Bastarda italic.
 - Paris: 1900 Art Nouveau upright with corset stems and arched canopies, and a copperplate italic.
 - Milan: La Scala silk ribbon upright with wind-blown feather stems and S-wave bars, and a flowing italic.
+- Copenhagen: Nordic fairy-tale Half-Uncial and Hans Christian Andersen papercut, with North Star dots and a storybook italic.
 
 Cell (600 / 1000 em), line height, box-drawing weights, underline and weight
 classes are the same in all of them, so any one can replace another without
@@ -230,6 +231,25 @@ MILAN_STYLES: dict[str, StyleConfig] = _styles(
     advance=600, cap_height=725, x_height=494, asc_height=840, fig_height=725, desc_depth=-231, overshoot=6,
 )
 
+# ---------------------------------------------------------------------------
+# Grand Mono Copenhagen: Nordic fairy-tale Half-Uncial & Andersen papercut.
+# Curved swan-neck d, flat-roofed closed-eye open-scroll g, wide-eaves curved
+# E, spire-topped curved t, doorway-curved h, double-arch castle M, arched
+# A/H/T, Andersen papercut beaks & sweeps, and sparkling North Star 0/dots.
+# ---------------------------------------------------------------------------
+
+COPENHAGEN_STYLES: dict[str, StyleConfig] = _styles(
+    "copenhagen",
+    {
+        "Regular": (98.0, 70.0, 58.0, 54.0),
+        "Bold": (132.0, 86.0, 72.0, 42.0),
+        "Italic": (92.0, 66.0, 54.0, 54.0),
+        "BoldItalic": (124.0, 80.0, 68.0, 42.0),
+    },
+    slant=-11.5,
+    advance=600, cap_height=723, x_height=530, asc_height=838, fig_height=723, desc_depth=-231, overshoot=8,
+)
+
 # Family members by name. Scripts take `--member` and look their styles up here.
 MEMBERS: dict[str, dict[str, StyleConfig]] = {
     "budapest": BUDAPEST_STYLES,
@@ -237,4 +257,5 @@ MEMBERS: dict[str, dict[str, StyleConfig]] = {
     "london": LONDON_STYLES,
     "paris": PARIS_STYLES,
     "milan": MILAN_STYLES,
+    "copenhagen": COPENHAGEN_STYLES,
 }
