@@ -20,7 +20,7 @@ from grandmono.metrics import StyleConfig
 from grandmono.milan.digits import build_digits as _up_digits
 from grandmono.milan.kit import Scala, milan_s, petal_dot
 from grandmono.milan.uppercase import build_uppercase as _up_uppercase
-from grandmono.nodes import Bar, backwards, beside, contour, joined, meet, ribbon
+from grandmono.nodes import Bar, backwards, beside, contour, joined, meet, ribbon, slanting_bar
 
 
 class Cancellaresca(Scala):
@@ -97,8 +97,8 @@ class Cancellaresca(Scala):
         head = self.crest(b, y1, lead_in, plume) if lead_in > 0 else [(b.xl, y1), (b.xr, y1)]
         contour(g, [*head, *self.exit(b, y0, flick_out)])
 
-    def italic_arch(self, g: GlyphCanvas, xs: float, xr: float, v: float | None = None, flick_out: float = 0.0, h: float | None = None) -> None:
-        """High-springing hairline rising smoothly from the stem into a slender downstroke + silk flick."""
+    def italic_arch(self, g: GlyphCanvas, xs: float, xr: float, v: float | None = None, flick_out: float = 0.0, h: float | None = None, foot: list | None = None) -> None:
+        """High-springing hairline rising smoothly from the stem into a slender downstroke + silk flick. foot: what it ends in, if not in a flick."""
         v = self.v if v is None else v
         h = max(self.h, self.up) * 1.24 if h is None else h
         xh, top = self.xh, self.head(self.xh)
@@ -107,7 +107,7 @@ class Cancellaresca(Scala):
         start, apex = (xs - root, xh * 0.44 - (root - v * 0.48) * 2.25), (xs + (xr - xs) * 0.56, top)
         first, last = self.hair(start, apex, 66, 0, self.up, h, -1)
         contour(g, [
-            (*start, (None, 66), 1.04), (*apex, 0, 1.04), (xr, xh - 138, -90), *self.exit(b, 0.0, flick_out),
+            (*start, (None, 66), 1.04), (*apex, 0, 1.04), (xr, xh - 138, -90), *(foot or self.exit(b, 0.0, flick_out)),
             (b.xl, xh - 148, 90, 1.04), (min(last[0], b.xl - v * 0.14), last[1], 180, first[3][::-1]), (*first[:2], (first[2] + 180, None)),
         ])
 
@@ -140,6 +140,12 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = p.canvas()
     p.ribbon_ring(g, OL, OR, yb, yt)
     G["o"] = g
+
+    g = p.canvas()  # ð: the right side of the oval runs on upwards and thins out to the left
+    p.ribbon_ring(g, OL, OR, yb, xh - 6)
+    p.trace(g, [(c - 128, asc - 38, -20, h), (c + 62, asc - 162, -46, h * pick(1.66, 1.78)), (OR - p.r / 2, (xh - 6 + yb) / 2 + 12.0, -90, p.r)], square=1.02)
+    slanting_bar(g, c + 18, asc - pick(148, 152), 118.0, h * pick(1.40, 1.30))
+    G["eth"] = g
 
     g = p.canvas()
     cy = xh * 0.50
@@ -175,12 +181,20 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         )
         G[name] = g
 
-    # n, h, m, u
+    # n, h, ŋ, m, u
     for name, top, pl in (("n", xh, False), ("h", asc, True)):
         g = p.canvas()
         p.silk_stem(g, L, 0.0, top, lead_in=78.0, plume=pl)
         p.italic_arch(g, L + v, R, flick_out=84.0)
         G[name] = g
+
+    g, x, low, tip = p.canvas(), R - 118.0, desc, (up * 0.55, up * 0.90)
+    p.silk_stem(g, L, 0.0, xh, lead_in=78.0)
+    p.italic_arch(g, L + v, R, foot=[
+        (R, low + 144, -90, 1.04), (x, low, 180, 1.04), (x - 132, low + 72, (137, None)),
+        (x - 132 + tip[0], low + 72 + tip[1], (None, -47), 1.04), (x + 4, low + h, 0, 1.04), (R - v, low + 148, 90),
+    ])
+    G["eng"] = g
 
     g = p.canvas()
     ml = pick(76.0, 66.0)
@@ -201,8 +215,12 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.silk_stem(g, R - v, 0.0, xh, flick_out=84.0)
     G["u"] = g
 
-    # b, p
-    for name, y0, y1, pl in (("b", 0.0, asc, True), ("p", desc, xh, False)):
+    g = g.copy()  # µ
+    g.rect(L, desc, L + v, 200.0)
+    G["mu"] = g
+
+    # b, p, þ
+    for name, y0, y1, pl in (("b", 0.0, asc, True), ("p", desc, xh, False), ("thorn", desc, asc, True)):
         g = p.canvas()
         p.silk_stem(g, L, y0, y1, lead_in=82.0 if pl else 70.0, plume=pl)
         p.chancery_bowl(g, L + v * 0.5, OR, yb, (L + v * 0.5, xh * 0.54, 58), xh * 0.52, (L + v * 0.45, 96, 134), (c + 18, c + 6))

@@ -17,6 +17,7 @@ from grandmono.glyphs.cursive import Hand, build_lowercase, slanted
 from grandmono.metrics import StyleConfig
 from grandmono.prague.digits import build_digits
 from grandmono.prague.kit import Chisel
+from grandmono.prague.lowercase import eth
 from grandmono.prague.uppercase import build_uppercase
 
 
@@ -88,25 +89,27 @@ class Reed(Hand):
         left, right = self._flick(xl, self.v, reach, base)
         self.band(g, [(xl, y1, -90), *left], [(xl + self.v, y1, -90), *right], square=1.04, head=head)
 
-    def sweep(self, g, xr, head, reach) -> None:
-        """A stem that runs below the line and swings to the left, where it ends in a slanting cut."""
-        low, x, y1 = self.desc - 8, xr - self.v, self.xh
+    def _sweep(self, xr, reach) -> tuple[list, list]:
+        """Left and right edge of a foot that swings to the left below the line, where it ends in a slanting cut."""
+        low, x = self.desc - 8, xr - self.v
         a, b = (xr - reach, low + self.pick(40, 46), 158), (xr - reach + 12, low + self.pick(40, 46) + self.h * 1.06, 150)
-        self.band(
-            g,
-            [(xr, y1, -90), (xr, low + 226, -90), (xr - reach * 0.52, low, 180), a],
-            [(x, y1, -90), (x, low + 214, -90), (xr - reach * 0.57, low + self.h * 0.86, 180), b],
-            head=head, square=1.02,
-        )
+        return [(x, low + 214, -90), (xr - reach * 0.57, low + self.h * 0.86, 180), b], [(xr, low + 226, -90), (xr - reach * 0.52, low, 180), a]
+
+    def sweep(self, g, xr, head, reach) -> None:
+        left, right = self._sweep(xr, reach)
+        self.band(g, [(xr, self.xh, -90), *right], [(xr - self.v, self.xh, -90), *left], head=head, square=1.02)
 
     # ---- arches and bowls ----------------------------------------------
+
+    def eth(self, g, xl, xr) -> None:
+        eth(self.tool, g, xl, xr)
 
     def leave(self, xs, yo, t, a=58.0) -> tuple[list, list]:
         """The two edges run side by side: a stroke of the same thin width all the way up."""
         low = yo - t / math.cos(math.radians(a))
         return [root((xs, yo, a)), (xs, yo, a)], [root((xs, low, a + 2), depth=24.0), (xs, low, a + 2)]
 
-    def spring(self, g, xs, xr, v=None, h=None, t=None, branch=132.0, reach=0.0, foot=None, turned=False) -> None:
+    def spring(self, g, xs, xr, v=None, h=None, t=None, branch=132.0, reach=0.0, foot=None, turned=False, hook=0.0) -> None:
         """An arch that leaves its stem low down, thin, and turns hard at the shoulder."""
         v, h, t = self.v if v is None else v, self.h * 0.96 if h is None else h, self.up if t is None else t
         w, xh, pick = xr - xs, self.xh, self.pick
@@ -121,7 +124,7 @@ class Reed(Hand):
         up[1] = (*up[1], 1.04)
         one = [*up, (xt, self.top, 0, 1.20), (xr, xh - 150, -90)]
         two = [*low, (xi, self.top - h, 0, 0.96), (xr - v, xh - 196, -90)]
-        left, right = self._flick(xr - v, v, reach) if reach else ([(xr - v, -4, -90)], [(xr, v * 0.26, -90)])
+        left, right = self._sweep(xr, hook) if hook else self._flick(xr - v, v, reach) if reach else ([(xr - v, -4, -90)], [(xr, v * 0.26, -90)])
         one, two = one + right, two + left
         if turned:
             one, two = ([(xs + xr - n[0], xh - n[1], None if n[2] is None else n[2] + 180, *n[3:]) for n in nodes] for nodes in (one, two))

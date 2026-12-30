@@ -143,10 +143,12 @@ class Atelier(Tool):
         bot_l: float = 0.0,
         bot_r: float = 0.0,
         turned: bool = False,
+        foot: list[tuple] | None = None,
     ) -> None:
         """High-springing Art Nouveau arch deeply anchored into its left stem, descending into a corset pillar.
 
         Arch and pillar are one outline. Turned, it is the left stem of u, and bot_r the reach of its head serif.
+        foot: what the arch comes down into, from its right edge around to its left one, in place of that pillar.
         """
         v = self.v if v is None else v
         h = self.h if h is None else h
@@ -155,10 +157,22 @@ class Atelier(Tool):
         rx = xs - v * 0.55
         st = self.corset(xi, xr, xh * 0.40)
         nodes = [
-            (rx, xh - 144, (None, 56), 1.04), (xm, top, 0, 1.04), (xr, xh - 154, -90, 1.0), *st.down(), *st.foot(0.0, bot_l, bot_r), *st.up(1.0),
+            (rx, xh - 144, (None, 56), 1.04), (xm, top, 0, 1.04), (xr, xh - 154, -90, 1.0), *(foot or [*st.down(), *st.foot(0.0, bot_l, bot_r), *st.up(1.0)]),
             (xi, xh - 166, 90, 1.04), (min(xm - 8, xi - 0.20 * (xi - xs)), top - h, 180, 1.04), (rx, xh - 144 - h * 1.4, (238, None)),
         ]
         contour(g, turn_over(nodes, self.W / 2, xh / 2) if turned else nodes)
+
+    def hook(self, g: GlyphCanvas, xl: float, xr: float, y1: float, x: float) -> list[tuple]:
+        """A stem from the height y1 down that sweeps to the left below the line, from its right edge around to its left one.
+
+        x: where its hairline ends in a pearl, which is drawn here."""
+        low, h, m = self.desc, self.h, (x + xr) / 2 - 34.0
+        st = self.corset(xl, xr, low + 114 + (y1 - low - 114) * 0.52)
+        self.bead(g, x + 10, low + 84, self.R * 0.90)
+        return [
+            *st.down(1.0), (xr, low + 162, -90, 1.04), (m, low, 180, 1.04), (x, low + 76, (128, None)),
+            (x + h * 0.7, low + 98, (None, 308), 1.04), (m + 4, low + h, 0, 1.04), (xl, low + 166, 90, 1.0), *st.up(1.0),
+        ]
 
     def nouveau_bowl(self, g: GlyphCanvas, xs: float, xr: float, y0: float = 0.0, y1: float | None = None, flag: bool = False) -> None:
         """High-waisted blossom bowl deeply rooted into its stem (zero auto-hinter seams).

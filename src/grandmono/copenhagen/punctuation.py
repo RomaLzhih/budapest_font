@@ -23,7 +23,10 @@ class NordicMarks(Marks):
     """The marks of Copenhagen. The rings are wide enough to keep their white at text size, and that of the Danish Å rests on the A."""
 
     def tuck(self, letter: str) -> float:
-        return self.p.h * 0.9 + 10.0 + {"A": 18.0, "a": 19.0, "E": 26.0, "e": 34.0}[letter]
+        return self.p.h * 0.9 + 10.0 + {"A": 18.0, "a": 19.0, "E": 26.0, "e": 34.0, "u": 19.0}[letter]
+
+    def root(self, letter: str, base: GlyphCanvas) -> float:
+        return super().root("u" if letter == "U" else letter, base)  # its U stands on a foot, like the u
 
     def put_on(self, glyphs: dict[str, GlyphCanvas], out: dict[str, GlyphCanvas]) -> None:
         super().put_on(glyphs, out)
@@ -197,7 +200,7 @@ def pi(s: StyleConfig) -> GlyphCanvas:
 def dress(p: UncialKit, glyphs: dict[str, GlyphCanvas], ext: dict[str, GlyphCanvas]) -> None:
     """Redraw shared accents, quotes, ellipsis and symbols with Copenhagen's Nordic star dots."""
     pick, c = p.pick, p.c
-    NordicMarks(p, p.v * pick(0.80, 0.76), p.h, p.dot, pick(44.0, 50.0)).put_on(glyphs, ext)
+    NordicMarks(p, p.v * pick(0.80, 0.76), p.h, p.dot, pick(44.0, 50.0), lambda g, *a: contour(g, _comma_nodes(*a))).put_on(glyphs, ext)
     k, lean = pick(0.94, 0.90), p.s.italic_angle * 0.7
     right = _comma_nodes(p, c + 12, p.cap - 6, k)
     left = turned(right, c + 8, p.cap - pick(62.0, 66.0))

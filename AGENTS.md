@@ -22,8 +22,8 @@ All design decisions below were iteratively reviewed and confirmed with the auth
 - **Each member is named after the city its style brings to mind** (the author's idea, 2026-12-28). London, Paris and Milan joined on 2026-12-29, Copenhagen on 2026-12-30; a seventh one would be `Grand Mono` + city. Until 2026-12-28 the family was Budapest Mono, with the members Plaque (铭牌, now Budapest) and Beitie (碑帖, now Prague). Earlier commits, `docs/superpowers/` and `specimen/previews/` use the old names.
 - **One family, four font names.** Editors and terminals pick a font only by name + weight + slant, and all members have the same weights, upright and italic. So each has a name ID 1 of its own, such as `Grand Mono Budapest` and `Grand Mono Prague` (PostScript `GrandMonoBudapest-*` and `GrandMonoPrague-*`). "One family" lives in the name prefix, the repository, the build, the docs and the version, the way Monaspace Neon and Argon are one family.
 - **Do not group them with a typographic family** (name ID 16 `Grand Mono`), not even with WWS names (ID 21 and 22) beside it. Tried on 2026-12-28: macOS 27 and fontconfig then still find each member by its own name, but kitty 0.42.1 on macOS knows only the family `Grand Mono`. There `family="Grand Mono Prague"` falls back to Menlo, and `font_family Grand Mono Prague` takes its Bold and Italic from Budapest.
-- **`Grand Mono Budapest`** (`dist/ttf/GrandMonoBudapest-{Regular,Bold,Italic,BoldItalic}.ttf`) ships all-in-one with **32,730 glyphs per style**:
-  1. **Original Latin & Coding Symbols** (ASCII + Hungarian/Central European Latin + Math/Typographic + Box Drawing + Block Elements + Powerline + 35+ OpenType `calt` programming ligatures).
+- **`Grand Mono Budapest`** (`dist/ttf/GrandMonoBudapest-{Regular,Bold,Italic,BoldItalic}.ttf`) ships all-in-one with **32,855 glyphs per style**:
+  1. **Original Latin & Coding Symbols** (ASCII + the Latin letters of Europe, from Icelandic to Turkish, and of Pinyin + Math/Typographic + Box Drawing + Block Elements + Powerline + 35+ OpenType `calt` programming ligatures).
   2. **Built-in 2:1 Chinese (CJK)** (`21,891` glyphs: Unified Ideographs + fullwidth Simplified Chinese punctuation + Kana):
      - `Regular` → **Noto Sans CJK SC Medium** (matches the optical gray of the Latin, `v_stem = 92`)
      - `Bold` → **Noto Sans CJK SC Bold**
@@ -31,9 +31,9 @@ All design decisions below were iteratively reviewed and confirmed with the auth
      - `Bold Italic` → **Noto Sans CJK SC Bold** with `-8°` lean
      - Scaled 2.04 (Noto) and 2.10 (UKai) and centred in the 2400 cell, as in the first design. UKai sits low in its em: from a scale of 2.14 on, characters leave the line.
   3. **Built-in Nerd Font v3 Icons** (`10,381` icons: Devicons, Seti-UI, Font Awesome + Ext, Codicons, Octicons, Pomicons, Weather, Font Logos, Powerline Extra, IEC Power, and Material Design Icons in supplementary Plane 15 `U+F0001–F1AF0` via `cmap` Format 12). They grow with the cell (`s.advance / 600`), so icons that join their neighbours, such as progress bars, still reach both edges.
-- `dist/woff2/GrandMonoBudapest-*.woff2` remains a lightweight Latin-only webfont (~18–20 KB) for the browser playground (`specimen/index.html`).
-- **`Grand Mono Prague`** ships the same way with **32,746 glyphs per style**. The 16 extra glyphs are CJK `U+9FF0–9FFF`, which Source Han Serif has and Noto Sans CJK does not. Its Latin-only webfonts `dist/woff2/GrandMonoPrague-*.woff2` (~15–16 KB) serve `specimen/prague.html`, which loads Chinese from the TTFs through `unicode-range`.
-- **`Grand Mono London`**, **`Grand Mono Paris`**, **`Grand Mono Milan`** and **`Grand Mono Copenhagen`** ship the way Prague does: **32,746 glyphs per style** from the same donors, plus Latin-only webfonts (~13–19 KB). They have no specimen page of their own.
+- `dist/woff2/GrandMonoBudapest-*.woff2` remains a lightweight Latin-only webfont (~23–25 KB) for the browser playground (`specimen/index.html`).
+- **`Grand Mono Prague`** ships the same way with **32,871 glyphs per style**. The 16 extra glyphs are CJK `U+9FF0–9FFF`, which Source Han Serif has and Noto Sans CJK does not. Its Latin-only webfonts `dist/woff2/GrandMonoPrague-*.woff2` (~19–20 KB) serve `specimen/prague.html`, which loads Chinese from the TTFs through `unicode-range`.
+- **`Grand Mono London`**, **`Grand Mono Paris`**, **`Grand Mono Milan`** and **`Grand Mono Copenhagen`** ship the way Prague does: **32,871 glyphs per style** from the same donors, plus Latin-only webfonts (~16–25 KB). They have no specimen page of their own.
 
 ### Six Tools, Six Characters
 Every member is to have a character of its own: that is the author's wish.
@@ -247,13 +247,25 @@ Glyphs live in `src/grandmono/copenhagen/`. `UncialKit` in `kit.py` holds the Ha
 - **Borrowed:** `& @ π` are the drawings of Paris, `&` and `@` with thin strokes of 58 / 70 so that they do not fade beside the letters; `§` has the pearls of Paris. `ß` is Copenhagen's own, and the ring of `Å` rests on the A.
 - **What the tests hold** (`tests/test_copenhagen_glyphs.py`): the rows of pixels, every letter in one piece, no elbow in any curve, the feet of `m` apart, and an open ring in `å`.
 
+### Letters Beyond ASCII
+Until 2026-12-30 all six members lacked `Æ æ Œ œ ẞ £ ¿ Ð ð Þ þ` and a good hundred others. Every member now draws them in its own hand, and no older glyph moved by a point. The author approved `Æ æ Œ œ ẞ £ ¿` from mock-ups at 13 pt, so they are settled like every other form: refine them, do not redraw them. All of them stand on `specimen/renders/<member>_latin_letters.png`.
+
+- **What is covered:** Latin-1; Latin Extended-A except `Ĳ ĳ ĸ Ŀ ŀ ŉ ſ`; `Ș ș Ț ț` with a comma, for Romanian; the tones of Pinyin; the accents of Welsh; `ẞ`; and the signs `„ ‚ ‹ › † ‡ • ‰ ™`. `Ð` and `Đ` are one glyph, and so are `µ` (U+00B5) and `μ` (U+03BC).
+- **Two letters in one cell.** `Æ æ Œ œ` are not two letters pushed together. The stroke in the middle belongs to both, and the strokes are thinner than elsewhere (`THIN` in each `latin.py`, whose docstrings say what every letter is made of).
+- **The `æ` of every italic has an `a` with two stories,** although the `a` beside it has one. The author chose it: with a one-story `a` it reads as `œ`.
+- **`ẞ` never closes.** From the end of its roof a stroke runs back to the waist, and the bowl below stays open. Closed, it is a `B`.
+- **Signs are put together from the member's own letters and figures** (`glyphs/signs.py`): `¹ ² ³ ¼ ½ ¾ ª º © ® ‰ ¢ ¥ ¡ „ ‚`. What shrinks is drawn heavier first, so that its strokes keep their thickness. The strokes of `† ‡` follow the member (`Cross` in its `assemble.py`).
+- **Marks:** the comma below is a small copy of the member's own comma, and on `ģ` it stands upside down. `ľ Ľ ť` carry a stroke beside the stem, `ĥ` has its circumflex over the arch, and `ĺ` is a shorter `l`.
+- **No new mark rises above 876** (`ROOF` in `glyphs/signs.py`): one that would is pressed flat. The older capitals in `LOFTY` stay as they were. In the Bold styles of Prague and Copenhagen their marks reach up to 886. That does no harm, as it is `À` that macOS measures.
+- **To add another letter:** `DIACRITIC_SPECS` or `OWN_LETTERS` in `latin_ext.py`, or `SIGNS` in `signs.py`, and `PIECES` in `tests/test_latin_letters.py`. Then prove with `scripts/compare_fonts.py` that nothing old has moved (see section 4).
+
 ### Technical Engineering Rules (Not Aesthetic Handcuffs)
 - **Design freedom first:** Each city member owns its own visual genre, skeleton, cell width (`StyleConfig.advance`), sidebearings, narrow-letter widths, contrast, and CJK pairing. Earlier homogenizing rules (forcing every member to `advance = 600`, `LSB/RSB >= 30`, `|LSB - RSB| <= 36`, narrow letters `>= 380`, `g/a` ratio in `[0.85, 1.20]`, or a shared serif contrast ladder) were intentionally **removed** on 2026-12-29 so new cities do not converge into lookalikes.
 - **Design space vs Compiled UPM:**
   - All glyph builders author in **1000 UPM** coordinates (`ascender = 880`, `descender = -240`, with member-specific `advance`, `cap_height`, `x_height`, `asc_height`, `desc_depth`).
   - `builder.py` compiles at **`UPM_SCALE = 2` → `2000 UPM`** (`advance * 2` halfwidth and `advance * 4` fullwidth CJK, `ascender = 1760`, `descender = -480`) for 2× finer HiDPI TrueType curve resolution.
   - Shared symbol modules (`glyphs/`) stretch wide symbols by `k = s.advance / 600`, and `merger.py` scales Nerd Font icons and 2:1 CJK to `StyleConfig.advance` automatically.
-- **No accent may rise above the ascender line (880)** unless intended: CoreText increases terminal line-height by ~20% as soon as `À` exceeds `hhea.ascent`. `CEILING` in `glyphs/marks.py` holds the marks of London, Paris, Milan and Copenhagen at 876.
+- **No accent may rise above the ascender line (880)** unless intended: CoreText increases terminal line-height by ~20% as soon as `À` exceeds `hhea.ascent`. `CEILING` in `glyphs/marks.py` holds the marks of London, Paris, Milan and Copenhagen at 876, and `ROOF` in `glyphs/signs.py` every mark added since 2026-12-30.
 - **Clean outlines & HiDPI curve quality:**
   - Curves stay true cubics (`edges.py`, `nodes.py`, or analytical arcs/Schneider cubic fitting in `drawing.py`), compiled with `Cu2QuPen(RoundingPen(TTGlyphPen), max_err=0.45)` — no polyline facets.
   - **A stem and the curve it turns into are one outline.** Two outlines that only just meet come apart on screen. Where a stroke does grow out of a stem, start it well inside.
@@ -293,76 +305,84 @@ budapest_font/
 │   ├── budapest/                    # Grand Mono Budapest: a turning round bit, handwriting italic with loops
 │   │   ├── kit.py                   # Cutter: the numbers of each style, arms, rounds, arches, bowls
 │   │   ├── bit.py                   # soften: rounds stroke ends and outer corners of every glyph, last of all
-│   │   ├── lowercase.py             # Upright a-z, dotless i, two-story g.ss03
-│   │   ├── uppercase.py             # Upright A-Z
+│   │   ├── lowercase.py             # Upright a-z, þ ð ŋ, dotless i, two-story g.ss03
+│   │   ├── uppercase.py             # Upright A-Z, Þ, Ŋ
 │   │   ├── digits.py                # 0-9, zero.ss01 (slashed), zero.ss02 (lozenge)
 │   │   ├── punctuation.py           # ASCII punctuation that differs from the shared one
 │   │   ├── italic.py                # Quill: the hand of the looped cursive; slanted capitals and figures
 │   │   ├── extras.py                # Marks of the accented letters, sharp s, pi
+│   │   ├── latin.py                 # æ œ Æ Œ, the capital sharp s, the pound sign
 │   │   └── assemble.py              # Puts together every glyph of one Budapest style
 │   ├── prague/                      # Grand Mono Prague: a chisel, italic of a broad pen
 │   │   ├── kit.py                   # Chisel: the numbers of each style, wedges, flags, leaning rounds, shoulders, beaks
-│   │   ├── lowercase.py             # Upright a-z, dotless i, one-story g.ss03
-│   │   ├── uppercase.py             # Upright A-Z
+│   │   ├── lowercase.py             # Upright a-z, þ ð ŋ, dotless i, one-story g.ss03
+│   │   ├── uppercase.py             # Upright A-Z, Þ, Ŋ
 │   │   ├── digits.py                # 0-9, zero.ss01 (slashed), zero.ss02 (round dot)
 │   │   ├── punctuation.py           # ASCII punctuation that differs from the shared one
 │   │   ├── italic.py                # Reed: the hand of the chancery italic; slanted capitals and figures
 │   │   ├── extras.py                # Sharp s, pi
+│   │   ├── latin.py                 # æ œ Æ Œ, the capital sharp s, the pound sign
 │   │   └── assemble.py              # Puts together every glyph of one Prague style
 │   ├── london/                      # Grand Mono London: Oxford Gothic upright + Tudor Bastarda italic
 │   │   ├── kit.py                   # Lancet: Westminster lancets, broken arches, 38° pillars & diamond spurs
-│   │   ├── lowercase.py             # Upright a-z, dotless i, two-story lancet g and single-story g.ss03
-│   │   ├── uppercase.py             # Upright A-Z
+│   │   ├── lowercase.py             # Upright a-z, þ ð ŋ, dotless i, two-story lancet g and single-story g.ss03
+│   │   ├── uppercase.py             # Upright A-Z, Þ, Ŋ
 │   │   ├── digits.py                # 0-9 with diamond spire 0, zero.ss01 (slashed), zero.ss02 (round dot)
 │   │   ├── punctuation.py           # Gothic punctuation, sharp s, pi, diamond marks and symbols of its own
 │   │   ├── italic.py                # Bastarda: pointed-almond gothic cursive (-12°); slanted capitals and figures
+│   │   ├── latin.py                 # æ œ Æ Œ, the capital sharp s, the pound sign
 │   │   └── assemble.py              # Puts together every glyph of one London style
 │   ├── paris/                       # Grand Mono Paris: 1900 Art Nouveau upright + copperplate italic with loops
 │   │   ├── kit.py                   # Atelier: corset stems, arched canopies, blossom ovals, tangent pearls, stars & copperplate helpers
-│   │   ├── lowercase.py             # Upright a-z, dotless i, one-story g.ss03
-│   │   ├── uppercase.py             # Upright A-Z
+│   │   ├── lowercase.py             # Upright a-z, þ ð ŋ, dotless i, one-story g.ss03
+│   │   ├── uppercase.py             # Upright A-Z, Þ, Ŋ
 │   │   ├── digits.py                # 0-9 with a star in the zero, zero.ss01 (slashed), zero.ss02 (pearl)
 │   │   ├── punctuation.py           # ASCII punctuation, sharp s, pi, marks and symbols of its own; sturdy operators
 │   │   ├── italic.py                # Copperplate: loops, pearls, hairlines; slanted capitals and figures
+│   │   ├── latin.py                 # æ œ Æ Œ, the capital sharp s, the pound sign
 │   │   └── assemble.py              # Puts together every glyph of one Paris style
 │   ├── milan/                       # Grand Mono Milan: La Scala Silk Ribbon upright + Cancellaresca Fluida italic (-17 deg)
 │   │   ├── kit.py                   # Scala: feather stems, S-wave ribbons, tilted ovals, willow-petal dots, milan_s
-│   │   ├── lowercase.py             # Upright a-z, dotless i, descending swan f, open-ribbon g & g.ss03
-│   │   ├── uppercase.py             # Upright A-Z with S-wave horizontals and asymmetric calligraphic A
+│   │   ├── lowercase.py             # Upright a-z, þ ð ŋ, dotless i, descending swan f, open-ribbon g & g.ss03
+│   │   ├── uppercase.py             # Upright A-Z, Þ, Ŋ with S-wave horizontals and asymmetric calligraphic A
 │   │   ├── digits.py                # 0-9 with willow-petal jewel 0, zero.ss01 (slashed), zero.ss02 (petal dot)
 │   │   ├── punctuation.py           # Milanese willow-petal punctuation, silk starburst *, crescents, sturdy operators
 │   │   ├── italic.py                # Cancellaresca: loopless -17 deg flowing Italian italic; slanted capitals and figures
+│   │   ├── latin.py                 # æ œ Æ Œ, the capital sharp s, the pound sign
 │   │   └── assemble.py              # Puts together every glyph of one Milan style
 │   ├── copenhagen/                  # Grand Mono Copenhagen: Nordic Half-Uncial papercut upright + storybook italic (-11.5 deg)
 │   │   ├── kit.py                   # UncialKit: stems with beaks, eaves and feet, rounds, arches, legs, papercut_s; North Star, crescent moon
-│   │   ├── lowercase.py             # a-z of all four styles, dotless i, flat-roofed g & g.ss03; the italic has an a and an f of its own
-│   │   ├── uppercase.py             # A-Z of all four styles, with the castle M, the curved E and A
+│   │   ├── lowercase.py             # a-z, þ ð ŋ of all four styles, dotless i, flat-roofed g & g.ss03; the italic has an a and an f of its own
+│   │   ├── uppercase.py             # A-Z, Þ, Ŋ of all four styles, with the castle M, the curved E and A
 │   │   ├── digits.py                # 0-9 with a North Star in the zero, zero.ss01 (slashed), zero.ss02 (crescent moon)
 │   │   ├── punctuation.py           # North Star dots and *, sharp s, pi, marks and symbols of its own
+│   │   ├── latin.py                 # æ œ Æ Œ, the capital sharp s, the pound sign
 │   │   └── assemble.py              # Puts together every glyph of one Copenhagen style
 │   └── glyphs/                      # Shared by all members, unless it says otherwise
 │       ├── cursive.py               # Skeleton of the italics of Budapest and Prague: build_lowercase, Hand; the slant of every member
 │       ├── marks.py                 # Accents, quotes, brackets and tildes of London, Paris, Milan and Copenhagen; CEILING
 │       ├── punctuation.py           # ASCII punctuation, brackets, quotes, operators, .notdef
-│       ├── latin_ext.py             # Central European (Hungarian/Czech/Polish/German/French) & symbols
+│       ├── latin_ext.py             # The accented letters of Europe and Pinyin (DIACRITIC_SPECS), their marks, bars & symbols
+│       ├── signs.py                 # Signs put together from a member's own letters and figures: ² ½ ª © ‰ † ¥ „ …; ROOF
 │       ├── box_drawing.py           # Box Drawing (U+2500-257F), Block Elements (U+2580-259F), Powerline; BLEED
 │       └── ligatures.py             # 35+ multi-cell fixed-pitch ligatures + LIG spacer
 ├── scripts/
 │   ├── build.py                     # Main build CLI (unified full build or --lite for 3s Latin rebuilds)
 │   ├── qa.py                        # Automated QA (fixed/dual-pitch, symmetry, CJK 2:1, NF, HarfBuzz calt)
-│   ├── render_specimen.py           # Renders <member>_specimen_overview.png, _specimen_code.png and _glyph_grid.png
+│   ├── render_specimen.py           # Renders <member>_specimen_overview.png, _specimen_code.png, _glyph_grid.png and _latin_letters.png
 │   ├── render_cn_nf_specimen.py     # Renders <member>_specimen_cn_nf.png (Chinese 2:1 + Kaiti + Nerd Font v3)
 │   ├── render_zoom.py               # Large proof lines; with --member <member>_hidpi_curves_zoom.png
+│   ├── compare_fonts.py             # Proves that no glyph, width, character or substitution changed between two folders of fonts
 │   └── preview_styles.py            # Original 3-style aesthetic comparison generator
 ├── specimen/
 │   ├── index.html                   # Grand Mono Budapest browser playground (uses dist/woff2/)
 │   ├── prague.html                  # Grand Mono Prague specimen page (Latin from dist/woff2/, Chinese from dist/ttf/)
 │   ├── fonts/                       # The first design's Regular, which prague.html compares Prague with
 │   ├── previews/                    # Early aesthetic & proportion comparison sheets
-│   └── renders/                     # Compiled-font visual review PNGs (overview, code, grid, cn_nf, hidpi of each member)
-├── tests/                           # pytest: rules of the letters of every member, what makes each one itself, drawing tools, ligatures, QA checks, CLI, merger, outline regression
+│   └── renders/                     # Compiled-font visual review PNGs (overview, code, grid, latin letters, cn_nf, hidpi of each member)
+├── tests/                           # pytest: rules of the letters of every member, the letters beyond ASCII, what makes each one itself, drawing tools, ligatures, QA checks, CLI, merger, outline regression
 └── dist/
-    ├── ttf/                         # Unified GrandMonoBudapest-*.ttf (32,730 glyphs), and Prague, London, Paris, Milan and Copenhagen (32,746 each)
+    ├── ttf/                         # Unified GrandMonoBudapest-*.ttf (32,855 glyphs), and Prague, London, Paris, Milan and Copenhagen (32,871 each)
     └── woff2/                       # Lightweight Latin webfonts, for specimen/index.html, specimen/prague.html and other pages
 ```
 
@@ -443,6 +463,7 @@ python3 -m pytest tests
 > `--lite` without `--out-dir` writes into `dist/` and replaces the complete all-in-one fonts there with Latin-only ones. If that happens, rebuild them complete before committing.
 
 - **Run `python3 -m pytest tests` after every change.** `tests/test_original_unchanged.py` builds each member from the sources of its commit in `BASELINE_REFS` and from the working tree and requires every non-`name` table (all outlines, metrics, cmap, GSUB, OS/2, etc.) to match identically. After an intended change to a member, commit it, then name that commit in `BASELINE_REFS` in a second commit; the test fails in between.
+- **When letters are only added,** that test fails as well, as the fonts have more glyphs. Show that nothing else changed: `python3 scripts/compare_fonts.py OLD_DIR NEW_DIR` compares every outline, width, character and substitution of two folders of fonts, Latin-only or complete. Then commit and move the baseline as above.
 - A new member has no baseline until its first commit: add that commit to `BASELINE_REFS` in the next one.
 - `drawing.py` with its pen styles (`PenStyle`) and stroke groups (`GlyphCanvas.strokes`), `edges.py`, `clipping.py` and `glyphs/` serve all members, `nodes.py`, `weld.py`, `spacing.py` and `glyphs/marks.py` London, Paris, Milan and Copenhagen, `build_lowercase` in `glyphs/cursive.py` only Budapest and Prague. After touching any of them, render and look at the specimens of **every member it serves**.
 
@@ -489,7 +510,7 @@ A running terminal keeps the installed font files mapped. To update them, copy e
    - Han ideographs inside their double cell and the line
    - Italic styles: the worst overhang of slanted capitals and figures is printed, never failed
 2. **Always visually inspect rendered PNGs after outline edits.** Each member has its own set, `specimen/renders/<member>_*.png`:
-   - Check `glyph_grid` (individual shapes & alignment)
+   - Check `glyph_grid` (individual shapes & alignment) and `latin_letters` (accents, `Æ œ ẞ Þ £`, a line in each of nineteen languages)
    - Check `specimen_code` (13–30px real coding legibility & seamless box drawing)
    - Check `specimen_cn_nf` (Chinese 2:1 grid, Kaiti italic, Nerd Font icons)
    - If modifying `edges.py`, `nodes.py`, `weld.py`, `drawing.py` or curved glyphs, render a 280px zoom test (`hidpi_curves_zoom`, from `scripts/render_zoom.py --member <member>`) to confirm zero facets, bowties, or seam cracks.

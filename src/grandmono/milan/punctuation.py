@@ -183,7 +183,7 @@ class SilkMarks(Marks):
 
 
 def milan_marks(p: Scala) -> Marks:
-    return SilkMarks(p, p.v * p.pick(0.82, 0.76), p.h * p.pick(1.42, 1.38), p.dot, p.pick(46.0, 54.0))
+    return SilkMarks(p, p.v * p.pick(0.82, 0.76), p.h * p.pick(1.42, 1.38), p.dot, p.pick(46.0, 54.0), lambda g, *a: contour(g, _comma_nodes(*a)))
 
 
 def dress(p: Scala, glyphs: dict[str, GlyphCanvas], ext: dict[str, GlyphCanvas]) -> None:

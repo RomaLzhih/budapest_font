@@ -11,6 +11,7 @@ import math
 
 from grandmono.budapest.digits import build_digits
 from grandmono.budapest.kit import Cutter
+from grandmono.budapest.lowercase import eth
 from grandmono.budapest.uppercase import build_uppercase
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import Cap, Node, edge, inner_square, outline, polar, reverse, root
@@ -108,15 +109,18 @@ class Quill(Hand):
         left, right = self._flick(xl, self.v, reach, base)
         self.band(g, [(xl, y1, -90), *left], [(xl + self.v, y1, -90), *right], head=head)
 
-    def sweep(self, g, xr, head, reach) -> None:
-        low, x, y1 = self.desc - 6, xr - self.v, self.xh
+    def _sweep(self, xr, reach) -> tuple[list, list]:
+        """Left and right edge of a stem's foot that swings to the left below the line."""
+        low, x = self.desc - 6, xr - self.v
         end = self.end("bl", xr - reach, self.desc + self.pick(58, 66), False, 0.98)
-        self.band(
-            g,
-            [(xr, y1, -90), (xr, low + 200, -90), (xr - reach * 0.50, low, 180), end[0]],
-            [(x, y1, -90), (x, low + 198, -90), (xr - reach * 0.53, low + self.h * 0.97, 180), end[1]],
-            fit=[(1, 1, self.mean)], head=head,
+        return (
+            [(x, low + 198, -90), (xr - reach * 0.53, low + self.h * 0.97, 180), end[1]],
+            [(xr, low + 200, -90), (xr - reach * 0.50, low, 180), end[0]],
         )
+
+    def sweep(self, g, xr, head, reach) -> None:
+        left, right = self._sweep(xr, reach)
+        self.band(g, [(xr, self.xh, -90), *right], [(xr - self.v, self.xh, -90), *left], fit=[(1, 1, self.mean)], head=head)
 
     def end(self, where, x, y, start, scale=1.0) -> tuple[Node, Node]:
         w, up, right = self.h * 0.97 * scale, where[0] == "t", where[1] == "r"
@@ -136,10 +140,13 @@ class Quill(Hand):
 
     # ---- arches and bowls ----------------------------------------------
 
+    def eth(self, g, xl, xr) -> None:
+        eth(self.tool, g, xl, xr)
+
     def leave(self, xs, yo, t) -> tuple[list, list]:
         return [root((xs, yo, 60)), (xs, yo, 60)], [(xs - 44, yo - t * 2.9, None), (xs, yo - t * 2.9, 90)]
 
-    def spring(self, g, xs, xr, v=None, h=None, t=None, branch=132.0, reach=0.0, foot=None, turned=False) -> None:
+    def spring(self, g, xs, xr, v=None, h=None, t=None, branch=132.0, reach=0.0, foot=None, turned=False, hook=0.0) -> None:
         v, h, t = self.v if v is None else v, self.h * 0.98 if h is None else h, self.up if t is None else t
         w, xh = xr - xs, self.xh
         up, low = self.leave(xs, xh - branch, t)
@@ -147,11 +154,12 @@ class Quill(Hand):
         share = self.pick(0.74, 0.86) if branch > 100 else self.pick(0.84, 0.92)
         one = [*up, (xs + w * 0.60, self.top, 0), (xr, xh - 178, -90)]
         two = [*low, (xs + (w - v) * share, self.top - h, 0), (xr - v, xh - 184, -90)]
-        left, right = self._flick(xr - v, v, reach) if reach else ([(xr - v, 0, -90)], [(xr, 0, -90)])
+        left, right = self._sweep(xr, hook) if hook else self._flick(xr - v, v, reach) if reach else ([(xr - v, 0, -90)], [(xr, 0, -90)])
         one, two = one + right, two + left
         if turned:
             one, two = ([(xs + xr - n[0], xh - n[1], None if n[2] is None else n[2] + 180, *n[3:]) for n in nodes] for nodes in (one, two))
-        self.band(g, one, two, fit=[(1, 1, t * 0.98, self.GROWTH), (2, 2, (v + h) / 2 * 1.02)], foot=foot)
+        bends = [(4, 4, self.mean)] if hook else []
+        self.band(g, one, two, fit=[(1, 1, t * 0.98, self.GROWTH), (2, 2, (v + h) / 2 * 1.02), *bends], foot=foot)
 
     def pod(self, g, xl, xs) -> None:
         v, h, t, xh = self.v, self.h, self.up, self.xh

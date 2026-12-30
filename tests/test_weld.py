@@ -15,6 +15,7 @@ from grandmono.metrics import MEMBERS
 from grandmono.nodes import contour
 from grandmono.weld import _at, crossings, weld
 from helpers import STYLE_KEYS, contours
+from test_latin_letters import NEW_LETTERS
 
 welded_styles = pytest.mark.parametrize("member, key", [(m, k) for m in WELDED for k in STYLE_KEYS])
 
@@ -175,7 +176,7 @@ def test_strokes_meet_in_clean_corners(request, member, key):
     f, crumbs = TTFont(request.getfixturevalue(member + "_lite")[key]), {}
     cmap = f.getBestCmap()
     turn = lambda p, q, r: abs((math.degrees(math.atan2(r[1] - q[1], r[0] - q[0]) - math.atan2(q[1] - p[1], q[0] - p[0])) + 180) % 360 - 180)  # noqa: E731
-    for cp in (*range(0x21, 0x7F), 0xDF, 0x3C0):
+    for cp in (*range(0x21, 0x7F), 0xDF, 0x3C0, *map(ord, NEW_LETTERS)):
         for pts, on in contours(f, cmap[cp]):
             for i in range(len(pts)):
                 p, a, b, q = (pts[(i + k) % len(pts)] for k in (-1, 0, 1, 2))

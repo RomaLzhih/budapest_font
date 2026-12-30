@@ -1,4 +1,4 @@
-"""Upright capitals A-Z of Grand Mono London (Oxford Gothic)."""
+"""Upright capitals A-Z, Þ and Ŋ of Grand Mono London (Oxford Gothic)."""
 
 from __future__ import annotations
 
@@ -51,6 +51,11 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.pillar(g, L, L + v, 0.0, C, head_spur="left", foot_spur="both")
     p.half_lancet(g, L, OR - 8, C * 0.42, C)
     G["P"] = g
+
+    g = p.canvas()
+    p.pillar(g, L, L + v, 0.0, C, head_spur="left", foot_spur="both")
+    p.half_lancet(g, L, OR - 8, C * pick(0.21, 0.228), C * pick(0.79, 0.805))
+    G["Thorn"] = g
 
     g = p.canvas()
     yr = C * 0.45
@@ -195,6 +200,15 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     x, y = nx + wn * 0.65, C - 160.0  # its left edge starts inside the pillar, below the spur
     g.polygon([(x, C), (d.right(C), C), (d.right(0.0), 0.0), (d.left(0.0), 0.0), (d.left(y), y), (x, y)])
     G["N"] = g
+
+    g = p.canvas()  # Ŋ : the right pillar of N breaks to the left below the line
+    p.pillar(g, nx, nx + wn, 0.0, C, head_spur="left", foot_spur="both")
+    r = W - nx
+    g.polygon([*reversed(p.spur("head left", r - wn, C, wn)), (r - wn * 0.35, C), (r, C), *p.spur("head right", r, C, wn), *p.hook(r - wn, r, 300.0)])
+    d = Bar.from_ends((nx + wn * 0.55, C), (r - wn * 0.5, -30.0), wd)
+    right, left = meet(d, "right", Bar(r - 8.0, r), "left"), meet(d, "left", Bar(r - wn + 8.0, r), "left")
+    g.polygon([(x, C), (d.right(C), C), right, (r - 8.0, left[1]), left, (d.left(y), y), (x, y)])
+    G["Eng"] = g
 
     g = p.canvas()
     ux = L

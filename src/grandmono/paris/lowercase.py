@@ -1,4 +1,4 @@
-"""Upright lowercase a-z, dotless i, and single-story g.ss03 of Grand Mono Paris (1900 Art Nouveau)."""
+"""Upright lowercase a-z, þ ð ŋ, dotless i, and single-story g.ss03 of Grand Mono Paris (1900 Art Nouveau)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from grandmono.clipping import SIDE
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import level_width, polar
 from grandmono.metrics import StyleConfig
-from grandmono.nodes import Bar, backwards, contour, cubic_at, curve, meet, oval, part
+from grandmono.nodes import Bar, backwards, contour, cubic_at, curve, meet, oval, part, slanting_bar
 from grandmono.paris.kit import OVAL, Atelier
 
 
@@ -81,6 +81,11 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.nouveau_arch(g, S + v, SR, bot_r=fl, turned=True)
     G["u"] = g
 
+    g = g.copy()  # µ : its left stem runs on to the foot of p
+    st = p.corset(S, S + v, desc + 110.0)
+    contour(g, [(S + v, 166, -90), *st.down(1.0), *st.foot(desc, fl, fl), *st.up(1.0), (S, 154, 90)])
+    G["mu"] = g
+
     # b d p q : corset stems + high-waisted blossom bowls
     for name, on_left, y0, y1 in (("b", True, 0.0, asc), ("p", True, desc, xh), ("d", False, 0.0, asc), ("q", False, desc, xh)):
         g = p.canvas()
@@ -93,6 +98,24 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         )
         p.nouveau_bowl(g, x + v if on_left else x, OR if on_left else O, flag=name == "q")
         G[name] = g
+
+    # þ ŋ : the stem of b on the foot of p, and n on a hook with a pearl
+    g = p.canvas()
+    p.corset_stem(g, S, S + v, desc, asc, top_l=fl, bot_l=fl, bot_r=fl)
+    p.nouveau_bowl(g, S + v, OR)
+    G["thorn"] = g
+
+    g = p.canvas()
+    p.corset_stem(g, S, S + v, 0.0, xh, top_l=fl, bot_l=fl, bot_r=fl * 0.72)
+    p.nouveau_arch(g, S + v, SR, foot=p.hook(g, SR - v, SR, xh - 154, c - 76))
+    G["eng"] = g
+
+    # ð : the heavy right side of the blossom runs on upwards and thins to a silk thread, under a slanting bar
+    g = p.canvas()
+    p.blossom_ring(g, O, OR, yb, xh + 4)
+    p.trace(g, [(c - 128, asc - 44, -20, h * 1.02), (c + 66, asc - 168, -46, h * pick(1.72, 1.86)), (OR - p.r / 2, yb + (xh + 4 - yb) * 0.535, -90, p.r)], square=1.02)
+    slanting_bar(g, c + 22, asc - pick(150, 154), 124.0, h * pick(1.22, 1.14))
+    G["eth"] = g
 
     # o : high-waisted Parisian blossom oval
     g = p.canvas()

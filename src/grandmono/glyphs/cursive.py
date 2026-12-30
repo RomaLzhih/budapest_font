@@ -10,6 +10,7 @@ stem starts, turns and ends; the other members draw theirs node by node.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import Cap, Node, Tool, edge, level_width, outline, polar, reverse, root
@@ -67,10 +68,11 @@ class Hand(Tool):
         """(upper, lower) edge of a thin stroke that grows out of the stem edge xs."""
         raise NotImplementedError
 
-    def spring(self, g, xs, xr, v=None, h=None, t=None, branch=132.0, reach=0.0, foot=None, turned=False) -> None:
+    def spring(self, g, xs, xr, v=None, h=None, t=None, branch=132.0, reach=0.0, foot=None, turned=False, hook=0.0) -> None:
         """The arch of n: a thin stroke that grows out of a stem's edge xs, swings over and comes down as a stem to xr.
 
         reach: the stem leaves with a flick that long; without one it stands on the baseline.
+        hook: it runs on below the line and sweeps out to the left as far as that, for ŋ.
         turned: by 180 degrees, for u and y; `foot` is then the start of the left stem.
         """
         raise NotImplementedError
@@ -80,6 +82,10 @@ class Hand(Tool):
         raise NotImplementedError
 
     def ring(self, g, xl, xr, y0, y1) -> None:
+        raise NotImplementedError
+
+    def eth(self, g, xl, xr) -> None:
+        """ð between xl and xr, the way it is drawn in the upright letters."""
         raise NotImplementedError
 
     def end(self, where: str, x: float, y: float, start: bool, scale: float = 1.0) -> tuple[Node, Node]:
@@ -144,6 +150,41 @@ class Hand(Tool):
         )
 
 
+def write_e(p: Hand, g: GlyphCanvas, xl, xr, c, tail) -> None:
+    """One stroke: the bar rises from the left, bends up into the round and goes on around. c: the middle of its curves."""
+    v, h, hv, top, low, m, mean = p.v, p.h, p.v / 2, p.top, p.low, p.xh * 0.48, p.mean * 1.02
+    y0, below, above = 200.0, p.up * 0.44, p.up * 0.56
+    p.band(
+        g,
+        [(xl + hv, y0 - 14 - below, 2, 1.0), (c - 20, y0 + 4 - below, 12, 1.0),
+         (xr, 352, 90), (c + 6, top, 180), (xl, m, -90), (c + 18, low, 0), tail[0]],
+        [(xl + hv, y0 - 14 + above, 2, 1.0), (c - 30, y0 + 4 + above, 12, 1.0),
+         (xr - v, 356, 90), (c + 6, top - h, 180), (xl + v, m, -90), (c + 28, low + h, 0), tail[1]],
+        fit=[(2, 2, mean), (3, 3, mean), (4, 4, mean)],
+    )
+
+
+def build_joined(p: Hand, high_a: Callable[[GlyphCanvas, float, float], None]) -> dict[str, GlyphCanvas]:
+    """æ and œ: an a, or an o, and an e whose left side is the upright they share. p: a hand with a finer pen.
+
+    high_a draws the a from its left edge to the left edge of the upright. It is two stories high, as in the
+    upright letters: a pod would make æ and œ look the same in a terminal.
+    """
+    pick, v, c = p.pick, p.v, p.c
+    xl, xs, xr = pick(50.0, 40.0), c - v / 2 - 4.0, pick(540.0, 549.0)
+    G: dict[str, GlyphCanvas] = {}
+    for name in ("ae", "oe"):
+        g = p.canvas()
+        if name == "ae":
+            high_a(g, xl, xs)
+        else:
+            p.ring(g, xl, xs + v, p.low, p.top + 2)
+        write_e(p, g, xs, xr, (xs + xr) / 2 + 2.0, p.tail(xr + 34.0, 66.0, 40.0))
+        g.shear(p.s.italic_angle, pivot_y=p.xh * 0.5)
+        G[name] = g
+    return G
+
+
 def build_lowercase(p: Hand) -> dict[str, GlyphCanvas]:
     v, h, t, pick = p.v, p.h, p.up, p.pick
     xh, asc, desc, L, R, top, low = p.xh, p.asc, p.desc, p.L, p.R, p.top, p.low
@@ -174,12 +215,17 @@ def build_lowercase(p: Hand) -> dict[str, GlyphCanvas]:
     p.flick(g, xi + 2, None, xh, 71.0, desc + 6)
     G["q"] = g
 
-    # h n r u m
+    # h n ŋ r u m
     for name in "hn":
         g = p.canvas()
         p.post(g, L, p.loop(g, L) if name == "h" else p.entry(L))
         p.spring(g, L + v, R, branch=p.BRANCH_H if name == "h" else 132.0, reach=95.0)
         G[name] = g
+
+    g = p.canvas()
+    p.post(g, L, p.entry(L))
+    p.spring(g, L + v, R, hook=pick(330.0, 338.0))
+    G["eng"] = g
 
     g = p.canvas()
     x = L + pick(27.0, 24.0)
@@ -200,6 +246,10 @@ def build_lowercase(p: Hand) -> dict[str, GlyphCanvas]:
     p.flick(g, xi, None, xh)
     G["u"] = g
 
+    g = g.copy()  # µ
+    p.post(g, L, p.entry(L), y0=desc)
+    G["mu"] = g
+
     g = p.canvas()
     w, x0, x1 = v * pick(0.80, 0.70), pick(80.0, 69.0), pick(537.0, 546.0)
     mid, arch = (x0 + x1) / 2 + w / 2, (w, h * 0.90, t * pick(0.82, 0.74), 92.0)
@@ -208,7 +258,7 @@ def build_lowercase(p: Hand) -> dict[str, GlyphCanvas]:
     p.spring(g, mid, x1, *arch, reach=60.0)
     G["m"] = g
 
-    # b p
+    # b p þ
     g = p.canvas()
     x, r = L - 4, OR - 8
     w, m, xs, yo = r - x, xh * 0.49, x + v, xh - 126
@@ -221,21 +271,22 @@ def build_lowercase(p: Hand) -> dict[str, GlyphCanvas]:
     )
     G["b"] = g
 
-    g = p.canvas()
-    x, r = L + pick(29.0, 25.0), OR + pick(22.0, 16.0)
-    xs, yo = x + v, xh - 132
-    w = r - xs
-    p.post(g, x, p.entry(x), y0=desc)
-    p.band(
-        g,
-        [root((xs, yo, 60)), (xs, yo, 60), (xs + w * 0.52, top, 0), (r, m, -90), (xs + w * 0.44, low, 180), (xs, 30, 158), root((xs, 30, 158), 1)],
-        [(xs - 44, yo - t * 2.9, None), (xs, yo - t * 2.9, 90), (xs + w * pick(0.50, 0.44), top - h, 0), (r - v, m, -90), (xs + w * 0.44, low + h, 180),
-         (xs, 34 + h * 1.02, 160), root((xs, 34 + h * 1.02, 160), 1)],
-        fit=[(1, 1, t * 1.04, p.GROWTH), (2, 2, mean), (3, 3, mean)],
-    )
-    G["p"] = g
+    for name in ("p", "thorn"):
+        g = p.canvas()
+        x, r = L + pick(29.0, 25.0), OR + pick(22.0, 16.0)
+        xs, yo = x + v, xh - 132
+        w = r - xs
+        p.post(g, x, p.entry(x) if name == "p" else p.loop(g, x), y0=desc)
+        p.band(
+            g,
+            [root((xs, yo, 60)), (xs, yo, 60), (xs + w * 0.52, top, 0), (r, m, -90), (xs + w * 0.44, low, 180), (xs, 30, 158), root((xs, 30, 158), 1)],
+            [(xs - 44, yo - t * 2.9, None), (xs, yo - t * 2.9, 90), (xs + w * pick(0.50, 0.44), top - h, 0), (r - v, m, -90), (xs + w * 0.44, low + h, 180),
+             (xs, 34 + h * 1.02, 160), root((xs, 34 + h * 1.02, 160), 1)],
+            fit=[(1, 1, t * 1.04, p.GROWTH), (2, 2, mean), (3, 3, mean)],
+        )
+        G[name] = g
 
-    # c e o s
+    # c e o ð s
     m, xl = xh * 0.48, OL - 4
     g = p.canvas()
     end, tail = p.end("tr", OR - 16, xh - pick(92.0, 102.0), True), p.tail(OR + 29, 66.0, 40.0)
@@ -247,21 +298,17 @@ def build_lowercase(p: Hand) -> dict[str, GlyphCanvas]:
     )
     G["c"] = g
 
-    g = p.canvas()  # one stroke: the bar rises from the left, bends up into the round and goes on around
-    xr, y0, below, above = OR - 12, 200.0, t * 0.44, t * 0.56
-    p.band(
-        g,
-        [(xl + hv, y0 - 14 - below, 2, 1.0), (c - 20, y0 + 4 - below, 12, 1.0),
-         (xr, 352, 90), (c + 6, top, 180), (xl, m, -90), (c + 18, low, 0), tail[0]],
-        [(xl + hv, y0 - 14 + above, 2, 1.0), (c - 30, y0 + 4 + above, 12, 1.0),
-         (xr - v, 356, 90), (c + 6, top - h, 180), (xl + v, m, -90), (c + 28, low + h, 0), tail[1]],
-        fit=[(2, 2, mean), (3, 3, mean), (4, 4, mean)],
-    )
+    g = p.canvas()
+    write_e(p, g, xl, OR - 12, c, tail)
     G["e"] = g
 
     g = p.canvas()
     p.ring(g, OL, OR, low, top + 2)
     G["o"] = g
+
+    g = p.canvas()
+    p.eth(g, OL, OR)
+    G["eth"] = g
 
     g = p.canvas()
     p.double_curve(g, OL + 13, OR - 13, low, top + 2, v * 0.985, h, -17.0, 10.0, pick(98.0, 108.0))

@@ -15,7 +15,7 @@ from grandmono.drawing import GlyphCanvas
 from grandmono.edges import add, polar
 from grandmono.glyphs.cursive import slanted
 from grandmono.metrics import StyleConfig
-from grandmono.nodes import Bar, arc, backwards, contour, turned
+from grandmono.nodes import Bar, arc, backwards, contour, slanting_bar, turned
 from grandmono.paris.digits import build_digits
 from grandmono.paris.kit import OVAL, Atelier
 from grandmono.paris.lowercase import double_curve, slant, train
@@ -162,7 +162,7 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
 
 def _arches(p: Copperplate) -> dict[str, GlyphCanvas]:
-    """n h m u y r."""
+    """n h ŋ m u y r."""
     v, pick, xh = p.v, p.pick, p.xh
     G: dict[str, GlyphCanvas] = {}
     left, right = Bar(p.L, p.L + v), Bar(p.N - v, p.N)
@@ -177,6 +177,10 @@ def _arches(p: Copperplate) -> dict[str, GlyphCanvas]:
     g = p.canvas()
     contour(g, [(left.xl, 0), (left.xr, 0), *over, *p.end(right), *back, *p.tall(g, left)])
     G["h"] = g
+
+    g = p.canvas()
+    contour(g, [(left.xl, 0), (left.xr, 0), *over, *backwards(p.deep(g, right)), *back, *p.entry(left, xh, reach)])
+    G["eng"] = g
 
     g, w = p.canvas(), v * pick(0.76, 0.66)
     x0, x1 = pick(74.0, 64.0), pick(530.0, 538.0)
@@ -202,6 +206,10 @@ def _arches(p: Copperplate) -> dict[str, GlyphCanvas]:
         contour(g, [(right.xl, xh), *over, *p.entry(left, xh, reach), *back[:-1], (right.xl, back[-1][1], (back[-1][2][0], -90)), *foot, (right.xr, xh)])
         G[name] = g
 
+    g = G["u"].copy()  # µ
+    g.rect(left.xl, p.desc, left.xr, 180.0)
+    G["mu"] = g
+
     g, st = p.canvas(), Bar(pick(142.0, 124.0), pick(142.0, 124.0) + v)
     xc, y = st.xr + pick(166.0, 158.0), pick(306.0, 330.0)
     a = slant(xc - st.xr, p.top - y, 0.52)
@@ -216,7 +224,7 @@ def _arches(p: Copperplate) -> dict[str, GlyphCanvas]:
 
 
 def _bowls(p: Copperplate) -> dict[str, GlyphCanvas]:
-    """a d g q and b p."""
+    """a d g q and b p þ."""
     v, h, pick, xh, desc = p.v, p.h, p.pick, p.xh, p.desc
     G: dict[str, GlyphCanvas] = {}
     top, low, r = p.top, p.low, p.r
@@ -273,16 +281,17 @@ def _bowls(p: Copperplate) -> dict[str, GlyphCanvas]:
     contour(g, inn, True)
     G["b"] = g
 
-    g, st = p.canvas(), Bar(pick(146.0, 138.0), pick(146.0, 138.0) + v)
-    out, inn = belly(st, pick(548.0, 560.0), True)
-    contour(g, [(st.xl, desc), (st.xr, desc), (st.xr, 0, (90, -11)), *out, *p.entry(st, xh, pick(72.0, 60.0))])
-    contour(g, inn, True)
-    G["p"] = g
+    for name in ("p", "thorn"):
+        g, st = p.canvas(), Bar(pick(146.0, 138.0), pick(146.0, 138.0) + v)
+        out, inn = belly(st, pick(548.0, 560.0), True)
+        contour(g, [(st.xl, desc), (st.xr, desc), (st.xr, 0, (90, -11)), *out, *(p.entry(st, xh, pick(72.0, 60.0)) if name == "p" else p.tall(g, st))])
+        contour(g, inn, True)
+        G[name] = g
     return G
 
 
 def _rounds(p: Copperplate) -> dict[str, GlyphCanvas]:
-    """o c e s."""
+    """o ð c e s."""
     h, pick, xh, r = p.h, p.pick, p.xh, p.r
     G: dict[str, GlyphCanvas] = {}
     top, low, O, OR, m, c = p.top, p.low, p.O, p.OR, xh / 2, (p.O + p.OR) / 2
@@ -290,6 +299,12 @@ def _rounds(p: Copperplate) -> dict[str, GlyphCanvas]:
     g = p.canvas()
     p.ring(g, O, OR, low, top)
     G["o"] = g
+
+    g = p.canvas()  # ð: the right side of the oval runs on upwards and thins to a hairline
+    p.ring(g, O, OR, low, xh - 6)
+    p.trace(g, [(c - 128, p.asc - 42, -20, h), (c + 62, p.asc - 164, -46, h * pick(1.66, 1.78)), (OR - r / 2, (xh - 6 + low) / 2, -90, r)], square=OVAL)
+    slanting_bar(g, c + 18, p.asc - pick(148, 152), 118.0, h * pick(1.34, 1.24))
+    G["eth"] = g
 
     tip, rise = OR - pick(6.0, 4.0), pick(150.0, 152.0)
     tail = train(p, c + pick(10.0, 10.0), c + pick(26.0, 26.0), tip, rise)

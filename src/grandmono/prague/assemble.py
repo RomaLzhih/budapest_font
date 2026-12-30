@@ -7,11 +7,13 @@ from grandmono.glyphs.box_drawing import BLEED, build_box_drawing_and_powerline
 from grandmono.glyphs.latin_ext import build_latin_ext_and_symbols
 from grandmono.glyphs.ligatures import build_ligatures
 from grandmono.glyphs.punctuation import slant_punctuation
+from grandmono.glyphs.signs import SIGNS, Cross, Signs
 from grandmono.metrics import StyleConfig
 from grandmono.prague.digits import build_digits
 from grandmono.prague.extras import germandbls, pi
 from grandmono.prague.italic import build_italic_digits, build_italic_lowercase, build_italic_uppercase
 from grandmono.prague.kit import Chisel
+from grandmono.prague.latin import build_latin
 from grandmono.prague.lowercase import build_lowercase
 from grandmono.prague.punctuation import build_punctuation
 from grandmono.prague.uppercase import build_uppercase
@@ -42,9 +44,14 @@ def assemble_prague_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict
             glyphs.update(build_digits(s))
 
         glyphs["germandbls"], glyphs["pi"] = germandbls(s), pi(s)
+        glyphs.update(build_latin(s, glyphs))
         ext_glyphs, ext_cmap = build_latin_ext_and_symbols(Chisel(s), glyphs)
         glyphs.update(ext_glyphs)
         cmap.update(ext_cmap)
+        cross = Cross(s.v_stem * 1.06, s.v_stem * 0.68, s.v_stem * 0.48, s.h_stem * 0.80, s.h_stem * 1.34)
+        signs = Signs(Chisel(s), s, glyphs, build_lowercase, build_uppercase, build_digits, build_italic_lowercase, Chisel(s).leaning, s.h_stem * 0.90, cross)
+        glyphs.update(signs.all())
+        cmap.update(SIGNS)
 
         glyphs.update(build_ligatures(Chisel(s), glyphs))
 

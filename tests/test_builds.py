@@ -19,7 +19,7 @@ every_member = pytest.mark.parametrize("member", list(MEMBERS))
 @pytest.mark.parametrize("key", STYLE_KEYS)
 def test_same_glyph_set_and_cmap_as_budapest(request, budapest_lite, member, key):
     b, o = TTFont(request.getfixturevalue(member + "_lite")[key]), TTFont(budapest_lite[key])
-    assert b.getGlyphOrder() == o.getGlyphOrder() and len(b.getGlyphOrder()) == 458
+    assert b.getGlyphOrder() == o.getGlyphOrder() and len(b.getGlyphOrder()) == 583
     assert b.getBestCmap() == o.getBestCmap()
 
 

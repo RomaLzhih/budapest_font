@@ -1,4 +1,4 @@
-"""Upright lowercase a-z, dotless i, and single-story g.ss03 of Grand Mono London (Oxford Gothic)."""
+"""Upright lowercase a-z, þ ð ŋ, dotless i, and single-story g.ss03 of Grand Mono London (Oxford Gothic)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from grandmono.drawing import GlyphCanvas
 from grandmono.edges import level_width
 from grandmono.london.kit import Lancet
 from grandmono.metrics import StyleConfig
-from grandmono.nodes import Bar, meet
+from grandmono.nodes import Bar, meet, slanting_bar
 
 
 def gothic_s(p: Lancet, xl: float, xr: float, y0: float, y1: float, v: float, h: float) -> GlyphCanvas:
@@ -70,6 +70,12 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.broken_arch(g, S + v, SR, yt, turned=True)
     G["u"] = g
 
+    g = g.copy()  # µ : its left pillar runs on to the foot of p
+    p.pillar(g, S, S + v, desc, xh, head_spur="left", foot_spur="right")
+    if 0.0 < (tip := W - S - v - (SR - S - v) * 0.54) - S - v < 10.0:  # in Bold the point of the arch lies a hair beside the pillar
+        g.polygon([(S + 20.0, -80.0), (S + v, -80.0), (tip, yb), (tip, yb + 20.0), (S + 20.0, yb + 20.0)])
+    G["mu"] = g
+
     # b d p q : gothic pillars + pointed lancet bowls
     for name, on_left, y0, y1 in (("b", True, 0.0, asc), ("p", True, desc, xh), ("d", False, 0.0, asc), ("q", False, desc, xh)):
         g = p.canvas()
@@ -78,10 +84,33 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         p.lancet_bowl(g, x + v if on_left else x, OR if on_left else O)
         G[name] = g
 
+    # þ ŋ : the pillar of b on the foot of p, and n on a hook
+    g = p.canvas()
+    p.pillar(g, S, S + v, desc, asc, head_spur="left", foot_spur="right")
+    p.lancet_bowl(g, S + v, OR)
+    G["thorn"] = g
+
+    g = p.canvas()
+    p.pillar(g, S, S + v, 0.0, xh, head_spur="left", foot_spur="right")
+    p.broken_arch(g, S + v, SR, yt, foot=p.hook(SR - v, SR, 318.0))
+    G["eng"] = g
+
     # o : Westminster pointed gothic lancet octagon
     g = p.canvas()
     p.lancet_ring(g, O, OR, yb, yt)
     G["o"] = g
+
+    # ð : the right flank of the lancet runs on upwards and breaks over to the left, under a slanting bar
+    g = p.canvas()
+    p.lancet_ring(g, O, OR, yb, xh - 30)
+    neck = Bar.between((c - 112, asc - 30), (OR - p.r * 0.42, xh * 0.74), h * pick(1.34, 1.24))
+    x, y = OR - p.r, 196.0
+    g.polygon([
+        (neck.left(asc - 74), asc - 74), (neck.right(asc - 6), asc - 6), meet(neck, "right", Bar(x, OR), "right"), (OR, y), (x, y),
+        meet(neck, "left", Bar(x, OR), "left"),
+    ])
+    slanting_bar(g, c + 22, asc - pick(136, 142), 128.0, h * pick(0.98, 0.92))
+    G["eth"] = g
 
     # c : open pointed gothic lancet
     g = p.canvas()

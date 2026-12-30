@@ -8,21 +8,22 @@ as its À does.
 from __future__ import annotations
 
 import math
+from copy import copy
 
 from grandmono.clipping import level_crossings
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import Tool, polar
-from grandmono.glyphs.latin_ext import DIACRITIC_SPECS, caron_center
+from grandmono.glyphs.latin_ext import COMMA_LOW, DIACRITIC_SPECS, caron_center, close_by, over_the_arch, over_the_stem, small_comma, under
 from grandmono.nodes import backwards, beside, contour, mirrored, moved, oval, turned
 
 CEILING = 876.0
 
 
 class Marks:
-    """The marks of one style. thick, thin: the weights of its accents."""
+    """The marks of one style. thick, thin: the weights of its accents. dot, comma: how the member draws them."""
 
-    def __init__(self, p: Tool, thick: float, thin: float, dot, dot_r: float):
-        self.p, self.thick, self.thin, self.dot, self.dot_r = p, thick, thin, dot, dot_r
+    def __init__(self, p: Tool, thick: float, thin: float, dot, dot_r: float, comma=None):
+        self.p, self.thick, self.thin, self.dot, self.dot_r, self.comma = p, thick, thin, dot, dot_r, comma
 
     def heights(self, upper: bool) -> tuple[float, float]:
         """Where a mark begins above the letter, and how high it is."""
@@ -67,8 +68,14 @@ class Marks:
         k = [(x - half, y), (x - t * 0.30, y + H), (x + t * 0.30, y + H), (x + half, y), (x + half - w, y), (x, y + H - t), (x - half + w, y)]
         return k if up else [(n[0], 2 * y + H - n[1]) for n in k]
 
-    def circumflex(self, g, x, y, H) -> None:
-        contour(g, self._roof(x, y, H, True))
+    def circumflex(self, g, x, y, H, half: float = 112.0) -> None:
+        contour(g, self._roof(x, y, H, True, half))
+
+    def hat(self, x: float, wide: float) -> GlyphCanvas:
+        """The circumflex over h."""
+        g = self.p.canvas()
+        self.circumflex(g, x, *self.heights(False), 112.0 * wide)
+        return g
 
     def caron(self, g, x, y, H, half: float = 112.0) -> None:
         contour(g, self._roof(x, y, H, False, half))
@@ -99,22 +106,38 @@ class Marks:
             (x - 66, -164 + w * 1.05, (None, -20)), (x - 12, -182 + w * 1.02, 0), (x + 68 - t, -113, 90), (x + 2, -84, 180), (x - w * 0.70, -86),
         ])
 
+    def small(self, x: float, low: float, turned: bool = False) -> GlyphCanvas:
+        """The small comma. A thin tail is drawn heavier, or it would fade."""
+        p, g = copy(self.p), self.p.canvas()
+        p.h = max(p.h, min(p.h * 1.40, 62.0))
+        self.comma(g, p, 0.0, 0.0, 1.0)
+        g.shear(p.s.italic_angle)
+        return small_comma(p.s, g, x, low, turned)
+
     def tuck(self, letter: str) -> float:
         """How far inside the right end of its letter an ogonek starts."""
-        return {"A": 76.0, "a": 80.0, "E": 84.0, "e": 92.0}[letter]
+        return {"A": 76.0, "a": 80.0, "E": 84.0, "e": 92.0, "u": 88.0}[letter]
+
+    def root(self, letter: str, base: GlyphCanvas) -> float:
+        """Where an ogonek starts: inside the right end of its letter, or under the only stem, or under the bowl of U."""
+        if letter in "Ii":
+            return sum(level_crossings(base, 100.0)[:2]) / 2 - 80.0 * self.p.s.slant_tan - 22.0
+        feet = level_crossings(base, 24.0)
+        return (feet[0] + feet[-1]) / 2 - 25.0 if letter == "U" else feet[-1] - self.tuck(letter)
 
     def ogonek(self, g, letter: str, base: GlyphCanvas) -> None:
-        x = level_crossings(base, 24.0)[-1] - self.tuck(letter)
+        x = self.root(letter, base)
         w, t = self.thin * 0.60, self.thick * 0.60
         contour(g, [
             (x + 10, 20, (None, -128)), (x - 44, -90, -90), (x + 24, -174, 0), (x + 78, -154, (26, None)), (x + 68, -154 + w * 1.05, (None, 206)), (x + 34, -174 + w * 1.02, 180),
             (x - 44 + t, -92, 90), (x + 10 + w * 1.5, 20, (54, None)),
         ])
 
-    def t_caron(self, g, base: GlyphCanvas) -> None:
+    def t_caron(self, g, base: GlyphCanvas, close: bool = False) -> None:
         x = level_crossings(base, 640.0)[-1] + (74.0 if not self.p.s.is_italic else 60.0)
-        t = self.thick
-        contour(g, [(x, 610), (x + self.thin * 0.66, 610), (x + t * 0.66 + 40, 800), (x + 6, 800)])
+        t, mark = self.thick, self.p.canvas()
+        contour(mark, [(x, 610), (x + self.thin * 0.66, 610), (x + t * 0.66 + 40, 800), (x + 6, 800)])
+        g.merge(close_by(self.p.s, base, mark) if close else mark)
 
     # ---- all of them -----------------------------------------------------
 
@@ -124,12 +147,18 @@ class Marks:
         for _, name, base_name, kind, upper in DIACRITIC_SPECS:
             base = glyphs[base_name]
             g = base.copy()
-            if name == "tcaron":
-                self.t_caron(g, base)
+            if name == "tcaron" or kind == "beside":
+                self.t_caron(g, base, name == "lcaron")
             elif kind == "ogonek":
                 self.ogonek(g, base_name, base)
             elif kind == "cedilla":
                 self.cedilla(g, self.below())
+            elif kind == "commaaccent":
+                g.merge(self.small(under(s, base), COMMA_LOW))
+            elif kind == "commaturned":
+                g.merge(self.small(self.above(glyphs, base_name, upper, kind, self.p.xh + 128.0), self.p.xh + 48.0, turned=True))
+            elif name == "hcircumflex":
+                g.merge(over_the_arch(s, base, self.hat))
             else:
                 y, H = self.heights(upper)
                 x = caron_center(s, base) if name == "dcaron" else self.above(glyphs, base_name, upper, kind, y + H / 2)
@@ -142,6 +171,8 @@ class Marks:
     def above(self, glyphs: dict[str, GlyphCanvas], base_name: str, upper: bool, kind: str, y: float) -> float:
         """The middle of a mark at the height y. In the italic it follows the letter, whose top leans to the right."""
         s = self.p.s
+        if base_name == "L":
+            return over_the_stem(s, glyphs["L"])
         if not s.is_italic:
             return self.p.c
         k, line = math.tan(math.radians(-s.italic_angle)), (self.p.cap if upper else self.p.xh) - 30.0

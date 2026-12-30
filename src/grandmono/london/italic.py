@@ -24,7 +24,7 @@ from grandmono.london.digits import build_digits as _up_digits
 from grandmono.london.kit import Lancet
 from grandmono.london.uppercase import build_uppercase as _up_uppercase
 from grandmono.metrics import StyleConfig
-from grandmono.nodes import Bar, _d1, backwards, contour, cubic_at, curve, joined
+from grandmono.nodes import Bar, _d1, backwards, contour, cubic_at, curve, joined, slanting_bar
 
 
 def corners(edge: list) -> list:
@@ -105,10 +105,21 @@ class Bastarda(Lancet):
         x = xl + v * 0.14
         return [(xl + v, 84.0, -90), (x + self.up * 0.56, y0 + 38.0, (-114, None)), (x, y0, (None, 96)), (xl, 40.0, 90)]
 
+    def scythe(self, xl: float, xr: float, reach: float) -> list:
+        """A stem that swings to the left below the line and ends in a point, from its right edge to its left one. reach: how far that lies from its middle."""
+        x, low, t = (xl + xr) / 2, self.desc, self.up
+        tip = (x - reach, low + 48)
+        return [
+            (xr, 10.0, -90), (x - 24, low + 16, -138), (x - 110, low - 8, 180), (*tip, (132, None)), (tip[0] + t * 0.66, tip[1] + t * 0.68, (None, -46)),
+            (x - 108, low - 8 + self.h * 1.04, 0), (xl, 18.0, 90),
+        ]
+
     # ---- arches ----------------------------------------------------------
 
-    def arches(self, g: GlyphCanvas, head: list, xl: float, rights: list, v: float, h: float, reach: float, springs: list) -> None:
-        """n, h and m in one outline. xl: left edge of the first stem; rights: right edge of every stem after it."""
+    def arches(self, g: GlyphCanvas, head: list, xl: float, rights: list, v: float, h: float, reach: float, springs: list, foot: list | None = None) -> None:
+        """n, h and m in one outline. xl: left edge of the first stem; rights: right edge of every stem after it.
+
+        foot: what the last stem ends in, if not in a toe."""
         top, up = self.xh + self.ov, self.up * 0.96
         front, back = list(head), self.foot(xl, v)
         x0 = xl + v
@@ -124,9 +135,9 @@ class Bastarda(Lancet):
             at = lambda a, b, x: (x, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))  # noqa: E731
             front += [at(over, crest, x0), (*crest, (None, -24), (0.60, 0.86)), (xr, top - 128.0, -90)]
             last = i == len(rights) - 1
-            foot = self.toe(xi, v, reach) if last else self.foot(xi, v)
+            end = (foot or self.toe(xi, v, reach)) if last else self.foot(xi, v)
             inside = [(xi, top - 134.0, 90), (*pit, (142, None))] if pit[0] < xi - 12.0 else [at(under, pit, xi)]
-            back = [*foot, *inside, at(under, pit, x0), *back]
+            back = [*end, *inside, at(under, pit, x0), *back]
             x0 = xr
         contour(g, front + back)
 
@@ -242,6 +253,11 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     b.arches(g, b.entry(ml, xh, wm, reach=52.0), ml, [c + wm * 0.46, W - ml - 14], wm, h * pick(0.94, 0.86), pick(64, 54), [264.0, 260.0])
     G["m"] = g
 
+    # ŋ : n on the scythe of j
+    g = b.canvas()
+    b.arches(g, b.entry(L, xh), L, [R - 18], v, h, 0.0, [280.0], b.scythe(R - 18 - v, R - 18, 232.0))
+    G["eng"] = g
+
     # u : inverted gothic cadence
     g = b.canvas()
     ul, ur = L + 6, R - 22
@@ -256,10 +272,22 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     ])
     G["u"] = g
 
+    # µ : the first stem of u on the dagger of p
+    g = g.copy()
+    contour(g, [*b.entry(ul, xh), *b.dagger(ul, desc - 8)])
+    G["mu"] = g
+
     # o : pure Oxford Bastarda pointed almond
     g = b.canvas()
     b.almond(g, OL + 8, OR - 8, yb, yt)
     G["o"] = g
+
+    # ð : the right flank of the almond sweeps on up to the left, under a slanting bar
+    g = b.canvas()
+    b.almond(g, OL + 8, OR - 8, yb, xh - 22)
+    b.trace(g, [(c - 132, asc - 8, -32, up * 1.16), (c + 58, asc - 160, -46, v * pick(0.86, 0.80)), (OR - 8 - b.r / 2, (xh - 22 + yb) / 2 + 6, -90, b.r)], square=0.98)
+    slanting_bar(g, c + 24, asc - pick(150, 154), 122.0, h * pick(1.02, 0.96))
+    G["eth"] = g
 
     # a : true single-story pointed-almond cursive a
     g = b.canvas()
@@ -288,6 +316,12 @@ def build_italic_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     contour(g, [*b.entry(pl, xh), *b.dagger(pl, desc - 8)])
     b.almond_bowl(g, pl + v, OR - 6, 0.0, xh, on_right=True)
     G["p"] = g
+
+    # þ : the spire of b on the dagger of p
+    g = b.canvas()
+    contour(g, [*b.spire(pl, asc), *b.dagger(pl, desc - 8)])
+    b.almond_bowl(g, pl + v, OR - 6, 0.0, xh, on_right=True)
+    G["thorn"] = g
 
     # q : pointed-almond bowl + tapered dagger descender
     g = b.canvas()

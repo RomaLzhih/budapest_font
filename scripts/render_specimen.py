@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -303,7 +304,7 @@ def render_code_showcase(out_path: Path) -> None:
         ("│  GRAND BUDAPEST TERMINAL  │", SYN_CREAM),
         ("├───────────────────────────┤", SYN_GOLD),
         ("│  main   build   [PASS]  │", SYN_MINT),
-        ("│  1932   glyphs:  458    │", SYN_PINK),
+        ("│  1932   glyphs:  583    │", SYN_PINK),
         (f"│  {CELL}    fixed-pitch OK  │", SYN_BLUE),
         ("├───┬───────────────┬───────┤", SYN_GOLD),
         ("│ # │ Style         │ Wt    │", SYN_CREAM),
@@ -394,6 +395,79 @@ def render_glyph_grid(out_path: Path) -> None:
     img.save(str(out_path))
 
 
+OWN_SHAPES = "Æ æ Œ œ ß ẞ Ð ð Þ þ Ŋ ŋ Ħ ħ Ŧ ŧ £ ¥ ¢ € ¿ ¡"  # what is more than a letter of ASCII with a mark
+LANGUAGES = [
+    ("Dansk", "Rødgrød på Østergade, Ærø og Århus i æblernes år"),
+    ("Íslenska", "Það er gott, sagði Þór. Þetta reddast!"),
+    ("Français", "Œuvre, cœur, naïf, « déjà vu », forêt, à Noël"),
+    ("Deutsch", "„Große Straße“, GROẞE STRAẞE, ‚schöne Grüße‘"),
+    ("English", "Two teas and a scone, please: £7.50 — 20% off?"),
+    ("Español", "¿Dónde está el niño? ¡Allí, mañana, pingüino!"),
+    ("Português", "Pão, maçã, avó, avô, 1º andar, 2ª porta"),
+    ("Română", "Știință, țară și pâine pentru toți"),
+    ("Polski", "Zażółć gęślą jaźń"),
+    ("Čeština", "Příliš žluťoučký kůň úpěl ďábelské ódy"),
+    ("Slovenčina", "Kŕdeľ ďatľov učí mĺkveho koňa žrať kôru"),
+    ("Magyar", "Árvíztűrő tükörfúrógép"),
+    ("Latviešu", "Glāžšķūņa rūķīši čiepj flīģeļu vākus"),
+    ("Lietuvių", "Įlinkdama špaga pragręžė apvalų arbūzą"),
+    ("Türkçe", "Pijamalı hasta yağız şoföre çabucak güvendi"),
+    ("Malti", "Ħobż biż-żejt u ġbejna"),
+    ("Cymraeg", "Mae’r gŵr yn y tŷ ger y dŵr"),
+    ("Esperanto", "Eĥoŝanĝo ĉiuĵaŭde"),
+    ("Pinyin", "Nǐ hǎo! Lǜsè de chūntiān hěn měi"),
+    ("Signs", "5 µm · x² + y³ · ½ ¼ ¾ · 3 ‰ · † ‡ ¶ § · © ® ™"),
+]
+
+
+def render_latin_letters(out_path: Path) -> None:
+    """The letters beyond ASCII: in all four styles, in the languages that need them, and one by one."""
+    ranges = ((0xA1, 0x24F), (0x1E00, 0x1EFF), (0x2013, 0x203A), (0x20AC, 0x20AC), (0x2122, 0x2122))
+    f_grid = load_fonts(44)
+    cmap = TTFont(TTF_DIR / f"{FONT_PREFIX}-Regular.ttf", lazy=True).getBestCmap()  # what the font covers, so that nothing is left out
+    chars = [chr(c) for a, b in ranges for c in range(a, b + 1) if c in cmap and c not in (0xAD, 0x2015)]
+
+    margin, cols, cell_w, cell_h = 48, 24, 73, 76
+    W = margin * 2 + cols * cell_w + 8
+    rows = (len(chars) + cols - 1) // cols
+    top_styles, top_words = 118, 118 + 40 + 4 * 84 + 30
+    top_grid = top_words + 40 + len(LANGUAGES) * 44 + 30
+    H = top_grid + 2 * (rows * cell_h + 52) + 24
+
+    img = Image.new("RGB", (W, H), CARD_LIGHT)
+    dr = ImageDraw.Draw(img)
+    dr.rectangle([0, 0, W, 90], fill=BANNER)
+    dr.text((margin, 24), f"{TITLE} — LATIN LETTERS & SIGNS", fill=(252, 242, 232), font=load_fonts(28)["bold"])
+    f_head, f_label = load_fonts(20)["bold"], load_fonts(16)["regular"]
+
+    dr.text((margin, top_styles), "LETTERS WITH A SHAPE OF THEIR OWN", fill=BURGUNDY, font=f_head)
+    f_big = load_fonts(62)
+    for i, (label, key) in enumerate((("Regular", "regular"), ("Bold", "bold"), ("Italic", "italic"), ("Bold Italic", "bold_italic"))):
+        y = top_styles + 36 + i * 84
+        dr.text((margin, y + 28), label, fill=INK_MUTED, font=f_label)
+        dr.text((margin + 128, y), OWN_SHAPES, fill=INK_DARK, font=f_big[key])
+
+    dr.text((margin, top_words), "IN THE LANGUAGES THAT NEED THEM", fill=BURGUNDY, font=f_head)
+    f_text = load_fonts(28)
+    for i, (language, words) in enumerate(LANGUAGES):
+        y = top_words + 40 + i * 44
+        dr.text((margin, y + 9), language, fill=INK_MUTED, font=f_label)
+        dr.text((margin + 128, y), words, fill=INK_DARK, font=f_text["regular"])
+        dr.text((margin + 128 + (W - 2 * margin - 128) // 2 + 10, y), words, fill=BURGUNDY, font=f_text["italic"])
+
+    for i, (title, key) in enumerate((("REGULAR", "regular"), ("ITALIC", "italic"))):
+        y0 = top_grid + i * (rows * cell_h + 52)
+        dr.text((margin, y0), title, fill=BURGUNDY, font=f_head)
+        for n, ch in enumerate(chars):
+            r, c = divmod(n, cols)
+            x, y = margin + c * cell_w, y0 + 34 + r * cell_h
+            dr.rectangle([x, y, x + cell_w - 5, y + cell_h - 5], outline=GRID_LINE, width=1)
+            dr.text((x + (cell_w - 5 - f_grid[key].getlength(ch)) / 2, y + 11), ch, fill=INK_DARK, font=f_grid[key])
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(str(out_path))
+
+
 if __name__ == "__main__":
     _args = _parse_args(None, __doc__)
     configure(_args.member, _args.ttf_dir, _args.out_dir)
@@ -401,9 +475,12 @@ if __name__ == "__main__":
     p1 = OUT_DIR / f"{OUT_PREFIX}specimen_overview.png"
     p2 = OUT_DIR / f"{OUT_PREFIX}specimen_code.png"
     p3 = OUT_DIR / f"{OUT_PREFIX}glyph_grid.png"
+    p4 = OUT_DIR / f"{OUT_PREFIX}latin_letters.png"
     render_overview(p1)
     render_code_showcase(p2)
     render_glyph_grid(p3)
+    render_latin_letters(p4)
     print("Generated:", p1)
     print("Generated:", p2)
     print("Generated:", p3)
+    print("Generated:", p4)

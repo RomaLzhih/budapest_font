@@ -1,4 +1,4 @@
-"""Lowercase letters (a-z, dotless i, g.ss03) of Grand Mono Copenhagen."""
+"""Lowercase letters (a-z, þ ð ŋ, dotless i, g.ss03) of Grand Mono Copenhagen."""
 
 from __future__ import annotations
 
@@ -8,7 +8,17 @@ from grandmono.copenhagen.kit import UncialKit, crossing, onward
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import level_width
 from grandmono.metrics import StyleConfig
-from grandmono.nodes import Bar, backwards, contour, joined, meet, turned
+from grandmono.nodes import Bar, backwards, contour, joined, meet, slanting_bar, turned
+
+
+def crook(p: UncialKit, xl: float, xr: float, x: float) -> list[tuple]:
+    """A stem that swings to the left below the line as far as x, from its right edge around to its left one."""
+    low, h, m = p.desc, p.h, (x + xr) / 2 - 12.0
+    end, floor = (x + h * 0.62, low + 98), (m + 4, low + h)
+    return [
+        (xr, low + 158, -90, 1.01), (m, low, 180, 1.01), (x, low + 76, (138, None)),
+        (*end, (None, onward(180, floor, end) - 180)), (*floor, 0), (xl, low + 162, 90),
+    ]
 
 
 def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
@@ -53,6 +63,13 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     ])
     p.eye(g, O, xr, yb, yt)
     G["d"] = g
+
+    # ð : an oval whose right side leans over to the left, longer and straighter than the swan-neck of d, under a slanting bar
+    g = p.canvas()
+    p.ring(g, O, OR, yb, xh - 6)
+    p.trace(g, [(c - 124, crest - 44, -26, h * 1.04), (c + 66, asc - 166, -47, h * pick(1.30, 1.36)), (OR - p.r / 2, (xh - 6 + yb) / 2 + 18, -90, p.r), (OR - p.r / 2, (xh - 6 + yb) / 2, -90, p.r)], square=1.01)
+    slanting_bar(g, c + 26, asc - pick(150, 154), 126.0, h * pick(0.94, 0.86))
+    G["eth"] = g
 
     # b : the bowl runs through the foot of its stem to the very edge
     g = p.canvas()
@@ -115,6 +132,10 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     over, under = turned([*over, (b, xh - 146.0, -90)], c, cy), turned([(b - v, xh - 156.0, 90), *under], c, cy)
     contour(g, [*over, *p.beak(S, S + v, xh), *under])
     G["u"] = g
+
+    g = g.copy()  # µ : its left stem runs on to the foot of p
+    p.stem(g, [(S, 160.0), (S + v, 160.0)], p.wedge(S, S + v, desc), waist=False)
+    G["mu"] = g
 
     # o, c, e
     g = p.canvas()
@@ -224,6 +245,18 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     ]
     contour(g, [*left, *backwards(right)])
     G["g"] = g
+
+    # þ ŋ : the stem of b on the foot of p, and n on the hook of j
+    g = p.canvas()
+    p.stem(g, p.beak(S, S + v, asc), p.wedge(S, S + v, desc))
+    p.bowl(g, S + v, OR)
+    G["thorn"] = g
+
+    g = p.canvas()
+    p.stem(g, p.beak(S, S + v, xh), p.wedge(S, S + v, 0.0))
+    over, under = p.arch(S + v, SR)
+    contour(g, [*over, *crook(p, SR - v, SR, c - 92), *under])
+    G["eng"] = g
 
     # g.ss03 : Single-story Uncial `g`
     g = p.canvas()

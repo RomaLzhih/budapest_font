@@ -1,4 +1,4 @@
-"""Prague upright capitals A-Z: inscriptional shapes on wedges."""
+"""Prague upright capitals A-Z, Þ and Ŋ: inscriptional shapes on wedges."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from grandmono.drawing import GlyphCanvas
 from grandmono.edges import Cap, edge, level_width, outline, reverse
 from grandmono.metrics import StyleConfig
 from grandmono.prague.kit import OVAL, Chisel
-from grandmono.prague.lowercase import double_vee, leg, legs, limbs, s_curve, vee, zed
+from grandmono.prague.lowercase import double_vee, hook_nodes, leg, legs, limbs, s_curve, vee, zed
 
 
 def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
@@ -75,6 +75,11 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     post(g, L, (1, 0.95), (1, 0))
     bowl(g, OR - 14, C * pick(0.415, 0.390), C, 0.36)
     G["P"] = g
+
+    g = p.canvas()
+    post(g, L, (1, 0.95), (1, 0.95))
+    bowl(g, OR - 14, C * pick(0.215, 0.200), C * pick(0.785, 0.800), 0.36)
+    G["Thorn"] = g
 
     g = p.canvas()
     y = C * pick(0.450, 0.425)
@@ -207,6 +212,19 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g.polygon([(left - pick(10, 6), C), (left - pick(10, 6) + k, C), (W - left, 0.0), (W - left - k, 0.0)])
     g.polygon([(left - er, C), (left + 20, C), (left + 20, C - p.H * 1.05), (left, C - p.H * 1.05), (left - er, C - p.T)])
     G["N"] = g
+
+    g = p.canvas()  # Ŋ: the right stem of N runs on into the hook of j
+    r = W - left
+    p.post(g, left, left + w, p.foot(left, left + w, 0, er, er * 0.70), [(left + w, C - 20), (left, C - 20)])
+    head = p.crown(r - w, r, C, er * 0.70, er)
+    one, two = hook_nodes(p, r, c - pick(40, 48), w)
+    p.band(g, [(r, C - p.H, -90), *one], [(r - w, C - p.H, -90), *two], head=Cap.around(head))
+    x0, low = left - pick(10, 6), -36.0  # the diagonal runs into it a little below the line
+    a, b = (x0, C), (r - w, low)
+    k, side = level_width(a, b, p.tl * 0.98), lambda x, x1: (x, C - (x - x1) * (C - low) / (r - w - x0))  # noqa: E731
+    g.polygon([a, (x0 + k, C), side(r - 6, x0 + k), (r - 6, low), side(r - w * 0.75, x0)])
+    g.polygon([(left - er, C), (left + 20, C), (left + 20, C - p.H * 1.05), (left, C - p.H * 1.05), (left - er, C - p.T)])
+    G["Eng"] = g
 
     g = p.canvas()
     y, w = 214.0, v * pick(0.80, 0.76)

@@ -20,7 +20,11 @@ DEEP = 130.0  # white further than this from the edge of the cell does not belon
 SHARE = 0.5  # how much of the difference is taken out: stems and serifs should not leave their places entirely
 FAR, NEAR = 10.0, 3.0  # the longest move, and the shortest one that is worth it
 LEVELS = 24
-_STROKED = {"Lslash": "L", "lslash": "l", "Dcroat": "D", "dcroat": "d", "Oslash": "O", "oslash": "o", "i": "dotlessi"}
+_STROKED = {
+    "Lslash": "L", "lslash": "l", "Dcroat": "D", "dcroat": "d", "Oslash": "O", "oslash": "o", "Hbar": "H", "hbar": "h", "Tbar": "T", "tbar": "t",
+    "i": "dotlessi", "iogonek": "dotlessi", "uni0237": "j", "jcircumflex": "j", "lacute": "l",
+    "uni01D6": "u", "uni01D8": "u", "uni01DA": "u", "uni01DC": "u",
+}
 
 
 def white(g: GlyphCanvas, s: StyleConfig, height: float) -> tuple[float, float]:
@@ -52,9 +56,9 @@ def settle(glyphs: dict[str, GlyphCanvas], s: StyleConfig, room: float | None = 
     Capitals and figures of the italic lean out of their cells already, so they stay where they are.
     """
     base_of = {name: base for _, name, base, _, _ in DIACRITIC_SPECS} | _STROKED
-    names = [(n, s.x_height) for n in (*LOWER, "g.ss03", "dotlessi")]
+    names = [(n, s.x_height) for n in (*LOWER, "g.ss03", "dotlessi", "thorn", "eng", "eth", "mu")]
     if not s.is_italic:
-        names += [(n, s.cap_height) for n in UPPER] + [(n, s.fig_height) for n in FIGURES]
+        names += [(n, s.cap_height) for n in (*UPPER, "Thorn", "Eng")] + [(n, s.fig_height) for n in FIGURES]
     moves = {n: shift(glyphs[n], s, float(height), room) for n, height in names if n != "i"}
     moves |= {n: moves[base] for n, base in base_of.items() if base in moves}
     for n, dx in moves.items():

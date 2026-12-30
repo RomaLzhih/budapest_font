@@ -1,8 +1,9 @@
-"""Uppercase letters (A-Z) of Grand Mono Copenhagen."""
+"""Uppercase letters (A-Z, Þ, Ŋ) of Grand Mono Copenhagen."""
 
 from __future__ import annotations
 
 from grandmono.copenhagen.kit import UncialKit, onward
+from grandmono.copenhagen.lowercase import crook
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import cross_lines, level_width, sub
 from grandmono.metrics import StyleConfig
@@ -62,6 +63,13 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         contour(g, white, hole=True)
         G[name] = g
     p.leg(G["R"], c + pick(46.0, 44.0 if s.is_italic else 58.0), m - h / 2 + 8, OR + 24, v * 0.94, m - h / 2 + 6)
+
+    g = p.canvas()
+    y0, y1 = C * 0.215, C * 0.795
+    (one, white), hat, base = p.half(xs, OR - 4, y0, y1), p.eaves(L, xs, top, 1.0, 0.8), p.wedge(L, xs, 0.0)
+    contour(g, [*spine, *hat[1:], (xs, y1), *one, (xs, y0), *base[:3]])
+    contour(g, white, hole=True)
+    G["Thorn"] = g
 
     # E : Wide-open curved-back Uncial `E` with horizontal papercut eaves & bold center tongue!
     g = p.canvas()
@@ -204,6 +212,14 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         *beak, (xr - t, y1), *hat, (xr, 0.0), (xr - wd, 0.0), (L + t, y2), *base,
     ])
     G["N"] = g
+
+    # Ŋ : its right stem runs on into the hook of j, and the diagonal into that stem
+    g = p.canvas()
+    d = Bar(xr - t * 0.5 - wd, xr - t * 0.5, slope)
+    y0, y1, y2 = ((x - e) / slope for x, e in ((xr - t, d.xl), (xr - t, d.xr), (L + t, d.xl)))
+    beak = p.beak(L, L + t, C)
+    contour(g, [*beak[:-1], (d.right(beak[-1][1]), beak[-1][1]), (xr - t, y1), *hat, *crook(p, xr - t, xr, c - 84), (xr - t, y0), (L + t, y2), *base])
+    G["Eng"] = g
 
     g = p.canvas()
     xl = W - L - t

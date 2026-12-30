@@ -19,7 +19,7 @@ Font menus list them as six fonts, because programs pick a font by name, weight 
 
 ## Family Files
 
-Each member has 4 styles, and every style includes **English/Central European Latin + 21,890+ Chinese CJK (2:1) + 10,380+ Nerd Font v3 icons + Box Drawing + 35+ Ligatures** by default. Font menus show each member under its own name. How much contrast a member has decides where it looks best:
+Each member has 4 styles, and every style includes **the Latin letters of Europe and Pinyin + 21,890+ Chinese CJK (2:1) + 10,380+ Nerd Font v3 icons + Box Drawing + 35+ Ligatures** by default. Font menus show each member under its own name. How much contrast a member has decides where it looks best:
 
 | Member | Level strokes, of the upright ones | Made for |
 |---|---|---|
@@ -63,6 +63,7 @@ The files:
 
 - **Round-Bit Upright (Budapest):** Letters as a machine cuts them into a number plate: strokes of almost even weight that hold up on standard 1x terminals and 4K/Retina displays, round ends and dots, rounds that lean towards a square, narrow letters widened to match the round ones (`i/l/r/t/f` with `a/g/e/o/n`), a one-story `g`, and unambiguous `0 / O / 1 / l / I`.
 - **True Cursive Handwriting Italic + Kaiti (`文鼎楷体`) Chinese (Budapest):** Cursive English lowercase with looped ascenders, paired with handwritten Kaiti Chinese comments, while upright Regular & Bold use crisp **Noto Sans CJK SC** (`思源黑体`) strictly at **2:1** fullwidth (`2400` CJK = `2 × 1200` Latin).
+- **Latin Letters for Europe:** 260+ letters and signs beyond ASCII, which every member draws in its own hand: `Æ æ Œ œ ẞ Ð ð Þ þ Ŋ ŋ Ș Ț £ ¿`, the accents from Icelandic to Turkish, the tones of Pinyin, and signs such as `½ ² ª µ © ™ † ‰`. Each member has a sheet of them: [Budapest](specimen/renders/budapest_latin_letters.png), [Prague](specimen/renders/prague_latin_letters.png), [London](specimen/renders/london_latin_letters.png), [Paris](specimen/renders/paris_latin_letters.png), [Milan](specimen/renders/milan_latin_letters.png), [Copenhagen](specimen/renders/copenhagen_latin_letters.png).
 - **Full Nerd Font v3 Built-In:** 10,380+ official Nerd Font icons (Devicons, Seti-UI, Font Awesome, Codicons, Octicons, Material Design Icons in supplementary plane, Powerline Extra, Weather, IEC Power) centered cleanly inside one cell.
 - **HiDPI-Ready Smooth Curves:** Compiled at `2000 UPM`. Letters are drawn as outlines, one cubic from node to node, so curves have few points and no facets; tight `Cu2Qu` (`max_err=0.45`) and TrueType `gasp` symmetric smoothing do the rest.
 - **Strict Fixed-Pitch Programming Ligatures (`calt`):**
@@ -228,6 +229,7 @@ python3 scripts/build.py --member prague          # Build one member: budapest, 
 python3 scripts/build.py --member prague --lite --out-dir /tmp/gm  # Fast Latin-only build outside dist/ for glyph iteration
 python3 scripts/qa.py                             # Run full QA on all 24 fonts (fixed-pitch, CJK 2:1, NF, calt, facets)
 python3 -m pytest tests                           # Unit tests, plus a check that the glyphs and metrics of finished members have not moved
+python3 scripts/compare_fonts.py OLD_DIR NEW_DIR  # Prove that no glyph, width or character changed between two folders of fonts
 python3 scripts/render_specimen.py                # Render Budapest specimens (--member paris for those of Paris)
 python3 scripts/render_cn_nf_specimen.py          # Render bilingual Chinese + Nerd Font specimen (--member paris)
 ```

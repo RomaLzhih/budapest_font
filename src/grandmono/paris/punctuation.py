@@ -229,7 +229,7 @@ def pi(s: StyleConfig) -> GlyphCanvas:
 
 
 def paris_marks(p: Atelier) -> Marks:
-    return Marks(p, p.v * p.pick(0.76, 0.70), p.h * p.pick(1.36, 1.34), lambda g, x, y, r: p.bead(g, x, y, r), p.pick(50.0, 58.0))
+    return Marks(p, p.v * p.pick(0.76, 0.70), p.h * p.pick(1.36, 1.34), lambda g, x, y, r: p.bead(g, x, y, r), p.pick(50.0, 58.0), lambda g, *a: contour(g, comma_nodes(*a)))
 
 
 def dress(p: Atelier, glyphs: dict[str, GlyphCanvas], ext: dict[str, GlyphCanvas]) -> None:

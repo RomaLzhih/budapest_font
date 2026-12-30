@@ -297,6 +297,12 @@ def ball(where: str, x: float, y: float, r: float, touch: float, at: float, out:
     return [(n[0] + x, n[1] + y, *n[2:]) for n in nodes]
 
 
+def slanting_bar(g: GlyphCanvas, x: float, y: float, half: float, t: float, slope: float = 0.42) -> None:
+    """A short bar about (x, y), t thick, that rises to the right and is cut upright at both ends: the one through ð."""
+    a, b, d = x - half, x + half, t * math.hypot(1.0, slope) / 2
+    g.polygon([(a, y - half * slope - d), (a, y - half * slope + d), (b, y + half * slope + d), (b, y + half * slope - d)])
+
+
 def oval(g: GlyphCanvas, x0: float, x1: float, y0: float, y1: float, k=1.0, hole: bool = False) -> None:
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     contour(g, [(cx, y1, 0, k), (x1, cy, -90, k), (cx, y0, 180, k), (x0, cy, 90, k)], hole)

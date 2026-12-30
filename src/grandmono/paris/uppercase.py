@@ -1,4 +1,4 @@
-"""Upright capitals A-Z of Grand Mono Paris (1900 Art Nouveau / Belle Époque)."""
+"""Upright capitals A-Z, Þ and Ŋ of Grand Mono Paris (1900 Art Nouveau / Belle Époque)."""
 
 from __future__ import annotations
 
@@ -58,6 +58,11 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.corset_stem(g, L, L + v, 0.0, C, top_l=fl, bot_l=fl, bot_r=fl * 0.85)
     p.cap_half(g, L + hv, OR - 8, C * 0.44, C, p.r, h)
     G["P"] = g
+
+    g = p.canvas()
+    p.corset_stem(g, L, L + v, 0.0, C, top_l=fl, top_r=fl * 0.85, bot_l=fl, bot_r=fl * 0.85)
+    p.cap_half(g, L + hv, OR - 8, C * 0.23, C * 0.79, p.r, h)
+    G["Thorn"] = g
 
     g = p.canvas()
     yr = C * 0.47
@@ -189,6 +194,19 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     y = max((edge - bar.right(0.0)) / bar.slope, 0.0)  # the diagonal ends at the edge of the serif on which it stands
     g.polygon([(bar.left(C), C), (bar.right(C), C), (bar.right(y), y), (min(edge, bar.right(0.0)), 0.0), (bar.left(0.0), 0.0)])
     G["N"] = g
+
+    g = p.canvas()  # Ŋ : the thin right stem of N sweeps on into the hook of j
+    w, r = p.tr * 1.06, W - nx
+    p.corset_stem(g, nx, nx + w, 0.0, C, top_l=fl * 0.82, bot_l=fl * 0.92, bot_r=fl * 0.92)
+    run = p.hook(g, r - w, r, C, c - 60)
+    contour(g, [*p.corset(r - w, r, C / 2).head(C, fl * 0.92, fl * 0.82), *run])
+    one, x, wd = (nx + w * 0.52, C), r - w * 0.5, p.tl  # the lower edge of the diagonal ends in the middle of that stem, just below the line
+    for _ in range(8):
+        wd = level_width(one, (x + wd / 2, -40.0), p.tl * 0.96)
+    bar = Bar.from_ends(one, (x + wd / 2, -40.0), wd)
+    y = min(C, C + (nx - fl * 0.82 - bar.left(C)) / bar.slope)  # it starts under the serif, not beside it
+    g.polygon([(bar.left(y), y), (bar.left(y), C), (bar.right(C), C), meet(bar, "right", Bar(x, r), "left"), (x, -40.0)])
+    G["Eng"] = g
 
     g = p.canvas()
     ux, wr = L, p.tr * 1.15

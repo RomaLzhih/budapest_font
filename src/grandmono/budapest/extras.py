@@ -5,13 +5,13 @@ from __future__ import annotations
 from grandmono.budapest.kit import Cutter
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import level_width
-from grandmono.glyphs.latin_ext import DIACRITIC_SPECS, caron_center, mark_center
+from grandmono.glyphs.latin_ext import DIACRITIC_SPECS, caron_center, mark_center, over_the_arch
 from grandmono.metrics import StyleConfig
 
 
 # Where the marks below a letter are rooted in its foot: x in the upright, x in the italic.
 _CEDILLA = {"C": (314, 262), "S": (304, 254), "T": (300, 188), "c": (326, 286), "s": (300, 246), "t": (377, 279)}
-_OGONEK = {"A": (492, 510), "E": (502, 456), "a": (498, 455), "e": (387, 342)}
+_OGONEK = {"A": (492, 510), "E": (502, 456), "I": (308, 258), "U": (326, 262), "a": (498, 455), "e": (387, 342), "i": (392, 330), "u": (488, 446)}
 
 
 def _lean(g: GlyphCanvas, s: StyleConfig, pivot_y: float) -> GlyphCanvas:
@@ -20,7 +20,7 @@ def _lean(g: GlyphCanvas, s: StyleConfig, pivot_y: float) -> GlyphCanvas:
     return g
 
 
-def _mark(p: Cutter, kind: str, base: str, upper: bool, c: float) -> GlyphCanvas:
+def _mark(p: Cutter, kind: str, base: str, upper: bool, c: float, wide: float = 1.0) -> GlyphCanvas:
     """A mark above the letter with its middle at c, or a cedilla or an ogonek below it, rooted inside its foot."""
     s, g, pick = p.s, p.canvas(), p.pick
     if kind == "ogonek":
@@ -48,7 +48,9 @@ def _mark(p: Cutter, kind: str, base: str, upper: bool, c: float) -> GlyphCanvas
         else:
             p.trace(g, [(c - 122, y0, 60, t), (c - 60, y1, 0, t), (c + 60, y0, 0, t), (c + 122, y1, 60, t)], square=1.0)
         return _lean(g, s, (y0 + y1) / 2)
-    dx, dy, t = 104.0, 54.0 if upper else 76.0, p.h * pick(0.72, 0.66)
+    dx, dy, t = 104.0 * wide, 54.0 if upper else 76.0, p.h * pick(0.72, 0.66)
+    if wide < 1.0:  # beside a loop: steeper and finer, or it closes to a blot
+        dy, t = 90.0, t * 0.74
     half = level_width((0, 0), (dy, dx), t) / 2  # half the thickness of the slanted strokes, measured upright
     ends, tip = (low + half + dy, low + half) if kind == "caron" else (low + half, low + half + dy)
     g.strokes([((c - dx, ends), (c, tip)), ((c + dx, ends), (c, tip))], t)
@@ -61,8 +63,10 @@ def build_marked_letters(s: StyleConfig, base: dict[str, GlyphCanvas]) -> dict[s
     for _, name, letter, kind, upper in DIACRITIC_SPECS:
         if kind in ("caron", "circumflex", "ring", "breve", "tilde", "cedilla", "ogonek") and name != "tcaron":
             g = base[letter].copy()
-            c = caron_center(s, g) if name == "dcaron" else mark_center(s, upper)
-            g.merge(_mark(p, kind, letter, upper, c))
+            if name == "hcircumflex":
+                g.merge(over_the_arch(s, base[letter], lambda x, wide: _mark(p, kind, letter, upper, x, wide)))
+            else:
+                g.merge(_mark(p, kind, letter, upper, caron_center(s, g) if name == "dcaron" else mark_center(s, upper)))
             out[name] = g
     return out
 

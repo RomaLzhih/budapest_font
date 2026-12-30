@@ -196,21 +196,23 @@ class Lancet(Tool):
         turned: bool = False,
         spur_scale: float = 1.0,
         leave: float | None = None,
+        foot: list[Point] | None = None,
     ) -> None:
         """Broken-arch gothic shoulder deeply rooted into its left pillar (zero auto-hinter seams).
 
         It comes down into a pillar with a spur on its right foot. Turned, it is the left stem of u, with the
         head of every other pillar. leave: how high its outer edge leaves the left pillar, in place of the usual
-        height; the second arch of m sets out from the shoulder of the first.
+        height; the second arch of m sets out from the shoulder of the first. foot: what the pillar ends in, from its
+        right edge around to its left one, in place of that spur.
         """
         v = self.v if v is None else v
         h = self.h if h is None else h
         xm = xs + (xr - xs) * 0.54
         yh = h * 1.14
         root_x = xs - v * 0.62  # anchored deep inside stem
-        foot = self.spur("foot right", xr, 0.0, v, spur_scale)
+        spur = self.spur("foot right", xr, 0.0, v, spur_scale)
         if turned:
-            foot = [(self.W - px, self.xh - py) for px, py in self.spur("head left", self.W - xr, self.xh, v, spur_scale)]
+            spur = [(self.W - px, self.xh - py) for px, py in self.spur("head left", self.W - xr, self.xh, v, spur_scale)]
         rise = y_top - roof - 16.0
         if leave is not None:
             rise = y_top - (y_top - leave) * (xm - root_x) / (xm - xs)
@@ -218,9 +220,7 @@ class Lancet(Tool):
             (root_x, rise),
             (xm, y_top),
             (xr, y_top - roof * 0.72),
-            *reversed(foot),
-            (xr - v * 0.65, 0.0),
-            (xr - v, 0.0),
+            *(foot or [*reversed(spur), (xr - v * 0.65, 0.0), (xr - v, 0.0)]),
             (xr - v, y_top - roof * 0.72 - yh * 0.45),
             (xm - 6, y_top - yh),
             (root_x, y_top - roof - 16.0 - yh * 0.95),
@@ -228,6 +228,12 @@ class Lancet(Tool):
         if turned:
             pts = [(self.W - px, self.xh - py) for px, py in pts]
         g.polygon(pts)
+
+    def hook(self, xl: float, xr: float, reach: float) -> list[Point]:
+        """A pillar that breaks to the left below the line, from its right edge around to its left one. reach: how far its point lies from xr."""
+        low, yh, x = self.desc, self.h * 1.14, xr - reach
+        m = (x + xr) / 2 - self.v * 0.06
+        return [(xr, low + 78), (m, low), (x, low + 74), (x + yh * 0.45, low + 74 + yh * 0.8), (m, low + yh), (xl, low + 78 + yh * 0.35)]
 
     def lancet_bowl(self, g: GlyphCanvas, xs: float, xr: float, y0: float = 0.0, y1: float | None = None) -> None:
         """Pointed gothic lancet bowl rooted deeply into its vertical pillar (b d p q a)."""

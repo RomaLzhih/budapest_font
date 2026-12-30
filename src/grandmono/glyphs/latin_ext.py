@@ -84,14 +84,43 @@ def _build_accent(kind: str, s: StyleConfig, is_upper: bool, cx: float) -> Glyph
     return g
 
 
-# How far left of a letter's right end the ogonek leaves its foot.
-_OGONEK = {"A": 62.0, "a": 62.0, "E": 90.0, "e": 80.0}
+def small_comma(s: StyleConfig, comma: GlyphCanvas, x: float, low: float, turned: bool = False) -> GlyphCanvas:
+    """The comma that hangs under Ș, Ț and the letters of Latvian: a small copy of the member's own. Turned, it stands on a g.
+
+    x: its middle. low: where it ends at the bottom.
+    """
+    g = comma.copy()
+    if turned:
+        g.rotate(180.0)
+    x0, y0, x1, y1 = g.bounds()
+    k = COMMA / (y1 - y0)
+    g.scale(k, k)
+    g.translate(x - (x0 + x1) / 2 * k, low - y0 * k)
+    return g
+
+
+COMMA = 160.0  # how high it is
+COMMA_LOW = -208.0
+
+
+def under(s: StyleConfig, base: GlyphCanvas) -> float:
+    """The middle of a comma below: half way between the middle of the cell and the middle of what the letter stands on."""
+    feet, lean = level_crossings(base, 24.0), s.slant_tan
+    middle = s.cx - lean * (s.x_height / 2 - 24.0)
+    return (middle + (feet[0] + feet[-1]) / 2) / 2 - lean * (24.0 - COMMA_LOW - COMMA / 2)
+
+
+# How far left of a letter's right end the ogonek leaves its foot, in the upright and in the italic.
+_OGONEK = {
+    "A": (62.0, 62.0), "E": (90.0, 90.0), "I": (198.0, 194.0), "U": (110.0, 116.0),
+    "a": (62.0, 62.0), "e": (80.0, 80.0), "i": (198.0, 106.0), "u": (62.0, 62.0),
+}
 
 
 def _ogonek(s: StyleConfig, letter: str, base: GlyphCanvas) -> GlyphCanvas:
     """A hook that grows out of the foot the letter stands on at its right."""
     g = GlyphCanvas(s.advance)
-    x = level_crossings(base, 24.0)[-1] - _OGONEK[letter]
+    x = level_crossings(base, 24.0)[-1] - _OGONEK[letter][s.is_italic]
     g.stroke_cubic_chain(
         [((x, 30), (x - 38, -62), (x - 20, -148), (x + 62, -162))],
         s.v_stem * 0.50, s.h_stem * 0.69, start_cap="butt", end_cap="soft",
@@ -104,12 +133,45 @@ def caron_center(s: StyleConfig, d: GlyphCanvas) -> float:
     return level_crossings(d, s.x_height + 172.0)[0] - 168.0
 
 
+def over_the_stem(s: StyleConfig, L: GlyphCanvas) -> float:
+    """Middle of the acute over L, which has nothing else to stand on."""
+    return sum(level_crossings(L, s.cap_height * 0.6)[:2]) / 2 + s.slant_tan * s.cap_height * 0.5 + 10.0
+
+
+def looped(s: StyleConfig, letter: GlyphCanvas) -> bool:
+    """Does the ascender of a letter turn over into a loop?"""
+    return s.is_italic and len(level_crossings(letter, s.x_height + 150.0)) > 2
+
+
+def over_the_arch(s: StyleConfig, h: GlyphCanvas, circumflex) -> GlyphCanvas:
+    """The circumflex of h. There is no room for it above the ascender, so it stands over the arch, clear of the ascender beside it.
+
+    circumflex(x, wide): the mark of the member with its middle at x; wide: which part of its usual width it has.
+    """
+    lean, xs = s.slant_tan, level_crossings(h, s.x_height * 0.5)
+    g = circumflex((xs[1] + xs[-1]) / 2 + lean * (s.x_height * 0.5 + 110.0), 0.66 if looped(s, h) else 1.0)
+    _, y0, _, y1 = g.bounds()
+    gaps = [level_crossings(g, y)[0] - level_crossings(h, y)[-1] for y in (y0 + (y1 - y0) * (i + 0.5) / 24 for i in range(24))]
+    g.translate(max(0.0, 40.0 - min(gaps)), 0.0)
+    return g
+
+
 def _t_caron(s: StyleConfig, t: GlyphCanvas) -> GlyphCanvas:
-    """The caron of t: a stroke beside the stem, as Czech typography writes it."""
+    """The caron of t, l and L: a stroke beside the stem, as Czech and Slovak typography writes it."""
     g = GlyphCanvas(s.advance)
     x = level_crossings(t, 640.0)[-1] + (76.0 if not s.is_italic else 60.0)
     g.polygon([(x, 604), (x + 40, 604), (x + (92 if not s.is_bold else 104), 788), (x + 6, 788)])
     return g
+
+
+def close_by(s: StyleConfig, letter: GlyphCanvas, mark: GlyphCanvas) -> GlyphCanvas:
+    """The stroke beside l. Beside a loop it is slimmer and stands closer, or it would run into the next cell."""
+    if looped(s, letter):
+        x0, y0, _, y1 = mark.bounds()
+        mark.scale(0.84, 1.0, x0, 0.0)
+        gaps = [level_crossings(mark, y)[0] - level_crossings(letter, y)[-1] for y in (y0 + (y1 - y0) * (i + 0.5) / 24 for i in range(24))]
+        mark.translate(34.0 - min(gaps), 0.0)
+    return mark
 
 
 # (codepoint, glyph_name, base_glyph_name, accent_kind, is_upper)
@@ -169,7 +231,7 @@ DIACRITIC_SPECS: list[tuple[int, str, str, str, bool]] = [
     (0x00FC, "udieresis", "u", "dieresis", False),
     (0x00FD, "yacute", "y", "acute", False),
     (0x00FF, "ydieresis", "y", "dieresis", False),
-    # Central European (Hungarian, Czech, Slovak, Polish, Romanian, Baltic)
+    # Central European, Baltic, Romanian, Maltese, Esperanto, Turkish, Welsh, and Pinyin
     (0x0100, "Amacron", "A", "macron", True),
     (0x0101, "amacron", "a", "macron", False),
     (0x0102, "Abreve", "A", "breve", True),
@@ -178,35 +240,74 @@ DIACRITIC_SPECS: list[tuple[int, str, str, str, bool]] = [
     (0x0105, "aogonek", "a", "ogonek", False),
     (0x0106, "Cacute", "C", "acute", True),
     (0x0107, "cacute", "c", "acute", False),
+    (0x0108, "Ccircumflex", "C", "circumflex", True),
+    (0x0109, "ccircumflex", "c", "circumflex", False),
+    (0x010A, "Cdotaccent", "C", "dotaccent", True),
+    (0x010B, "cdotaccent", "c", "dotaccent", False),
     (0x010C, "Ccaron", "C", "caron", True),
     (0x010D, "ccaron", "c", "caron", False),
     (0x010E, "Dcaron", "D", "caron", True),
     (0x010F, "dcaron", "d", "caron", False),
     (0x0112, "Emacron", "E", "macron", True),
     (0x0113, "emacron", "e", "macron", False),
+    (0x0114, "Ebreve", "E", "breve", True),
+    (0x0115, "ebreve", "e", "breve", False),
+    (0x0116, "Edotaccent", "E", "dotaccent", True),
+    (0x0117, "edotaccent", "e", "dotaccent", False),
     (0x0118, "Eogonek", "E", "ogonek", True),
     (0x0119, "eogonek", "e", "ogonek", False),
     (0x011A, "Ecaron", "E", "caron", True),
     (0x011B, "ecaron", "e", "caron", False),
+    (0x011C, "Gcircumflex", "G", "circumflex", True),
+    (0x011D, "gcircumflex", "g", "circumflex", False),
     (0x011E, "Gbreve", "G", "breve", True),
     (0x011F, "gbreve", "g", "breve", False),
+    (0x0120, "Gdotaccent", "G", "dotaccent", True),
+    (0x0121, "gdotaccent", "g", "dotaccent", False),
+    (0x0122, "Gcommaaccent", "G", "commaaccent", True),
+    (0x0123, "gcommaaccent", "g", "commaturned", False),
+    (0x0124, "Hcircumflex", "H", "circumflex", True),
+    (0x0125, "hcircumflex", "h", "circumflex", False),
+    (0x0128, "Itilde", "I", "tilde", True),
+    (0x0129, "itilde", "dotlessi", "tilde", False),
     (0x012A, "Imacron", "I", "macron", True),
     (0x012B, "imacron", "dotlessi", "macron", False),
+    (0x012C, "Ibreve", "I", "breve", True),
+    (0x012D, "ibreve", "dotlessi", "breve", False),
+    (0x012E, "Iogonek", "I", "ogonek", True),
+    (0x012F, "iogonek", "i", "ogonek", False),
     (0x0130, "Idotaccent", "I", "dotaccent", True),
+    (0x0134, "Jcircumflex", "J", "circumflex", True),
+    (0x0135, "jcircumflex", "uni0237", "circumflex", False),
+    (0x0136, "Kcommaaccent", "K", "commaaccent", True),
+    (0x0137, "kcommaaccent", "k", "commaaccent", False),
+    (0x0139, "Lacute", "L", "acute", True),
+    (0x013B, "Lcommaaccent", "L", "commaaccent", True),
+    (0x013C, "lcommaaccent", "l", "commaaccent", False),
+    (0x013D, "Lcaron", "L", "beside", True),
+    (0x013E, "lcaron", "l", "beside", False),
     (0x0143, "Nacute", "N", "acute", True),
     (0x0144, "nacute", "n", "acute", False),
+    (0x0145, "Ncommaaccent", "N", "commaaccent", True),
+    (0x0146, "ncommaaccent", "n", "commaaccent", False),
     (0x0147, "Ncaron", "N", "caron", True),
     (0x0148, "ncaron", "n", "caron", False),
     (0x014C, "Omacron", "O", "macron", True),
     (0x014D, "omacron", "o", "macron", False),
+    (0x014E, "Obreve", "O", "breve", True),
+    (0x014F, "obreve", "o", "breve", False),
     (0x0150, "Ohungarumlaut", "O", "hungarumlaut", True),
     (0x0151, "ohungarumlaut", "o", "hungarumlaut", False),
     (0x0154, "Racute", "R", "acute", True),
     (0x0155, "racute", "r", "acute", False),
+    (0x0156, "Rcommaaccent", "R", "commaaccent", True),
+    (0x0157, "rcommaaccent", "r", "commaaccent", False),
     (0x0158, "Rcaron", "R", "caron", True),
     (0x0159, "rcaron", "r", "caron", False),
     (0x015A, "Sacute", "S", "acute", True),
     (0x015B, "sacute", "s", "acute", False),
+    (0x015C, "Scircumflex", "S", "circumflex", True),
+    (0x015D, "scircumflex", "s", "circumflex", False),
     (0x015E, "Scedilla", "S", "cedilla", True),
     (0x015F, "scedilla", "s", "cedilla", False),
     (0x0160, "Scaron", "S", "caron", True),
@@ -215,12 +316,22 @@ DIACRITIC_SPECS: list[tuple[int, str, str, str, bool]] = [
     (0x0163, "tcedilla", "t", "cedilla", False),
     (0x0164, "Tcaron", "T", "caron", True),
     (0x0165, "tcaron", "t", "caron", False),
+    (0x0168, "Utilde", "U", "tilde", True),
+    (0x0169, "utilde", "u", "tilde", False),
     (0x016A, "Umacron", "U", "macron", True),
     (0x016B, "umacron", "u", "macron", False),
+    (0x016C, "Ubreve", "U", "breve", True),
+    (0x016D, "ubreve", "u", "breve", False),
     (0x016E, "Uring", "U", "ring", True),
     (0x016F, "uring", "u", "ring", False),
     (0x0170, "Uhungarumlaut", "U", "hungarumlaut", True),
     (0x0171, "uhungarumlaut", "u", "hungarumlaut", False),
+    (0x0172, "Uogonek", "U", "ogonek", True),
+    (0x0173, "uogonek", "u", "ogonek", False),
+    (0x0174, "Wcircumflex", "W", "circumflex", True),
+    (0x0175, "wcircumflex", "w", "circumflex", False),
+    (0x0176, "Ycircumflex", "Y", "circumflex", True),
+    (0x0177, "ycircumflex", "y", "circumflex", False),
     (0x0178, "Ydieresis", "Y", "dieresis", True),
     (0x0179, "Zacute", "Z", "acute", True),
     (0x017A, "zacute", "z", "acute", False),
@@ -228,7 +339,45 @@ DIACRITIC_SPECS: list[tuple[int, str, str, str, bool]] = [
     (0x017C, "zdotaccent", "z", "dotaccent", False),
     (0x017D, "Zcaron", "Z", "caron", True),
     (0x017E, "zcaron", "z", "caron", False),
+    (0x01CD, "uni01CD", "A", "caron", True),
+    (0x01CE, "uni01CE", "a", "caron", False),
+    (0x01CF, "uni01CF", "I", "caron", True),
+    (0x01D0, "uni01D0", "dotlessi", "caron", False),
+    (0x01D1, "uni01D1", "O", "caron", True),
+    (0x01D2, "uni01D2", "o", "caron", False),
+    (0x01D3, "uni01D3", "U", "caron", True),
+    (0x01D4, "uni01D4", "u", "caron", False),
+    (0x01F8, "uni01F8", "N", "grave", True),
+    (0x01F9, "uni01F9", "n", "grave", False),
+    (0x0218, "Scommaaccent", "S", "commaaccent", True),
+    (0x0219, "scommaaccent", "s", "commaaccent", False),
+    (0x021A, "uni021A", "T", "commaaccent", True),
+    (0x021B, "uni021B", "t", "commaaccent", False),
+    (0x1E3E, "uni1E3E", "M", "acute", True),
+    (0x1E3F, "uni1E3F", "m", "acute", False),
+    (0x1E80, "Wgrave", "W", "grave", True),
+    (0x1E81, "wgrave", "w", "grave", False),
+    (0x1E82, "Wacute", "W", "acute", True),
+    (0x1E83, "wacute", "w", "acute", False),
+    (0x1E84, "Wdieresis", "W", "dieresis", True),
+    (0x1E85, "wdieresis", "w", "dieresis", False),
+    (0x1EF2, "Ygrave", "Y", "grave", True),
+    (0x1EF3, "ygrave", "y", "grave", False),
 ]
+
+
+# Letters and signs that every member draws itself.
+OWN_LETTERS: dict[int, str] = {
+    0x00A3: "sterling", 0x00B5: "mu", 0x00BF: "questiondown", 0x00C6: "AE", 0x00DE: "Thorn", 0x00E6: "ae", 0x00F0: "eth", 0x00FE: "thorn",
+    0x014A: "Eng", 0x014B: "eng", 0x0152: "OE", 0x0153: "oe", 0x1E9E: "uni1E9E",
+}
+
+
+def upside_down(g: GlyphCanvas, s: StyleConfig) -> GlyphCanvas:
+    """The mark that opens a Spanish question or exclamation: it hangs from the x-height."""
+    out = g.copy()
+    out.rotate(180.0, s.cx, s.x_height / 2)
+    return out
 
 
 def section(p: Tool) -> GlyphCanvas:
@@ -293,18 +442,33 @@ def build_latin_ext_and_symbols(
     glyphs["nbspace"] = GlyphCanvas(s.advance)
     cmap[0x00A0] = "nbspace"
 
+    dotless = base_glyphs["uni0237"] = base_glyphs["j"].copy()
+    dotless.contours = [k for k in dotless.contours if min(q[1] for cmd in k for q in cmd[1:]) < xh]
+    glyphs["uni0237"] = dotless.copy()
+    cmap[0x0237] = "uni0237"
     cmap[0x0131] = "dotlessi"
     cmap[0x00DF] = "germandbls"
+    cmap[0x00D0] = "Dcroat"  # Ð of Iceland looks like Đ of Croatia
+    cmap |= {cp: name for cp, name in OWN_LETTERS.items() if name in base_glyphs}
+    cmap[0x03BC] = "mu"
 
     for cp, name, base_name, acc_kind, is_upper in DIACRITIC_SPECS:
         base = base_glyphs[base_name]
         g = base.copy()
-        if name == "tcaron":
-            g.merge(_t_caron(s, base))
+        if name == "tcaron" or acc_kind == "beside":
+            mark = _t_caron(s, base)
+            g.merge(close_by(s, base, mark) if name == "lcaron" else mark)
         elif acc_kind == "ogonek":
             g.merge(_ogonek(s, base_name, base))
+        elif acc_kind == "commaaccent":
+            g.merge(small_comma(s, base_glyphs["comma"], under(s, base), COMMA_LOW))
+        elif acc_kind == "commaturned":
+            g.merge(small_comma(s, base_glyphs["comma"], mark_center(s, False), xh + 48.0, turned=True))
+        elif name == "hcircumflex":
+            g.merge(over_the_arch(s, base, lambda x, wide: _build_accent(acc_kind, s, False, x)))
         else:
-            g.merge(_build_accent(acc_kind, s, is_upper, caron_center(s, base) if name == "dcaron" else mark_center(s, is_upper)))
+            x = caron_center(s, base) if name == "dcaron" else over_the_stem(s, base) if name == "Lacute" else mark_center(s, is_upper)
+            g.merge(_build_accent(acc_kind, s, is_upper, x))
         glyphs[name] = g
         cmap[cp] = name
 
@@ -326,14 +490,25 @@ def build_latin_ext_and_symbols(
         (0x0142, "lslash", "l", 340.0 if s.is_italic else 390.0, 118.0, 118.0, 0.45),
         (0x0110, "Dcroat", "D", cap * 0.50, 48.0, 68.0, 0.0),
         (0x0111, "dcroat", "d", s.x_height + 110.0, 112.0, 50.0, 0.0),
+        (0x0126, "Hbar", "H", cap * 0.76, 36.0, 36.0, 0.0),
+        (0x0127, "hbar", "h", s.x_height + (72.0 if looped(s, base_glyphs["h"]) else 110.0), 50.0, 112.0, 0.0),
+        (0x0166, "Tbar", "T", cap * 0.44, 128.0, 128.0, 0.0),
+        (0x0167, "tbar", "t", s.x_height * 0.50, 98.0, 98.0, 0.0),
     ):
         g = base_glyphs[base_name].copy()
-        x0, x1 = level_crossings(g, y)[:2]
-        a, b, mid, t = max(12.0, x0 - left), min(s.advance - 8.0, x1 + right), (x0 + x1) / 2, h * (0.90 if not s.is_bold else 0.78)
+        stem = level_crossings(g, y)
+        x0, x1 = stem[0], stem[-1] if name == "Hbar" else stem[1]
+        if name == "hbar" and len(stem) > 2:  # through the foot of a loop
+            x1, right = stem[-1], 40.0
+        edge = s.advance - 8.0 if name != "Hbar" else max(s.advance - 8.0, g.bounds()[2])  # the H of the italic leans out of its cell
+        a, b, mid, t = max(12.0 if name != "tbar" else 30.0, x0 - left), min(edge, x1 + right), (x0 + x1) / 2, h * (0.90 if not s.is_bold else 0.78)
         if slope:
             g.capsule((a, y + (a - mid) * slope), (b, y + (b - mid) * slope), t, cap="soft")
         else:
             g.rect(a, y - t / 2, b, y + t / 2)
+        if name == "hbar" and len(rest := level_crossings(base_glyphs["h"], y - t / 2)) > 2:  # no crumb of white stays between the bar and the foot of the loop
+            low, x0, x1 = y - t / 2, rest[1], rest[2]
+            g.polygon([(x0 - 8, low + 4), (x1 + 8, low + 4), (x0 + 2, low - 34), (x0 - 14, low - 34)])
         glyphs[name] = g
         cmap[cp] = name
 

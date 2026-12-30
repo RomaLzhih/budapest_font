@@ -1,4 +1,4 @@
-"""Budapest upright lowercase a-z, the dotless i, and the two-storey g (g.ss03).
+"""Budapest upright lowercase: a-z, þ ð ŋ, the dotless i, and the two-storey g (g.ss03).
 
 One cutter draws them all: no serifs, rounds that lean towards a square, and arms that run out level.
 """
@@ -41,6 +41,10 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.arch(g, SL + v, SR, turned=True)
     G["u"] = g
 
+    g = g.copy()  # µ
+    p.stem(g, SL, SL + v, p.desc, xh)
+    G["mu"] = g
+
     # b d p q
     for name, on_left, y0, y1 in (("b", True, 0, asc), ("p", True, p.desc, xh), ("d", False, 0, asc), ("q", False, p.desc, xh)):
         g = p.canvas()
@@ -48,6 +52,21 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         p.stem(g, x, x + v, y0, y1)
         p.bowl(g, x + v if on_left else x, OR - 1 if on_left else OL + 1)
         G[name] = g
+
+    # þ ŋ ð
+    g = p.canvas()
+    p.stem(g, SL, SL + v, p.desc, asc)
+    p.bowl(g, SL + v, OR - 1)
+    G["thorn"] = g
+
+    g = p.canvas()
+    p.stem(g, SL, SL + v, 0, xh)
+    p.arch(g, SL + v, SR, foot=hook_nodes(p, SR, p.desc, c - 60))
+    G["eng"] = g
+
+    g = p.canvas()
+    eth(p, g, OL, OR)
+    G["eth"] = g
 
     # o c e s a
     g = p.canvas()
@@ -58,7 +77,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     open_round(p, g, OL + 4, OR - 22, yb, yt)
     G["c"] = g
 
-    G["e"] = _e(p)
+    G["e"] = round_e(p)
 
     g = p.canvas()
     s_curve(p, g, OL + 14, OR - 14, yb, yt, v * pick(0.985, 0.96), h, -11.0, 12.0)
@@ -165,22 +184,36 @@ def _tail(p: Cutter, g: GlyphCanvas, x: float, top: float, reach: float) -> None
     )
 
 
-def _hook(p: Cutter, g: GlyphCanvas, xr: float, top: float, low: float, x_end: float) -> None:
-    """j g y: a stem with its right edge at xr that turns to the left below the line and runs out level to x_end."""
-    v, h = p.v, p.h
+def hook_nodes(p: Cutter, xr: float, low: float, x_end: float, v: float | None = None) -> tuple[list, list]:
+    """The right and the left edge of a stem that turns to the left below the line and runs out level to x_end."""
+    v, h = p.v if v is None else v, p.h
     outer, inner = p.tip("bl", x_end, low, drop=5.0)
-    p.band(
-        g,
-        [(xr, top, -90), (xr, low + 178, -90), (xr - 168, low, 180), outer],
-        [(xr - v, top, -90), (xr - v, low + 174, -90), (xr - 176, low + h, 180), inner],
-        fit=[(1, 1, p.mean * 1.01)],
-    )
+    return [(xr, low + 178, -90), (xr - 168, low, 180), outer], [(xr - v, low + 174, -90), (xr - 176, low + h, 180), inner]
+
+
+def _hook(p: Cutter, g: GlyphCanvas, xr: float, top: float, low: float, x_end: float) -> None:
+    """j g y: a stem with its right edge at xr on such a hook."""
+    right, left = hook_nodes(p, xr, low, x_end)
+    p.band(g, [(xr, top, -90), *right], [(xr - p.v, top, -90), *left], fit=[(1, 1, p.mean * 1.01)])
 
 
 def _dot(p: Cutter, g: GlyphCanvas, x: float) -> None:
     """The dot of i and j: the bit goes straight down."""
     r = p.pick(62.0, 78.0)
     g.oval(x, p.pick(690.0, 700.0), r, r, k=0.5523)
+
+
+def eth(p: Cutter, g: GlyphCanvas, xl: float, xr: float) -> None:
+    """ð: the right side of an o runs on upwards and leans back over it, under a slanting bar like that of ł."""
+    pick, c, v, h, asc, top = p.pick, p.c, p.v, p.h, p.asc, p.xh - p.pick(44, 52)
+    m = (top - p.ov) / 2
+    p.ring(g, xl, xr, -p.ov, top)
+    p.trace(g, [
+        (c - pick(122, 134), asc - h * 0.30, -32, h * pick(0.98, 0.90)), (c + pick(78, 76), asc - pick(168, 172), -46, p.mean * pick(0.98, 0.92)),
+        (xr - v / 2, m + 10, -90, v), (xr - v / 2, m - 50, -90, v * 0.8),
+    ], square=1.0)
+    x, y, half = c + pick(38, 44), asc - pick(146, 160), pick(116.0, 112.0)
+    g.capsule((x - half, y - half * 0.36), (x + half, y + half * 0.36), h * pick(0.90, 0.78), cap="soft")
 
 
 # ----------------------------------------------------------------------
@@ -296,7 +329,8 @@ def _a(p: Cutter) -> GlyphCanvas:
     return g
 
 
-def _e(p: Cutter) -> GlyphCanvas:
+def round_e(p: Cutter, tail: float = 22.0) -> GlyphCanvas:
+    """tail: how far its last stroke stays inside the right edge."""
     g = p.canvas()
     v, h, c, xh, pick = p.v, p.h, p.c, p.xh, p.pick
     left, right = p.round_x, p.W - p.round_x
@@ -304,7 +338,7 @@ def _e(p: Cutter) -> GlyphCanvas:
     bar = h * pick(0.96, 0.84)
     b0 = xh * pick(0.500, 0.512) - bar / 2
     b1, y = b0 + bar, m + 30
-    low = p.tip("br", right - 22, yb)
+    low = p.tip("br", right - tail, yb)
     p.band(
         g,
         [(right, b0, 90), (right, y, 90), (c, yt, 180), (left, m, -90), (c + 16, yb, 0), low[0]],

@@ -1,4 +1,4 @@
-"""Prague upright lowercase a-z, the dotless i, and the single-storey g (g.ss03)."""
+"""Prague upright lowercase: a-z, þ ð ŋ, the dotless i, and the single-storey g (g.ss03)."""
 
 from __future__ import annotations
 
@@ -51,6 +51,10 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.post(g, SR - v, SR, p.foot(SR - v, SR, left=0), p.flag(SR - v, SR, xh))
     G["u"] = g
 
+    g = g.copy()  # µ
+    p.post(g, S, S + v, p.foot(S, S + v, desc, right=e * 1.05), p.flag(S, S + v, xh))
+    G["mu"] = g
+
     # b d p q
     g = p.canvas()
     p.post(g, S, S + v, [(S, 0.0), (S + v, 0.0)], p.flag(S, S + v, asc))
@@ -68,6 +72,23 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.post(g, SR - v, SR, p.foot(SR - v, SR, desc, left=e * 1.05), [(SR, xh + 4), (SR - v, xh - 14)])
     p.bowl(g, SR - v, O)
     G["q"] = g
+
+    # þ ŋ ð
+    g = p.canvas()
+    p.post(g, S, S + v, p.foot(S, S + v, desc, right=e * 1.05), p.flag(S, S + v, asc))
+    p.bowl(g, S + v, OR)
+    G["thorn"] = g
+
+    g = p.canvas()
+    p.post(g, S, S + v, p.foot(S, S + v, right=e * 0.86), p.flag(S, S + v, xh))
+    one, two = p.shoulder(S + v, SR, yt - 2, pick(176.0, 190.0))
+    right, left = hook_nodes(p, SR, c - pick(70, 76))
+    p.band(g, one + right, two + left)
+    G["eng"] = g
+
+    g = p.canvas()
+    eth(p, g, O, OR)
+    G["eth"] = g
 
     # o c e s a
     g = p.canvas()
@@ -225,6 +246,23 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     )
     G["g.ss03"] = g
     return G
+
+
+def hook_nodes(p: Chisel, xr: float, x_end: float, v: float | None = None) -> tuple[list, list]:
+    """The right and the left edge of a stem that hooks to the left below the line and swells into a beak at x_end."""
+    v, low = p.v if v is None else v, p.desc - 4
+    tip = p.beak("bl", x_end, low, size=1.40, drop=22.0)
+    return [(xr, low + 194, -90), (xr - 166, low, 180), tip[0]], [(xr - v, low + 204, -90), (xr - 190, low + p.h, 180), tip[1]]
+
+
+def eth(p: Chisel, g: GlyphCanvas, xl: float, xr: float) -> None:
+    """ð: the right side of an o runs on upwards and leans back over it, under a slanting bar."""
+    c, v, y1 = p.c, p.v, p.xh - 34
+    p.leaning(g, xl, xr, -p.ov, y1)
+    p.trace(g, [
+        (c - 118, p.asc - p.h * 0.10, -30, p.h * 0.92), (c + 74, p.asc - 158, -46, p.mean * 0.92), (xr - v / 2, (y1 - p.ov) / 2 + p.lean[1] * 0.15, -90, v),
+    ], square=1.0, cut_start=True)
+    g.capsule((c - 92, p.asc - 172), (c + 148, p.asc - 86), p.bar_h * p.pick(0.92, 0.84), cap="soft")
 
 
 def _cross(p: Chisel, g: GlyphCanvas, x0: float, x1: float, y: float) -> None:

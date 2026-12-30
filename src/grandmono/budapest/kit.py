@@ -99,17 +99,18 @@ class Cutter(Tool):
 
     # ---- parts of letters ----------------------------------------------
 
-    def arch(self, g, xs, xr, v=None, h=None, spring=196.0, joint=44.0, turned=False) -> None:
+    def arch(self, g, xs, xr, v=None, h=None, spring=196.0, joint=44.0, turned=False, foot=None) -> None:
         """Arch from the edge xs of a stem to an upright that ends at xr, with that upright.
 
         joint: how far below the x-height the arch leaves the stem. turned: rotated by 180 degrees, for u.
+        foot: what the upright runs into, its right and its left edge, in place of the line.
         """
         v, h = self.v if v is None else v, self.h if h is None else h
         top, xi, xh = self.xh + self.ov * 0.6, xr - v, self.xh
         low = joint + h * (1.26 if self.s.is_italic else 1.12)  # hardly thinner where it leaves the stem; the slant takes a tenth
-        y = top - spring
-        one = [root((xs, xh - joint, 47)), (xs, xh - joint, 47), (xs + (xr - xs) * 0.57, top, 0), (xr, y, -90), (xr, 0, -90)]
-        two = [root((xs, xh - low, 60)), (xs, xh - low, 60), (xs + (xi - xs) * 0.53, top - h, 0), (xi, y - 8, -90), (xi, 0, -90)]
+        y, (right, left) = top - spring, foot or ([(xr, 0, -90)], [(xi, 0, -90)])
+        one = [root((xs, xh - joint, 47)), (xs, xh - joint, 47), (xs + (xr - xs) * 0.57, top, 0), (xr, y, -90), *right]
+        two = [root((xs, xh - low, 60)), (xs, xh - low, 60), (xs + (xi - xs) * 0.53, top - h, 0), (xi, y - 8, -90), *left]
         if turned:
             one, two = ([(self.W - px, xh - py, a + 180) for px, py, a in nodes] for nodes in (one, two))
         self.band(g, one, two, fit=[(2, 2, (v + h) / 2 * 1.03)])

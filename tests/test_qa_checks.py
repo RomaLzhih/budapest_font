@@ -78,8 +78,8 @@ def test_qa_flags_a_run_that_loses_signs(budapest_lite, tmp_path):
 
 
 def test_latin_glyph_names_on_a_shipped_font():
-    # 458 minus nine native Powerline glyphs
-    assert len(qa.latin_glyph_names(TTFont(ROOT / "dist" / "ttf" / "GrandMonoBudapest-Regular.ttf"))) == 449
+    # 583 minus nine native Powerline glyphs
+    assert len(qa.latin_glyph_names(TTFont(ROOT / "dist" / "ttf" / "GrandMonoBudapest-Regular.ttf"))) == 574
 
 
 @needs_raqm

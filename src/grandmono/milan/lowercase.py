@@ -1,4 +1,4 @@
-"""Upright lowercase a-z, dotless i, and single-story g.ss03 of Grand Mono Milan (La Scala Silk Ribbon)."""
+"""Upright lowercase a-z, þ ð ŋ, dotless i, and single-story g.ss03 of Grand Mono Milan (La Scala Silk Ribbon)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,16 @@ from grandmono.drawing import GlyphCanvas
 from grandmono.edges import level_width
 from grandmono.metrics import StyleConfig
 from grandmono.milan.kit import Scala, milan_s
-from grandmono.nodes import Bar, contour, meet, ribbon
+from grandmono.nodes import Bar, contour, meet, ribbon, slanting_bar
+
+
+def hook(p: Scala, xl: float, xr: float, x: float) -> list[tuple]:
+    """A stem that sweeps to the left below the line and thins out to x, from its right edge around to its left one."""
+    low, h, m = p.desc, p.h, (x + xr) / 2 - 12.0
+    return [
+        (xr, low + 162, -90, 1.03), (m, low, 180, 1.03), (x, low + 84, (136, None)),
+        (x + h * 0.65, low + 106, (None, -46), 1.03), (m + 4, low + h, 0, 1.03), (xl, low + 166, 90),
+    ]
 
 
 def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
@@ -36,6 +45,10 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.feather_stem(g, SR - v, SR, 0.0, xh, plume_l=pl * 0.45, flick_r=fl)
     p.ribbon_cup(g, S, SR - v, plume_l=pl)
     G["u"] = g
+
+    g = g.copy()  # µ : its left stem runs on to the foot of p
+    p.feather_stem(g, S, S + v, desc, 170.0, foot_l=pl * 0.52, flick_r=fl * 0.55)
+    G["mu"] = g
 
     # b d p q (no wing on q's x-height stem so no pocket is trapped above its bowl)
     for name, on_left, y0, y1 in (("b", True, 0.0, asc), ("p", True, desc, xh), ("d", False, 0.0, asc), ("q", False, desc, yt)):
@@ -162,6 +175,25 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         square=1.03,
     )
     G["g"] = g
+
+    # þ ŋ : the stem of b on the foot of p, and n on the hook of j
+    g = p.canvas()
+    p.feather_stem(g, S, S + v, desc, asc, plume_l=pl, foot_l=pl * 0.52, flick_r=fl * 0.55)
+    p.ribbon_bowl(g, S + v, OR)
+    G["thorn"] = g
+
+    g = p.canvas()
+    p.feather_stem(g, S, S + v, 0.0, xh, plume_l=pl, foot_l=pl * 0.52, flick_r=fl * 0.55)
+    over, under = p._arch(S + v, SR, v, h)
+    contour(g, [*over, *hook(p, SR - v, SR, c - 104), *under])
+    G["eng"] = g
+
+    # ð : the right side of the oval runs on upwards and thins out to the left, under a slanting ribbon
+    g = p.canvas()
+    p.ribbon_ring(g, O, OR, yb, xh + 2)
+    p.trace(g, [(c - 128, asc - 40, -20, h * 1.02), (c + 66, asc - 166, -46, h * pick(1.72, 1.86)), (OR - p.r / 2, (xh + 2 + yb) / 2 + 12.0, -90, p.r)], square=1.02)
+    slanting_bar(g, c + 22, asc - pick(150, 154), 124.0, h * pick(1.26, 1.18))
+    G["eth"] = g
 
     # g.ss03 : single-story silk-ribbon g, with a plain head like that of q
     g = p.canvas()

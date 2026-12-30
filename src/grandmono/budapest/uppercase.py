@@ -1,9 +1,9 @@
-"""Budapest upright capitals A-Z: the lowercase's cutter, and a low waist."""
+"""Budapest upright capitals A-Z, Þ and Ŋ: the lowercase's cutter, and a low waist."""
 
 from __future__ import annotations
 
 from grandmono.budapest.kit import Cutter
-from grandmono.budapest.lowercase import arm_and_leg, open_round, s_curve, saltire, zed
+from grandmono.budapest.lowercase import arm_and_leg, hook_nodes, open_round, s_curve, saltire, zed
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import Cap, add, cross_lines, level_width, sub, unit
 from grandmono.metrics import StyleConfig
@@ -68,6 +68,11 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.stem(g, L, L + v, 0, C)
     bowl(g, OR - 2, 0.42, C * pick(0.330, 0.310), C)
     G["P"] = g
+
+    g = p.canvas()
+    p.stem(g, L, L + v, 0, C)
+    bowl(g, OR - 2, 0.42, C * pick(0.190, 0.175), C * pick(0.810, 0.825))
+    G["Thorn"] = g
 
     g = p.canvas()
     y = C * pick(0.360, 0.340)
@@ -185,6 +190,15 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         (r, 0.0), (r - wd, 0.0), at(left + w, left), (left + w, 0.0),
     ])
     G["N"] = g
+
+    g = p.canvas()  # Ŋ: the right stem of N runs on into the hook of j
+    inside = at(r - w * 0.6, left)
+    g.polygon([
+        (left, 0.0), (left, C), (left + wd, C), at(r - w, left + wd), (r - w, C), (r, C), (r, w), inside, at(left + w, left), (left + w, 0.0),
+    ])
+    one, two = hook_nodes(p, r, p.desc, c - 40, w)
+    p.band(g, [(r, C - w, -90), *one], [(r - w, C - w, -90), *two], fit=[(1, 1, (w + p.h) / 2)])
+    G["Eng"] = g
 
     g = p.canvas()
     y, w = 200.0, v * 0.96

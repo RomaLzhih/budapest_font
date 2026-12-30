@@ -1,4 +1,4 @@
-"""Upright capitals A-Z of Grand Mono Milan (La Scala Silk Ribbon)."""
+"""Upright capitals A-Z, Þ and Ŋ of Grand Mono Milan (La Scala Silk Ribbon)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from grandmono.drawing import GlyphCanvas
 from grandmono.edges import level_width
 from grandmono.metrics import StyleConfig
 from grandmono.milan.kit import Scala, milan_s
+from grandmono.milan.lowercase import hook
 from grandmono.nodes import Bar, contour, joined, meet, ribbon
 
 
@@ -62,6 +63,12 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     contour(g, [*head, *outer, (L + v, C * 0.43), *p.lift(L + v, 0.0, fl * 0.72, v), *foot])
     contour(g, inner, hole=True)
     G["P"] = g
+
+    g = p.canvas()
+    outer, inner = p.half(L + v, OR - 6, C * 0.22, C * 0.80)
+    contour(g, [*p.wing(L, L + v, C, pl * 0.85), (L + v, C * 0.80), *outer, (L + v, C * 0.22), *p.lift(L + v, 0.0, fl * 0.72, v), *foot])
+    contour(g, inner, hole=True)
+    G["Thorn"] = g
 
     g = p.canvas()
     yr = C * 0.482
@@ -193,6 +200,15 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         (xr, 0.0), (a.left(0), 0.0), tuck(a, L + t / 2),
     ])
     G["N"] = g
+
+    g = p.canvas()  # Ŋ : the right stem of N runs on into the hook of j
+    p.feather_stem(g, L, L + t, 0.0, C - h, foot_l=pl * 0.58)
+    a = Bar.from_ends((L + p.tr * 0.55, C), (xr - t, -30.0), wd)
+    contour(g, [
+        *p.wing(L, a.right(C - 8), C, pl * 0.65), meet(a, "right", Bar(xr - t, xr), "left"), *p.wing(xr - t, xr, C, pl * 0.56),
+        *hook(p, xr - t, xr, c - 96), meet(a, "left", Bar(xr - t, xr), "left"), tuck(a, L + t / 2),
+    ])
+    G["Eng"] = g
 
     g = p.canvas()
     x1, x2, xr = L + v, W - L - p.tr * 1.18, W - L

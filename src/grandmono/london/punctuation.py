@@ -210,7 +210,7 @@ def pi(s: StyleConfig) -> GlyphCanvas:
 
 
 def london_marks(p: Lancet) -> Marks:
-    return Marks(p, p.v * p.pick(0.86, 0.80), p.h * p.pick(0.98, 0.94), p.pen_dot, p.pick(52.0, 60.0))
+    return Marks(p, p.v * p.pick(0.86, 0.80), p.h * p.pick(0.98, 0.94), p.pen_dot, p.pick(52.0, 60.0), _gothic_comma)
 
 
 def dress(p: Lancet, glyphs: dict[str, GlyphCanvas], ext: dict[str, GlyphCanvas]) -> None:
