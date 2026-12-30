@@ -1,13 +1,16 @@
 """Box Drawing (U+2500-257F), Block Elements (U+2580-259F), and Powerline glyphs.
 
 All strokes span exact cell boundaries x in [0, advance] and y in [descender, ascender]
-so terminal TUI borders, progress bars, and statuslines tile with zero gaps!
+so terminal TUI borders, progress bars, and statuslines tile. Prague, London and Paris let
+them reach a little past the cell (BLEED), which closes the gaps some renderers leave.
 """
 
 from __future__ import annotations
 
-from grandmono.drawing import GlyphCanvas
+from grandmono.drawing import GlyphCanvas, _transform_contour
 from grandmono.metrics import StyleConfig
+
+BLEED = 20.0  # design units
 
 # Direction codes: 0=none, 1=light, 2=heavy, 3=double
 # Standard Unicode Box Drawing table (up, right, down, left)
@@ -126,7 +129,22 @@ _BOX_LINES: dict[int, tuple[int, int, int, int]] = {
 }
 
 
-def build_box_drawing_and_powerline(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, str]]:
+def _bleed(g: GlyphCanvas, s: StyleConfig, by: float) -> None:
+    """Move every point that lies on an edge of the cell outwards.
+
+    Neighbouring cells then overlap a little, so renderers that round cell
+    positions leave no hairline gap between box-drawing glyphs.
+    """
+    w, y0, y1 = float(s.advance), float(s.descender), float(s.ascender)
+
+    def out(v: float, low: float, high: float) -> float:
+        return low - by if abs(v - low) < 1e-6 else high + by if abs(v - high) < 1e-6 else v
+
+    g.contours = [_transform_contour(c, lambda p: (out(p[0], 0.0, w), out(p[1], y0, y1))) for c in g.contours]
+
+
+def build_box_drawing_and_powerline(s: StyleConfig, bleed: float = 0.0) -> tuple[dict[str, GlyphCanvas], dict[int, str]]:
+    """bleed: how far the box-drawing and block glyphs (U+2500-259F) reach past their cell."""
     glyphs: dict[str, GlyphCanvas] = {}
     cmap: dict[int, str] = {}
 
@@ -431,5 +449,10 @@ def build_box_drawing_and_powerline(s: StyleConfig) -> tuple[dict[str, GlyphCanv
     ])
     glyphs["uniE0B6"] = g
     cmap[0xE0B6] = "uniE0B6"
+
+    for cp in range(0x2500, 0x25A0) if bleed else ():
+        # the diagonals must keep their slope, and the shades never touch the edge
+        if cp in cmap and not 0x2571 <= cp <= 0x2573 and not 0x2591 <= cp <= 0x2593:
+            _bleed(glyphs[cmap[cp]], s, bleed)
 
     return glyphs, cmap

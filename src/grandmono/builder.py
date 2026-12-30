@@ -70,14 +70,19 @@ for _c in range(26):
 
 def assemble_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, str]]:
     """Generate all glyphs and Unicode cmap for one style."""
-    # imported here: both modules import this one
-    if s.design == "prague":
-        from grandmono.prague.assemble import assemble_prague_glyphs
-
-        return assemble_prague_glyphs(s)
+    # imported here: all of these modules import this one
     from grandmono.budapest.assemble import assemble_budapest_glyphs
+    from grandmono.london.assemble import assemble_london_glyphs
+    from grandmono.paris.assemble import assemble_paris_glyphs
+    from grandmono.prague.assemble import assemble_prague_glyphs
 
-    return assemble_budapest_glyphs(s)
+    assemble = {
+        "budapest": assemble_budapest_glyphs,
+        "prague": assemble_prague_glyphs,
+        "london": assemble_london_glyphs,
+        "paris": assemble_paris_glyphs,
+    }
+    return assemble[s.design](s)
 
 
 # Compile at 2x scale (UPM = 2000) for HiDPI/4K TrueType sub-unit curve precision
@@ -108,6 +113,22 @@ _DESCRIPTIONS: dict[str, str] = {
         "Grand Mono Prague: a monospace coding typeface cut with a chisel like an inscription, "
         "with a written chancery italic and programming ligatures."
     ),
+    "london": (
+        "Grand Mono London: a monospace coding typeface in Oxford Gothic style with Westminster "
+        "pointed lancet arches, diamond nib spurs, a Tudor Bastarda gothic cursive italic and programming ligatures."
+    ),
+    "paris": (
+        "Grand Mono Paris: a monospace coding typeface in 1900 Art Nouveau Belle Époque style with "
+        "corset stems, arched canopies, blossoms and pearls, a copperplate italic and programming ligatures."
+    ),
+}
+
+# PANOSE of each family member: serif style, contrast (4 low, 5 medium low).
+_PANOSE: dict[str, tuple[int, int]] = {
+    "budapest": (15, 4),  # rounded sans
+    "prague": (10, 4),  # triangle: wedge serifs
+    "london": (4, 4),  # square cove: bracketed slabs
+    "paris": (7, 5),  # thin
 }
 
 
@@ -199,10 +220,9 @@ def build_font(s: StyleConfig, out_ttf: Path, out_woff2: Path | None = None) -> 
     # Set PANOSE monospace proportion flag (bProportion = 9 -> Monospaced)
     os2 = fb.font["OS/2"]
     os2.panose.bFamilyType = 2      # Latin Text
-    os2.panose.bSerifStyle = 15 if s.design == "budapest" else 10  # Rounded sans / Triangle (wedge serifs)
+    os2.panose.bSerifStyle, os2.panose.bContrast = _PANOSE[s.design]
     os2.panose.bWeight = 8 if s.is_bold else 5
     os2.panose.bProportion = 9      # Monospaced!
-    os2.panose.bContrast = 4        # Medium-low refined contrast
     os2.panose.bLetterForm = 9 if s.is_italic else 2
     os2.xAvgCharWidth = s.advance * sc
 

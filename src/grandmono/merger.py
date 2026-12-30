@@ -1,10 +1,11 @@
 """Nerd Font v3 and 2:1 Chinese (CJK) glyph merger for Grand Mono.
 
-Turns the core 2000-UPM fonts of both family members into the complete ones in dist/ttf/:
+Turns the core 2000-UPM fonts of all family members into the complete ones in dist/ttf/:
 ~10,380 official Nerd Font v3 icons, one cell wide, and 21,500+ Chinese glyphs, exactly two
-cells wide. A cell is `StyleConfig.advance`: 1200 units in both members.
+cells wide. A cell is `StyleConfig.advance`: 1200 units in every member.
 
-Chinese of the Budapest member (inject_cjk; for Prague see inject_cjk_prague):
+Prague, London and Paris have serifs, and so has their Chinese: Song for the upright styles,
+Kaiti for the italic ones (inject_cjk_serif). Chinese of Budapest (inject_cjk):
     * Regular     -> Noto Sans CJK SC Medium
     * Bold        -> Noto Sans CJK SC Bold
     * Italic      -> AR PL UKai CN (calligraphic Kaiti, gentle -5 deg lean,
@@ -162,7 +163,7 @@ DEFAULT_UKAI = _find_font(
 
 
 # ---------------------------------------------------------------------------
-# Donors of the Prague member, and the donor check both members share
+# Donors of the members with serifs, and the donor check all members share
 # ---------------------------------------------------------------------------
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -173,8 +174,16 @@ class DonorNotFound(FileNotFoundError):
     """A font that glyphs are taken from could not be found."""
 
 
+# The members with serifs: how far the Kaiti of their italics leans (degrees), and how the
+# description (name ID 10) of the complete font begins.
+SERIF_MEMBERS: dict[str, tuple[float, str]] = {
+    "prague": (5.0, "Grand Mono Prague: coding font cut with a chisel, with written chancery italic"),
+    "london": (5.0, "Grand Mono London: coding font tailored like a gentleman's suit, with letterpress italic"),
+    "paris": (7.0, "Grand Mono Paris: coding font dressed like a lady for the evening, with copperplate italic"),
+}
+
 # role -> (environment variable that can point at the file, file names to look for)
-PRAGUE_DONORS: dict[str, tuple[str, tuple[str, ...]]] = {
+SERIF_DONORS: dict[str, tuple[str, tuple[str, ...]]] = {
     "song_regular": ("GRANDMONO_SONG_REGULAR", ("SourceHanSerifSC-SemiBold.otf",)),
     "song_bold": ("GRANDMONO_SONG_BOLD", ("SourceHanSerifSC-Bold.otf",)),
     "kai_regular": ("GRANDMONO_KAI_REGULAR", ("LXGWWenKai-Regular.ttf",)),
@@ -216,18 +225,18 @@ def find_donor(env_var: str, filenames: Sequence[str], search_dirs: Sequence[Pat
     raise DonorNotFound(f"{' or '.join(filenames)} (set {env_var}, or put the file in {DONOR_DIR})")
 
 
-def resolve_prague_donors(search_dirs: Sequence[Path] | None = None) -> dict[str, Path]:
-    """Every donor of the Prague member as {role: path}; one DonorNotFound lists all that are missing."""
+def resolve_serif_donors(member: str, search_dirs: Sequence[Path] | None = None) -> dict[str, Path]:
+    """Every donor of a member with serifs as {role: path}; one DonorNotFound lists all that are missing."""
     found: dict[str, Path] = {}
     missing: list[str] = []
-    for role, (env_var, filenames) in PRAGUE_DONORS.items():
+    for role, (env_var, filenames) in SERIF_DONORS.items():
         try:
             found[role] = find_donor(env_var, filenames, search_dirs)
         except DonorNotFound:
             missing.append(f"  {role}: {' or '.join(filenames)}  (environment variable {env_var})")
     if missing:
         raise DonorNotFound(
-            "Grand Mono Prague needs donor fonts that were not found:\n"
+            f"Grand Mono {member.title()} needs donor fonts that were not found:\n"
             + "\n".join(missing)
             + f"\nPut the files in {DONOR_DIR} (git-ignored) or set the environment variables."
         )
@@ -236,8 +245,8 @@ def resolve_prague_donors(search_dirs: Sequence[Path] | None = None) -> dict[str
 
 def check_donors(member: str) -> None:
     """Raise DonorNotFound unless every required donor of a family member can be read. Writes nothing."""
-    if member == "prague":
-        resolve_prague_donors()
+    if member in SERIF_MEMBERS:
+        resolve_serif_donors(member)
         return
     if member != "budapest":
         raise ValueError(f"unknown family member: {member!r}")
@@ -578,19 +587,19 @@ def inject_cjk(
     return added
 
 
-def inject_cjk_prague(
+def inject_cjk_serif(
     font: TTFont,
     s: StyleConfig,
     song_path: Path,
     kai_path: Path | None,
     only: Iterable[int] | None = None,
 ) -> int:
-    """Inject the Prague member's Chinese at 2400 units (2:1): Song for the roman, Kaiti for the italic.
+    """Inject the Chinese of a member with serifs at 2400 units (2:1): Song for the roman, Kaiti for the italic.
 
     Every code point comes from the Song donor (Source Han Serif SC), upright.
     With `kai_path` (the italic styles) a code point the Kaiti donor (LXGW
-    WenKai) also has is taken from there instead, leaning 5 degrees; one it
-    lacks stays the upright Song glyph. `only` limits the code points (tests).
+    WenKai) also has is taken from there instead, leaning as SERIF_MEMBERS says;
+    one it lacks stays the upright Song glyph. `only` limits the code points (tests).
     """
     target_cjk_adv = s.advance * UPM_SCALE * 2  # 2400
     y_center = 640.0  # optical centre of the cell at 2000 UPM ([-480..1760])
@@ -615,7 +624,7 @@ def inject_cjk_prague(
         kai_scale = 2.06
         kai_dx = (target_cjk_adv - 1000.0 * kai_scale) * 0.5
         kai_dy = 628.0 - 352.0 * kai_scale
-        sh = math.tan(math.radians(5.0))
+        sh = math.tan(math.radians(SERIF_MEMBERS[s.design][0]))
         # scale -> translate -> shear around y = y_center (same construction as inject_cjk)
         kai_mat = (kai_scale, 0.0, sh * kai_scale, kai_scale, kai_dx + sh * (kai_dy - y_center), kai_dy)
 
@@ -672,7 +681,7 @@ def inject_cjk_prague(
     return added
 
 
-def _build_prague_variant(
+def _build_serif_variant(
     base_ttf: Path,
     s: StyleConfig,
     out_ttf: Path,
@@ -681,8 +690,8 @@ def _build_prague_variant(
     family_name: str | None,
     ps_prefix: str | None,
 ) -> dict:
-    """build_variant for the Prague member: its own donors, placement and name strings."""
-    donors = resolve_prague_donors()
+    """build_variant for a member with serifs: its own donors, placement and name strings."""
+    donors = resolve_serif_donors(s.design)
     font = TTFont(str(base_ttf))
     nf_count = 0
     cjk_count = 0
@@ -697,9 +706,9 @@ def _build_prague_variant(
         print(f"       donor song  : {_describe_donor(song_path)}")
         if kai_path is not None:
             print(f"       donor kaiti : {_describe_donor(kai_path)}")
-        cjk_count = inject_cjk_prague(font, s, song_path, kai_path)
+        cjk_count = inject_cjk_serif(font, s, song_path, kai_path)
 
-    desc_parts = ["Grand Mono Prague: coding font cut with a chisel, with written chancery italic"]
+    desc_parts = [SERIF_MEMBERS[s.design][1]]
     if include_cjk:
         desc_parts.append("2:1 Chinese CJK (Source Han Serif SC + LXGW WenKai italic)")
     if include_nf:
@@ -748,8 +757,8 @@ def build_variant(
     ps_prefix: str | None = None,
 ) -> dict:
     """Enrich a compiled Grand Mono TTF with Nerd Font v3 icons and 2:1 Chinese CJK."""
-    if s.design == "prague":
-        return _build_prague_variant(base_ttf, s, out_ttf, include_nf, include_cjk, family_name, ps_prefix)
+    if s.design in SERIF_MEMBERS:
+        return _build_serif_variant(base_ttf, s, out_ttf, include_nf, include_cjk, family_name, ps_prefix)
 
     font = TTFont(str(base_ttf))
     nf_count = 0

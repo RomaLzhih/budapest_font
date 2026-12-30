@@ -13,10 +13,10 @@ import math
 from fontTools.pens.boundsPen import BoundsPen
 
 from grandmono.drawing import GlyphCanvas
-from grandmono.edges import edge, outline, polar
+from grandmono.edges import chevron, edge, outline, polar
 from grandmono.glyphs.punctuation import build_punctuation as _shared_punctuation
 from grandmono.metrics import StyleConfig
-from grandmono.prague.kit import Chisel, chevron
+from grandmono.prague.kit import Chisel
 
 
 def build_punctuation(s: StyleConfig, capital_s: GlyphCanvas) -> dict[str, GlyphCanvas]:

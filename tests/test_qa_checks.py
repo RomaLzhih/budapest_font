@@ -1,4 +1,4 @@
-"""The QA script's added checks: polyline facets, glyphs outside the cell, italic overflow, Han boxes."""
+"""The QA script's added checks: polyline facets, glyphs outside the cell or the line, italic overflow, Han boxes."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from fontTools.ttLib import TTFont
 
 import qa
 from helpers import ROOT, needs_raqm, one_glyph_font
-from qa import cell_overflow, facet_runs, han_overflow, italic_overflow
+from qa import a_grave_too_high, cell_overflow, facet_runs, han_overflow, italic_overflow
 
 
 def _poly(pts):
@@ -48,14 +48,22 @@ def test_cell_overflow_and_italic_overflow(prague_lite):
     assert left >= 0 and right > 0
 
 
-def test_han_overflow_flags_a_character_below_the_line():
-    def han_font(low):
-        f = one_glyph_font(_poly([(100, low), (900, low), (500, 900)]))
-        for table in f["cmap"].tables:
-            table.cmap = {0x6C38: "x"}
-        return f
+def _font_of(cp: int, pts):
+    """A font whose only character is cp, drawn as a polygon."""
+    f = one_glyph_font(_poly(pts))
+    for table in f["cmap"].tables:
+        table.cmap = {cp: "x"}
+    return f
 
-    assert han_overflow(han_font(-481)) == ["永"] and han_overflow(han_font(-480)) == []
+
+def test_han_overflow_flags_a_character_below_the_line():
+    assert han_overflow(_font_of(0x6C38, [(100, -481), (900, -481), (500, 900)])) == ["永"]
+    assert han_overflow(_font_of(0x6C38, [(100, -480), (900, -480), (500, 900)])) == []
+
+
+def test_a_grave_must_stay_below_the_ascender():
+    assert a_grave_too_high(_font_of(0xC0, [(100, 0), (900, 0), (500, 1761)]))
+    assert not a_grave_too_high(_font_of(0xC0, [(100, 0), (900, 0), (500, 1760)]))
 
 
 @needs_raqm

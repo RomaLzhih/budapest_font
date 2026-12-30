@@ -1,4 +1,4 @@
-"""The ASCII punctuation both members start from.
+"""The ASCII punctuation all members start from.
 
 Each member draws $ % * < > ? @ ^ { } ~ itself, and redraws what else needs a
 shape of its own, in its punctuation.py.

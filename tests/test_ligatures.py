@@ -8,12 +8,13 @@ import pytest
 
 from grandmono.builder import ASCII_CMAP
 from grandmono.features import LIGATURE_SEQUENCES
+from grandmono.metrics import MEMBERS
 from helpers import STYLE_KEYS, shape
 
 CHAR = {name: chr(cp) for cp, name in ASCII_CMAP.items()}
 LIGATURES = {target: "".join(CHAR[name] for name in seq) for seq, target in LIGATURE_SEQUENCES}
 SIGNS = sorted(set("".join(LIGATURES.values())))
-both_members = pytest.mark.parametrize("member", ["budapest", "prague"])
+every_member = pytest.mark.parametrize("member", list(MEMBERS))
 
 
 def seen(names: list[str]) -> str:
@@ -36,21 +37,21 @@ def lost(path, words: list[str]) -> list[tuple[str, str]]:
     return [(w, s) for w, s in zip(words, seen(shape(path, " ".join(words))).split(" "), strict=True) if w != s]
 
 
-@both_members
+@every_member
 def test_every_word_of_two_to_four_signs_is_shown_whole(request, member):
     words = ["".join(w) for n in (2, 3, 4) for w in product(SIGNS, repeat=n)]
     assert len(words) == 41_356
     assert lost(request.getfixturevalue(member + "_lite")["Regular"], words) == []
 
 
-@both_members
+@every_member
 @pytest.mark.parametrize("key", STYLE_KEYS)
 def test_ligatures_with_more_of_the_same_sign_around_them(request, member, key):  # <--- and <!---
     words = [t[0] * before + t + t[-1] * after for t in LIGATURES.values() for before in range(4) for after in range(4)]
     assert lost(request.getfixturevalue(member + "_lite")[key], words) == []
 
 
-@both_members
+@every_member
 @pytest.mark.parametrize("key", STYLE_KEYS)
 def test_a_run_longer_than_its_ligature_stays_single_signs(request, member, key):  # ---, ///, =======
     longest = {s: max((len(t) for t in LIGATURES.values() if set(t) == {s}), default=1) for s in SIGNS}

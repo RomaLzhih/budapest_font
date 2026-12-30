@@ -1,13 +1,11 @@
-"""Prague glyphs outside the basic alphabet, and the box-drawing bleed."""
+"""Prague glyphs outside the basic alphabet: the sharp s and pi."""
 
 from __future__ import annotations
 
-from grandmono.drawing import GlyphCanvas, _transform_contour
+from grandmono.drawing import GlyphCanvas
 from grandmono.edges import Cap, root
 from grandmono.metrics import StyleConfig
 from grandmono.prague.kit import OVAL, Chisel
-
-BOX_BLEED = 20.0   # design units a box-drawing glyph reaches past its cell
 
 
 def germandbls(s: StyleConfig) -> GlyphCanvas:
@@ -54,43 +52,3 @@ def pi(s: StyleConfig) -> GlyphCanvas:
         square=OVAL * 1.05,
     )
     return g
-
-
-def is_bleed_target(name: str) -> bool:
-    """Box-drawing and block glyphs (U+2500-259F) whose edges are pushed past the cell."""
-    if not name.startswith("uni") or len(name) != 7:
-        return False
-    try:
-        cp = int(name[3:], 16)
-    except ValueError:
-        return False
-    if 0x2571 <= cp <= 0x2573:      # diagonals must keep their exact slope
-        return False
-    if 0x2591 <= cp <= 0x2593:      # shade patterns never touch the edge
-        return False
-    return 0x2500 <= cp <= 0x259F
-
-
-def bleed_box(g: GlyphCanvas, s: StyleConfig, bleed: float = BOX_BLEED) -> None:
-    """Move every point that lies on an edge of the cell `bleed` units outwards.
-
-    Neighbouring cells then overlap a little, so renderers that round cell
-    positions leave no hairline gap between box-drawing glyphs.
-    """
-    W = float(s.advance)
-    y0 = float(s.descender)
-    y1 = float(s.ascender)
-
-    def tf(p):
-        x, y = p
-        if abs(x) < 1e-6:
-            x = -bleed
-        elif abs(x - W) < 1e-6:
-            x = W + bleed
-        if abs(y - y0) < 1e-6:
-            y = y0 - bleed
-        elif abs(y - y1) < 1e-6:
-            y = y1 + bleed
-        return (x, y)
-
-    g.contours = [_transform_contour(c, tf) for c in g.contours]

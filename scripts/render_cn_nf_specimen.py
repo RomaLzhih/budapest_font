@@ -9,10 +9,11 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 from grandmono.builder import UPM_SCALE  # noqa: E402
 from grandmono.metrics import MEMBERS  # noqa: E402
+from render_specimen import THEMES  # noqa: E402
 
 TTF_DIR = ROOT / "dist" / "ttf"
 OUT_DIR = ROOT / "specimen" / "renders"
@@ -35,7 +36,7 @@ BANNER      = BURGUNDY
 
 # --- family members -------------------------------------------------------
 # The constants above are the Budapest member's. configure() points the module
-# at another member: its font files, its titles and (for Prague) its palette.
+# at another member: its font files, its titles and its palette.
 FONT_PREFIX = "GrandMonoBudapest"
 OUT_PREFIX = "budapest_"
 TITLE = "GRAND MONO BUDAPEST"
@@ -44,17 +45,8 @@ CARD1_TITLE = "01 · 四字重中英混排对比（正体黑体 · 斜体楷书�
 CELL = MEMBERS["budapest"]["Regular"].advance * UPM_SCALE
 CODE_SIZE = 26  # px; the cell is just under 16 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
 
-PRAGUE_THEME = {
-    "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
-    "CARD_LIGHT": (250, 246, 237),   # card   #faf6ed
-    "CARD_DARK": (21, 18, 15),       # ink    #15120f
-    "BANNER": (21, 18, 15),
-    "ROSE_PINK": (214, 202, 181),    # rule   #d6cab5
-    "GOLD_BRASS": (179, 55, 43),     # vermilion #b3372b
-    "BURGUNDY": (179, 55, 43),
-    "INK_DARK": (43, 37, 30),        # text   #2b251e
-    "INK_MUTED": (133, 122, 104),    # secondary text #857a68
-    "TITLE": "GRAND MONO PRAGUE",
+# Prague, London and Paris have serifs, and so has their Chinese.
+SERIF_TITLES = {
     "SUBTITLE": "默认内置中英文严格 2:1 等宽（思源宋体正体 + 霞鹜文楷斜体）· 10,380+ Nerd Font v3 图标",
     "CARD1_TITLE": "01 · 四字重中英混排对比（正体宋体 · 斜体楷书）",
 }
@@ -66,8 +58,8 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
     g["FONT_PREFIX"] = MEMBERS[member]["Regular"].postscript_name.rsplit("-", 1)[0]
     g["OUT_PREFIX"] = f"{member}_"
     g["CELL"] = MEMBERS[member]["Regular"].advance * UPM_SCALE
-    if member == "prague":
-        g.update(PRAGUE_THEME)
+    if member in THEMES:
+        g.update({**THEMES[member], **SERIF_TITLES})
     if ttf_dir is not None:
         g["TTF_DIR"] = Path(ttf_dir)
     if out_dir is not None:

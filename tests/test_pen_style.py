@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from grandmono import drawing
-from grandmono.drawing import CARVED, SOFT, GlyphCanvas, current_pen_style, pen_style
+from grandmono.drawing import CARVED, SOFT, GlyphCanvas, PenStyle, current_pen_style, pen_style
 
 A, T, B = (0.0, 100.0), (100.0, 0.0), (0.0, -100.0)
 
@@ -55,6 +55,13 @@ def test_lozenge_dot_and_butt_cap():
         assert drawing._cap_arc((0, 1), (0, -1), (1, 0), "soft") == [("L", (0, -1))]
     assert g.bounds() == pytest.approx((300 - 64 * 1.16, 66 - 64 * 1.30, 300 + 64 * 1.16, 66 + 64 * 1.30))
     assert all(c[0] in "MLZ" for c in g.contours[0])
+
+
+def test_a_member_may_bring_its_own_dot():
+    g = GlyphCanvas(600)
+    with pen_style(PenStyle(dot=lambda g, x, y, r: g.rect(x - r, y - r, x + r, y + r))):
+        g.dot_oval(300, 66, r=64)
+    assert g.bounds() == (236, 2, 364, 130) and all(c[0] in "MLZ" for c in g.contours[0])
 
 
 def test_style_is_restored():

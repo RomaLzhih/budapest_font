@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Automated font quality assurance for Grand Mono (Latin + 2:1 CJK + Nerd Font v3).
 
-  --member budapest|prague|all   which family member to audit (default: all)
-  --ttf-dir PATH                 where the .ttf files are (default: dist/ttf)
+  --member budapest|prague|london|paris|all   which family member to audit (default: all)
+  --ttf-dir PATH                              where the .ttf files are (default: dist/ttf)
 """
 
 from __future__ import annotations
@@ -159,6 +159,12 @@ def han_overflow(font: TTFont) -> list[str]:
     return out
 
 
+def a_grave_too_high(font: TTFont) -> bool:
+    """CoreText looks at À to see whether a font leaves its accents enough room, and adds 20% to the line if not."""
+    name = font.getBestCmap().get(0xC0)
+    return name is not None and font["glyf"][name].yMax > font["hhea"].ascent
+
+
 def audit_font(ttf_path: Path, member: str = "budapest") -> list[str]:
     errors: list[str] = []
     font = TTFont(str(ttf_path))
@@ -183,6 +189,8 @@ def audit_font(ttf_path: Path, member: str = "budapest") -> list[str]:
         errors.append("hhea and OS/2 typo metrics disagree")
     if not (os2.fsSelection & (1 << 7)):
         errors.append("OS/2 USE_TYPO_METRICS bit not set")
+    if a_grave_too_high(font):
+        errors.append("À rises above the ascender: macOS then sets every line a fifth further apart")
 
     # 3. Required Unicode coverage (ASCII, Central European, Box Drawing, Powerline, CJK, Nerd Font)
     cmap = font.getBestCmap()
@@ -276,7 +284,7 @@ def audit_font(ttf_path: Path, member: str = "budapest") -> list[str]:
         if changed:
             errors.append(f"Runs of signs that calt does not leave as typed: {' '.join(changed)}")
 
-    # 6. No curve may be flattened into a polyline (both members)
+    # 6. No curve may be flattened into a polyline
     facets = facet_runs(font, latin_glyph_names(font))
     if facets:
         errors.append(f"Polyline facets (flattened curves): {', '.join(facets[:8])}")

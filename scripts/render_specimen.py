@@ -42,29 +42,65 @@ GUIDE_LINE  = (235, 210, 215)
 
 # --- family members -------------------------------------------------------
 # The constants above are the Budapest member's. configure() points the module
-# at another member: its font files, its titles and (for Prague) its palette.
+# at another member: its font files, its titles and its palette.
 FONT_PREFIX = "GrandMonoBudapest"
 OUT_PREFIX = "budapest_"
 TITLE = "GRAND MONO BUDAPEST"
 SUBTITLE = "Cut with a Round Bit  ·  Looped Handwriting Italic  ·  600 em Fixed-Pitch"
+ITALIC_NOTE = "(cursive handwriting italic)"
 CELL = MEMBERS["budapest"]["Regular"].advance
 LADDER = (13, 15, 17, 20, 25, 30)  # px
 TUI_SIZE = 28  # px; the cell is just under 17 px, so Pillow, which starts every glyph on a whole pixel, leaves no gaps
 
-PRAGUE_THEME = {
-    "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
-    "CARD_LIGHT": (250, 246, 237),   # card   #faf6ed
-    "CARD_DARK": (21, 18, 15),       # ink    #15120f
-    "BANNER": (21, 18, 15),
-    "ROSE_PINK": (214, 202, 181),    # rule   #d6cab5
-    "GOLD_BRASS": (179, 55, 43),     # vermilion #b3372b
-    "BURGUNDY": (179, 55, 43),
-    "INK_DARK": (43, 37, 30),        # text   #2b251e
-    "INK_MUTED": (133, 122, 104),    # secondary text #857a68
-    "TITLE": "GRAND MONO PRAGUE",
-    "SUBTITLE": "Cut with a Chisel  ·  Written Chancery Italic  ·  600 em Fixed-Pitch",
-    "GRID_LINE": (226, 216, 198),
-    "GUIDE_LINE": (214, 202, 181),
+# Read by render_cn_nf_specimen.py too.
+THEMES: dict[str, dict] = {
+    "prague": {
+        "BG_CREAM": (243, 236, 223),     # paper  #f3ecdf
+        "CARD_LIGHT": (250, 246, 237),   # card   #faf6ed
+        "CARD_DARK": (21, 18, 15),       # ink    #15120f
+        "BANNER": (21, 18, 15),
+        "ROSE_PINK": (214, 202, 181),    # rule   #d6cab5
+        "GOLD_BRASS": (179, 55, 43),     # vermilion #b3372b
+        "BURGUNDY": (179, 55, 43),
+        "INK_DARK": (43, 37, 30),        # text   #2b251e
+        "INK_MUTED": (133, 122, 104),    # secondary text #857a68
+        "GRID_LINE": (226, 216, 198),
+        "GUIDE_LINE": (214, 202, 181),
+        "TITLE": "GRAND MONO PRAGUE",
+        "SUBTITLE": "Cut with a Chisel  ·  Written Chancery Italic  ·  600 em Fixed-Pitch",
+    },
+    "london": {
+        "BG_CREAM": (241, 239, 230),     # paper  #f1efe6
+        "CARD_LIGHT": (250, 248, 242),   # card   #faf8f2
+        "CARD_DARK": (18, 30, 25),       # #121e19
+        "BANNER": (21, 53, 40),          # racing green #153528
+        "ROSE_PINK": (197, 207, 200),    # rule   #c5cfc8
+        "GOLD_BRASS": (172, 136, 82),    # brass  #ac8852
+        "BURGUNDY": (24, 66, 49),        # #184231
+        "INK_DARK": (23, 32, 28),        # text   #17201c
+        "INK_MUTED": (92, 112, 102),     # secondary text #5c7066
+        "GRID_LINE": (222, 224, 214),
+        "GUIDE_LINE": (197, 207, 200),
+        "TITLE": "GRAND MONO LONDON",
+        "SUBTITLE": "Oxford Gothic Lancets  ·  Tudor Bastarda Italic  ·  600 em Fixed-Pitch",
+        "ITALIC_NOTE": "(bastarda gothic italic)",
+    },
+    "paris": {
+        "BG_CREAM": (247, 239, 236),     # paper  #f7efec
+        "CARD_LIGHT": (253, 250, 247),   # card   #fdfaf7
+        "CARD_DARK": (31, 19, 25),       # #1f1319
+        "BANNER": (28, 20, 23),          # black silk #1c1417
+        "ROSE_PINK": (222, 201, 207),    # rule   #dec9cf
+        "GOLD_BRASS": (190, 150, 92),    # champagne #be965c
+        "BURGUNDY": (115, 26, 48),       # rouge  #731a30
+        "INK_DARK": (29, 20, 23),        # text   #1d1417
+        "INK_MUTED": (125, 83, 94),      # secondary text #7d535e
+        "GRID_LINE": (238, 226, 224),
+        "GUIDE_LINE": (222, 201, 207),
+        "TITLE": "GRAND MONO PARIS",
+        "SUBTITLE": "1900 Art Nouveau Corset Stems  ·  Arched Canopies & Copperplate Italic  ·  600 em Fixed-Pitch",
+        "ITALIC_NOTE": "(copperplate italic)",
+    },
 }
 
 
@@ -74,8 +110,7 @@ def configure(member: str, ttf_dir: Path | None = None, out_dir: Path | None = N
     g["FONT_PREFIX"] = MEMBERS[member]["Regular"].postscript_name.rsplit("-", 1)[0]
     g["OUT_PREFIX"] = f"{member}_"
     g["CELL"] = MEMBERS[member]["Regular"].advance
-    if member == "prague":
-        g.update(PRAGUE_THEME)
+    g.update(THEMES.get(member, {}))
     if ttf_dir is not None:
         g["TTF_DIR"] = Path(ttf_dir)
     if out_dir is not None:
@@ -145,7 +180,7 @@ def render_overview(out_path: Path) -> None:
 
     dr.text((84, 744), "ABCDEFGHIJKLMNOPQRSTUVWXYZ  0123456789", fill=INK_DARK, font=f32["regular"])
     dr.text((84, 798), "abcdefghijklmnopqrstuvwxyz  !@#$%^&*()_+-=[]{}|;:',.<>/?~`", fill=INK_DARK, font=f32["regular"])
-    dr.text((84, 858), "abcdefghijklmnopqrstuvwxyz  (cursive handwriting italic)", fill=BURGUNDY, font=f32["italic"])
+    dr.text((84, 858), f"abcdefghijklmnopqrstuvwxyz  {ITALIC_NOTE}", fill=BURGUNDY, font=f32["italic"])
     dr.text((84, 916), "ÁÉÍÓÖŐÚÜŰ áéíóöőúüű  ČĎĚŇŘŠŤŮŽ čďěňřšťůž  ÄÖÜß € — … ≠ ≤ ≥ λ π", fill=INK_DARK, font=f32["regular"])
 
     # Stylistic Sets row (Pillow/HarfBuzz expects 'ss01=1' syntax)

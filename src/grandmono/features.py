@@ -52,17 +52,21 @@ LIGATURE_SEQUENCES: list[tuple[tuple[str, ...], str]] = [
 _SS02_NAMES: dict[str, str] = {
     "budapest": "Art Deco Diamond Zero",
     "prague": "Round-Dot Zero",
+    "london": "Round-Dot Zero",
+    "paris": "Pearl Zero",
 }
 _SS03_NAMES: dict[str, str] = {
     "budapest": "Two-Story g",
     "prague": "Single-Story g",
+    "london": "Single-Story g",
+    "paris": "Single-Story g",
 }
 
 
 def generate_fea(design: str = "budapest") -> str:
     """Generate Adobe FEA OpenType feature code for Grand Mono.
 
-    `design` is the family member ("budapest" or "prague"); only the UI names of ss02 and ss03 depend on it.
+    `design` is the family member (a key of MEMBERS); only the UI names of ss02 and ss03 depend on it.
 
     Uses contextual alternates (calt) with fixed-pitch LIG spacers so every
     glyph keeps the advance width of one cell.

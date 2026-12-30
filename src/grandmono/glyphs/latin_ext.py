@@ -325,7 +325,7 @@ def build_latin_ext_and_symbols(
         (0x0141, "Lslash", "L", 320.0, 44.0, 220.0, 0.45),
         (0x0142, "lslash", "l", 340.0 if s.is_italic else 390.0, 118.0, 118.0, 0.45),
         (0x0110, "Dcroat", "D", cap * 0.50, 48.0, 68.0, 0.0),
-        (0x0111, "dcroat", "d", 648.0, 112.0, 50.0, 0.0),
+        (0x0111, "dcroat", "d", s.x_height + 110.0, 112.0, 50.0, 0.0),
     ):
         g = base_glyphs[base_name].copy()
         x0, x1 = level_crossings(g, y)[:2]

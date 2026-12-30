@@ -1,4 +1,4 @@
-"""Prague's donors: where they are looked up, what a missing one reports, and how CJK is placed."""
+"""The donor fonts: where they are looked up, what a missing one reports, and how CJK is placed."""
 
 from __future__ import annotations
 
@@ -10,15 +10,18 @@ from fontTools.ttLib import TTFont
 
 from grandmono import merger
 from grandmono.merger import (
-    PRAGUE_DONORS,
+    SERIF_DONORS,
+    SERIF_MEMBERS,
     DonorNotFound,
     check_donors,
     find_donor,
-    inject_cjk_prague,
-    resolve_prague_donors,
+    inject_cjk_serif,
+    resolve_serif_donors,
 )
-from grandmono.metrics import PRAGUE_STYLES
+from grandmono.metrics import MEMBERS
 from helpers import needs_donors
+
+serif_members = pytest.mark.parametrize("member", ["prague", "london", "paris"])
 
 
 def test_find_donor_order(tmp_path, monkeypatch):
@@ -33,12 +36,21 @@ def test_find_donor_order(tmp_path, monkeypatch):
     assert find_donor("GRANDMONO_X", ["X.ttf"], [tmp_path / "d"]) == g
 
 
-def test_resolve_reports_all_missing(tmp_path, monkeypatch):  # Review Focus 3
-    for env, _ in PRAGUE_DONORS.values():
+@serif_members
+def test_resolve_reports_all_missing(tmp_path, monkeypatch, member):  # Review Focus 3
+    assert member in SERIF_MEMBERS
+    for env, _ in SERIF_DONORS.values():
         monkeypatch.delenv(env, raising=False)
     with pytest.raises(DonorNotFound) as e:
-        resolve_prague_donors([tmp_path])
-    assert all(env in str(e.value) for env, _ in PRAGUE_DONORS.values()) and "donors" in str(e.value)
+        resolve_serif_donors(member, [tmp_path])
+    assert all(env in str(e.value) for env, _ in SERIF_DONORS.values()) and "donors" in str(e.value)
+    assert f"Grand Mono {member.title()} needs donor fonts" in str(e.value)
+
+
+def test_every_member_has_its_donors_checked():
+    assert set(SERIF_MEMBERS) | {"budapest"} == set(MEMBERS)
+    with pytest.raises(ValueError):
+        check_donors("vienna")
 
 
 def test_check_budapest_donors(tmp_path, monkeypatch):  # Review Focus 3
@@ -104,14 +116,15 @@ def _exact_bounds(font, cp):
 
 
 @needs_donors
+@serif_members
 @pytest.mark.parametrize("key", ["Regular", "Bold", "Italic", "BoldItalic"])
-def test_inject_sample(prague_lite, key):  # Review Focus 5
-    s = PRAGUE_STYLES[key]
-    d = resolve_prague_donors()
-    f = TTFont(prague_lite[key])
+def test_inject_sample(request, member, key):  # Review Focus 5
+    s = MEMBERS[member][key]
+    d = resolve_serif_donors(member)
+    f = TTFont(request.getfixturevalue(member + "_lite")[key])
     song = d["song_bold" if s.is_bold else "song_regular"]
     kai = d["kai_bold" if s.is_bold else "kai_regular"] if s.is_italic else None
-    assert inject_cjk_prague(f, s, song, kai, only=SAMPLE) == len(SAMPLE)
+    assert inject_cjk_serif(f, s, song, kai, only=SAMPLE) == len(SAMPLE)
     cm = f.getBestCmap()
     assert all(f["hmtx"][cm[cp]][0] == 2400 for cp in SAMPLE)
     for cp in SAMPLE[:4]:  # ideographs stay inside the double cell
@@ -121,11 +134,11 @@ def test_inject_sample(prague_lite, key):  # Review Focus 5
 
 @needs_donors
 def test_italic_uses_kaiti_and_falls_back_to_song(prague_lite):  # Review Focus 5
-    d = resolve_prague_donors()
+    d = resolve_serif_donors("prague")
     out = {}
     for key, kai in (("Regular", None), ("Italic", d["kai_regular"])):
         f = TTFont(prague_lite[key])
-        inject_cjk_prague(f, PRAGUE_STYLES[key], d["song_regular"], kai, only=[0x5E16, 0x3031])
+        inject_cjk_serif(f, MEMBERS["prague"][key], d["song_regular"], kai, only=[0x5E16, 0x3031])
         out[key] = f
     r, i = out["Regular"], out["Italic"]
     # Song against Kaiti

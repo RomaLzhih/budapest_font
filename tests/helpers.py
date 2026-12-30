@@ -56,11 +56,11 @@ def shape(path: Path, text: str, features: dict[str, bool] | None = None) -> lis
     return [order[info.codepoint] for info in buf.glyph_infos]
 
 
-def _prague_donors_missing() -> bool:
-    from grandmono.merger import DonorNotFound, resolve_prague_donors
+def _serif_donors_missing() -> bool:
+    from grandmono.merger import DonorNotFound, resolve_serif_donors
 
     try:
-        resolve_prague_donors()
+        resolve_serif_donors("prague")
     except DonorNotFound:
         return True
     return False
@@ -69,7 +69,7 @@ def _prague_donors_missing() -> bool:
 def _needs_donors():
     import pytest
 
-    return pytest.mark.skipif(_prague_donors_missing(), reason="Prague donor fonts are not available (see donors/ in the README)")
+    return pytest.mark.skipif(_serif_donors_missing(), reason="The Song and Kaiti donor fonts are not available (see donors/ in the README)")
 
 
 needs_donors = _needs_donors()
@@ -130,13 +130,13 @@ def contours(font, name: str) -> list[tuple[list, list]]:
     return [(list(coords[a:e + 1]), [flags[k] & 1 for k in range(a, e + 1)]) for a, e in zip(starts, ends)]
 
 
-def counters(path: Path, ch: str, px: int = 200) -> list[float]:
+def counters(path: Path, ch: str, px: int = 200, features: list[str] | None = None) -> list[float]:
     """Height of the middle of every white area a character encloses, in design units."""
     from PIL import Image, ImageChops, ImageDraw, ImageFont
 
     base = px * 11 // 10
     im = Image.new("L", (px, px * 3 // 2), 0)
-    ImageDraw.Draw(im).text((px // 5, base), ch, font=ImageFont.truetype(str(path), px), fill=255, anchor="ls")
+    ImageDraw.Draw(im).text((px // 5, base), ch, font=ImageFont.truetype(str(path), px), fill=255, anchor="ls", features=features)
     im = im.point(lambda v: 255 * (v > 127))
     ImageDraw.floodfill(im, (0, 0), 255)  # the white around the character
     found = []
@@ -146,6 +146,33 @@ def counters(path: Path, ch: str, px: int = 200) -> list[float]:
         _, y0, _, y1 = ImageChops.difference(im, before).getbbox()
         found.append((base - (y0 + y1) / 2) / px * 1000)
     return found
+
+
+def white_areas(im) -> list[int]:
+    """Size in pixels of every white area the ink of a picture encloses (ink 255, white 0)."""
+    w, h = im.size
+    data, group, size, last = im.tobytes(), {0: 0}, {0: 0}, [(0, w, 0)]  # group 0: the white around the glyph
+
+    def first(i):
+        while group[i] != i:
+            i = group[i]
+        return i
+
+    for y in range(h):  # row by row: a run of white joins the runs it touches in the row before
+        row, runs, x = data[y * w:(y + 1) * w], [], 0
+        while (a := row.find(b"\0", x)) >= 0:
+            x = row.find(b"\xff", a)
+            x = w if x < 0 else x
+            i = 0 if a == 0 or x == w or y == h - 1 else len(group)
+            group[i], size[i] = i, size.get(i, 0) + x - a
+            for b, c, j in last:
+                if b < x and a < c and (j := first(j)) != (k := first(i)):
+                    low, high = sorted((j, k))
+                    group[high] = low
+                    size[low] += size[high]
+            runs.append((a, x, i))
+        last = runs
+    return [size[i] for i in group if i and group[i] == i]
 
 
 # Where to measure a level stroke: how far into the character (share of its width), and which stroke from the top.
@@ -218,7 +245,7 @@ def light_lines(path: Path, chars: str, sizes, zoom: int = 8) -> list[tuple[str,
 
 
 def shared_box_glyphs(style) -> dict:
-    """Box drawing, blocks and Powerline as the module both members share draws them in this style's cell."""
+    """Box drawing, blocks and Powerline as the module all members share draws them in this style's cell."""
     from grandmono.builder import _canvas_to_ttglyph
     from grandmono.glyphs.box_drawing import build_box_drawing_and_powerline
 

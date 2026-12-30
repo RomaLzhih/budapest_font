@@ -1,12 +1,14 @@
 """Shared typographic metrics and style configurations for Grand Mono.
 
-The family has two members, each named after the city its style brings to mind:
+The family has four members, each named after the city its style brings to mind:
 
 - Budapest: cut with a turning round bit, like the engraved plaque on a door.
 - Prague: cut with a chisel, like an inscription in stone.
+- London: Oxford Gothic upright with lancet arches and Tudor Bastarda italic.
+- Paris: 1900 Art Nouveau upright with corset stems and arched canopies, and a copperplate italic.
 
 Cell (600 / 1000 em), line height, box-drawing weights, underline and weight
-classes are the same in both, so either one can replace the other without
+classes are the same in all of them, so any one can replace another without
 moving the text. The cell is a value of the style all the same: read `advance`
 instead of assuming 600.
 """
@@ -26,7 +28,7 @@ class StyleConfig:
     is_bold: bool
     is_italic: bool
     italic_angle: float  # negative for rightward slant, e.g. -11.0
-    design: str  # which family member draws this style: "budapest" or "prague" (see MEMBERS)
+    design: str  # which family member draws this style: a key of MEMBERS
 
     # The cell and the heights of the letters
     advance: int
@@ -39,7 +41,7 @@ class StyleConfig:
     # Stroke weights
     v_stem: float      # Vertical stem thickness
     h_stem: float      # Horizontal bar thickness
-    thin_stem: float   # Upstroke of the written italic (Prague; the hand of Budapest goes by v_stem)
+    thin_stem: float   # Upstroke of the written italic (Prague; the others go by v_stem and h_stem)
 
     # Line weights
     hairline: float    # Box drawing light weight
@@ -86,33 +88,33 @@ class StyleConfig:
         return 305.0
 
 
-# What both members have in common in each style.
+# What all members have in common in each style.
 _SHARED: dict[str, dict] = {
     "Regular": dict(
-        style_name="Regular", weight_class=400, is_bold=False, is_italic=False, italic_angle=0.0,
+        style_name="Regular", weight_class=400, is_bold=False, is_italic=False,
         hairline=66.0, box_heavy=118.0, underline_thickness=64, strikeout_thickness=64,
     ),
     "Bold": dict(
-        style_name="Bold", weight_class=700, is_bold=True, is_italic=False, italic_angle=0.0,
+        style_name="Bold", weight_class=700, is_bold=True, is_italic=False,
         hairline=82.0, box_heavy=148.0, underline_thickness=82, strikeout_thickness=82,
     ),
     "Italic": dict(
-        style_name="Italic", weight_class=400, is_bold=False, is_italic=True, italic_angle=-11.0,
+        style_name="Italic", weight_class=400, is_bold=False, is_italic=True,
         hairline=64.0, box_heavy=118.0, underline_thickness=62, strikeout_thickness=62,
     ),
     "BoldItalic": dict(
-        style_name="Bold Italic", weight_class=700, is_bold=True, is_italic=True, italic_angle=-11.0,
+        style_name="Bold Italic", weight_class=700, is_bold=True, is_italic=True,
         hairline=80.0, box_heavy=148.0, underline_thickness=80, strikeout_thickness=80,
     ),
 }
 
 
-def _styles(member: str, weights: dict[str, tuple[float, float, float, float]], **cell: int) -> dict[str, StyleConfig]:
-    """The four styles of a member. weights: style key -> (v_stem, h_stem, thin_stem, side bearing).
+def _styles(member: str, weights: dict[str, tuple[float, float, float, float]], slant: float = -11.0, **cell: int) -> dict[str, StyleConfig]:
+    """The four styles of a member. weights: style key -> (v_stem, h_stem, thin_stem, side bearing); slant: angle of its italics.
 
-    Each member needs a font name of its own: apps pick a font by name + weight + slant, and both
-    members have the same weights and slants. A typographic family (name ID 16) around the two would
-    not do either: kitty on macOS then sees one family and gives Prague the Bold and Italic of Budapest.
+    Each member needs a font name of its own: apps pick a font by name + weight + slant, and all
+    members have the same weights and nearly the same slants. A typographic family (name ID 16) around
+    them would not do either: kitty on macOS then sees one family and gives Prague the Bold and Italic of Budapest.
     """
     name = member.title()
     return {
@@ -125,6 +127,7 @@ def _styles(member: str, weights: dict[str, tuple[float, float, float, float]], 
             thin_stem=thin,
             lsb=side,
             rsb=side,
+            italic_angle=slant if _SHARED[key]["is_italic"] else 0.0,
             **cell,
             **_SHARED[key],
         )
@@ -169,8 +172,48 @@ PRAGUE_STYLES: dict[str, StyleConfig] = _styles(
     advance=600, cap_height=700, x_height=538, asc_height=800, fig_height=700, desc_depth=-212, overshoot=12,
 )
 
+
+# ---------------------------------------------------------------------------
+# Grand Mono London: Oxford Gothic upright and Tudor Bastarda italic.
+# Architectural Westminster lancet arches and 38° diamond broad-nib cuts,
+# with level strokes around 54-61% of the upright ones.
+# ---------------------------------------------------------------------------
+
+LONDON_STYLES: dict[str, StyleConfig] = _styles(
+    "london",
+    {
+        "Regular": (108.0, 64.0, 54.0, 44.0),
+        "Bold": (144.0, 78.0, 66.0, 36.0),
+        "Italic": (98.0, 60.0, 50.0, 44.0),
+        "BoldItalic": (134.0, 74.0, 62.0, 36.0),
+    },
+    slant=-12.0,
+    advance=600, cap_height=724, x_height=542, asc_height=804, fig_height=724, desc_depth=-210, overshoot=14,
+)
+
+
+# ---------------------------------------------------------------------------
+# Grand Mono Paris: 1900 Art Nouveau / Belle Époque upright with corset stems,
+# arched canopies, high-waisted blossoms and pearls, paired with a double-loop
+# Copperplate italic. Heights stay whole pixels at 26 px per em (13 pt Retina).
+# ---------------------------------------------------------------------------
+
+PARIS_STYLES: dict[str, StyleConfig] = _styles(
+    "paris",
+    {
+        "Regular": (116.0, 44.0, 40.0, 48.0),
+        "Bold": (152.0, 52.0, 46.0, 40.0),
+        "Italic": (104.0, 40.0, 38.0, 48.0),
+        "BoldItalic": (138.0, 48.0, 44.0, 40.0),
+    },
+    slant=-15.0,
+    advance=600, cap_height=731, x_height=500, asc_height=846, fig_height=731, desc_depth=-231, overshoot=12,
+)
+
 # Family members by name. Scripts take `--member` and look their styles up here.
 MEMBERS: dict[str, dict[str, StyleConfig]] = {
     "budapest": BUDAPEST_STYLES,
     "prague": PRAGUE_STYLES,
+    "london": LONDON_STYLES,
+    "paris": PARIS_STYLES,
 }

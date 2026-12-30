@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Build the Grand Mono family into dist/ttf/ and dist/woff2/.
 
-The family has two members, each with four styles:
+The family has four members, each with four styles:
   budapest  Grand Mono Budapest   (GrandMonoBudapest-*.ttf)
   prague    Grand Mono Prague     (GrandMonoPrague-*.ttf)
+  london    Grand Mono London     (GrandMonoLondon-*.ttf)
+  paris     Grand Mono Paris      (GrandMonoParis-*.ttf)
 
-By default builds both members complete (Latin + 2:1 Chinese CJK + 10,380+ Nerd
+By default builds all members complete (Latin + 2:1 Chinese CJK + 10,380+ Nerd
 Font v3 icons + 35+ programming ligatures) into dist/ttf/, plus lightweight
 Latin web fonts in dist/woff2/ for the browser specimen.
 
-  --member budapest|prague|all   which member to build (default: all)
+  --member NAME                  which member to build: one of the four, or all (default)
   --out-dir PATH                 write <PATH>/ttf and <PATH>/woff2 instead of dist/
   --lite                         skip CJK & Nerd Font merging for rapid Latin iteration
   --styles Regular Bold ...      only these styles
@@ -53,7 +55,7 @@ def main(argv: list[str] | None = None) -> None:
                 problems.append(str(exc))
         if problems:
             print("\n\n".join(problems))
-            print("\nNothing was built. Use --member budapest or --member prague to build one member, or --lite for Latin only.")
+            print("\nNothing was built. Use --member to build a single member, or --lite for Latin only.")
             sys.exit(2)
 
     t0 = time.perf_counter()

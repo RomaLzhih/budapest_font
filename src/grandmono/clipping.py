@@ -1,4 +1,4 @@
-"""Exact clipping of outlines with half-planes, for both members.
+"""Exact clipping of outlines with half-planes, and where an outline crosses a level.
 
 A cut is exact: a curve that crosses the cutting line is split there and stays
 a curve, so a cut never leaves a run of short straight facets in the outline.

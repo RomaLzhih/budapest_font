@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Iterator, Sequence
+from typing import Callable, Iterator, Sequence
 
 Point = tuple[float, float]
 Cmd = tuple
@@ -30,13 +30,13 @@ Contour = list[Cmd]
 class PenStyle:
     """How the shared primitives finish a stroke.
 
-    The glyph modules that both family members share (accents, symbols,
+    The glyph modules that all family members share (accents, symbols,
     ligatures) draw through these primitives, so switching the style lets each
     member cut their dots, stroke ends and corners in its own way without a
     second copy of that code.
     """
 
-    dot: str = "oval"  # "oval" | "lozenge": what GlyphCanvas.dot_oval draws
+    dot: str | Callable[..., None] = "oval"  # "oval" | "lozenge" | dot(g, x, y, r): what GlyphCanvas.dot_oval draws
     soft_cap: str = "soft"  # "soft" | "butt": what the cap style "soft" resolves to
     joint: str = "soft"  # "soft" | "mitre": how GlyphCanvas.strokes joins segments
 
@@ -972,7 +972,11 @@ class GlyphCanvas:
         )
 
     def dot_oval(self, cx: float, cy: float, r: float = 48.0) -> None:
-        if _active_pen_style.dot == "lozenge":
+        dot = _active_pen_style.dot
+        if callable(dot):  # London and Paris bring their own
+            dot(self, cx, cy, r)
+            return
+        if dot == "lozenge":
             self.diamond(cx, cy, r * 1.16, r * 1.30)
             return
         self.oval(cx, cy, r * 0.94, r * 1.04, k=0.565)

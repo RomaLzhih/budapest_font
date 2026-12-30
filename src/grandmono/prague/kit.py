@@ -9,10 +9,7 @@ Every dot is a lozenge.
 
 from __future__ import annotations
 
-import math
-
-from grandmono.drawing import GlyphCanvas, Point
-from grandmono.edges import Tool, cross_lines, edge, outline, root
+from grandmono.edges import Tool, edge, outline, root
 from grandmono.metrics import StyleConfig
 
 OVAL = 1.04  # squareness of the rounds
@@ -163,24 +160,3 @@ class Chisel(Tool):
         pts = [(x0 - left, y), (x1 + right, y)] + ([(x1 + right, y + T)] if right else [])
         pts += [(x1 + k * H, y + H), (x0 + k * H, y + H)] + ([(x0 - left, y + T)] if left else [])
         g.polygon(pts)
-
-
-def chevron(g: GlyphCanvas, tip: Point, a: Point, b: Point, t: float, upright: bool) -> None:
-    """Two strokes of thickness t that meet at `tip` in a sharp mitre and end at a and b: < > ^.
-
-    `tip` is where their middle lines meet; the point of the outline lies beyond it. upright: the free
-    ends are cut upright, otherwise level.
-    """
-    def sides(end, other):
-        """(outer, inner) edge of the stroke to `end`: a point and the direction."""
-        d = (end[0] - tip[0], end[1] - tip[1])
-        k = t / 2 / math.hypot(*d)
-        n = (-d[1] * k, d[0] * k)
-        if n[0] * (other[0] - tip[0]) + n[1] * (other[1] - tip[1]) > 0:
-            n = (-n[0], -n[1])
-        return ((tip[0] + n[0], tip[1] + n[1]), d), ((tip[0] - n[0], tip[1] - n[1]), d)
-
-    cross = (0.0, 1.0) if upright else (1.0, 0.0)
-    (ao, ai), (bo, bi) = sides(a, b), sides(b, a)
-    corners = [(ao, bo), (ao, (a, cross)), (ai, (a, cross)), (ai, bi), (bi, (b, cross)), (bo, (b, cross))]
-    g.polygon([cross_lines(*one, *two)[0] for one, two in corners])

@@ -1,4 +1,6 @@
-"""Strokes drawn from their two edges: what the letters of both members are made of.
+"""Strokes drawn from their two edges: what the letters of Budapest and Prague are made of.
+
+London and Paris go one step further and draw whole letters as one outline: see nodes.py.
 
 An edge is a list of nodes (x, y, direction in degrees). Between two nodes runs
 one cubic whose handles point to where the two tangents cross. How far they
@@ -148,6 +150,27 @@ def inner_square(oa: Node, ob: Node, ia: Node, ib: Node, square: float, thicknes
         else:
             hi = k
     return (lo + hi) / 2
+
+
+def chevron(g: GlyphCanvas, tip: Point, a: Point, b: Point, t: float, upright: bool) -> None:
+    """Two strokes of thickness t that meet at `tip` in a sharp mitre and end at a and b: < > ^.
+
+    `tip` is where their middle lines meet; the point of the outline lies beyond it. upright: the free
+    ends are cut upright, otherwise level.
+    """
+    def sides(end, other):
+        """(outer, inner) edge of the stroke to `end`: a point and the direction."""
+        d = (end[0] - tip[0], end[1] - tip[1])
+        k = t / 2 / math.hypot(*d)
+        n = (-d[1] * k, d[0] * k)
+        if n[0] * (other[0] - tip[0]) + n[1] * (other[1] - tip[1]) > 0:
+            n = (-n[0], -n[1])
+        return ((tip[0] + n[0], tip[1] + n[1]), d), ((tip[0] - n[0], tip[1] - n[1]), d)
+
+    cross = (0.0, 1.0) if upright else (1.0, 0.0)
+    (ao, ai), (bo, bi) = sides(a, b), sides(b, a)
+    corners = [(ao, bo), (ao, (a, cross)), (ai, (a, cross)), (ai, bi), (bi, (b, cross)), (bo, (b, cross))]
+    g.polygon([cross_lines(*one, *two)[0] for one, two in corners])
 
 
 class Cap:
