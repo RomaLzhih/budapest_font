@@ -25,6 +25,7 @@ BASELINE_REFS = {
     "london": "0db4e018702c48829e50bc31823f40f3a1c8d3e6",
     "paris": "0db4e018702c48829e50bc31823f40f3a1c8d3e6",
     "milan": "8da5f718c7edd64949ff100d455e9d30b1e0d087",
+    "copenhagen": "3a03186a5a47a5f026d599af0094cb6243e5044f",
 }
 
 
