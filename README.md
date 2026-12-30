@@ -2,14 +2,15 @@
 
 A family of monospaced coding typefaces inspired by *The Grand Budapest Hotel* — every member pairs an **upright with a character of its own** with a **true italic**, on strict fixed-pitch metrics at `2000 UPM`, with built-in **2:1 Chinese (CJK)** support, **10,380+ Nerd Font v3 icons**, and **35+ OpenType programming ligatures** all inside one unified family.
 
-The family has four members with four characters, each named after the city its style brings to mind. They share the grid, the build, QA and the version number, and install side by side:
+The family has five members with five characters, each named after the city its style brings to mind. They share the grid, the build, QA and the version number, and install side by side:
 
 - **Grand Mono Budapest** (布达佩斯): cut with a turning round bit, like the number plate on a hotel door. Even strokes with round ends, round dots, squarish rounds, no serifs, a handwriting italic with loops, Noto Sans CJK SC and AR PL UKai Chinese.
 - **Grand Mono Prague** (布拉格): cut with a chisel, like an inscription in stone. Thick and thin strokes, wedge serifs, rounds that lean to the left, lozenge dots, an italic written with a broad pen, Source Han Serif SC and LXGW WenKai Chinese. See [Grand Mono Prague](#grand-mono-prague).
 - **Grand Mono London** (伦敦): a British gentleman in Oxford Gothic style. Westminster pointed lancet arches, broken-arch shoulders, 38° broad-nib diamond spurs, a slanted gothic crossbar on `e`, a vertical diamond spire in `0`, a Tudor Bastarda gothic cursive italic without loops, the same Chinese as Prague. See [Grand Mono London](#grand-mono-london).
 - **Grand Mono Paris** (巴黎): a French lady in 1900 Art Nouveau / Belle Époque style. Corset-waisted stems flaring into concave floral serifs, Paris Métro arched canopies, Eiffel-tower `A`, high-waisted blossom ovals and pearls, a 4-point star in `0`, paired with a copperplate italic with loops above and below the line, and the same Chinese as Prague. See [Grand Mono Paris](#grand-mono-paris).
+- **Grand Mono Milan** (米兰): Milan Fashion Week / La Scala Silk Ribbon. The lightest, most ethereal stems in the family (`86/34`), wind-blown feather wings and lifted silk flicks, sinuous S-wave silk-ribbon horizontals (`T E F H L Z e f t 2 5 7`), descending swan-stem `f`, forward-leaning willow-petal dots and `0` jewel, paired with a loopless `-17°` flowing Italian italic, and the same Chinese as Paris. See [Grand Mono Milan](#grand-mono-milan).
 
-Font menus list them as four fonts, because programs pick a font by name, weight and slant. Until December 2026 the family was called Budapest Mono and had two members, *Plaque* (now Budapest) and *Beitie* (now Prague): see [Updating from Budapest Mono](#updating-from-budapest-mono).
+Font menus list them as five fonts, because programs pick a font by name, weight and slant. Until December 2026 the family was called Budapest Mono and had two members, *Plaque* (now Budapest) and *Beitie* (now Prague): see [Updating from Budapest Mono](#updating-from-budapest-mono).
 
 ![Grand Mono Budapest Overview](specimen/renders/budapest_specimen_overview.png)
 ![Grand Mono Budapest Code & Terminal TUI](specimen/renders/budapest_specimen_code.png)
@@ -25,6 +26,7 @@ Each member has 4 styles, and every style includes **English/Central European La
 | **Prague** | 76% | 150% scaling and more |
 | **London** | 59% | 150% scaling and more |
 | **Paris** | 38% | 200% scaling (Retina, 4K) and large sizes |
+| **Milan** | 40% *(lightest stems, 86u)* | 200% scaling (Retina, 4K) and large sizes |
 
 The files:
 
@@ -46,6 +48,10 @@ The files:
 | **Grand Mono Paris Bold** *(menu: `Grand Mono Paris`)* | 700 | `dist/ttf/GrandMonoParis-Bold.ttf` | `dist/woff2/GrandMonoParis-Bold.woff2` |
 | **Grand Mono Paris Italic** *(Copperplate + 霞鹜文楷; menu: `Grand Mono Paris`)* | 400 | `dist/ttf/GrandMonoParis-Italic.ttf` | `dist/woff2/GrandMonoParis-Italic.woff2` |
 | **Grand Mono Paris Bold Italic** *(Copperplate + 霞鹜文楷; menu: `Grand Mono Paris`)* | 700 | `dist/ttf/GrandMonoParis-BoldItalic.ttf` | `dist/woff2/GrandMonoParis-BoldItalic.woff2` |
+| **Grand Mono Milan Regular** *(menu: `Grand Mono Milan`)* | 400 | `dist/ttf/GrandMonoMilan-Regular.ttf` | `dist/woff2/GrandMonoMilan-Regular.woff2` |
+| **Grand Mono Milan Bold** *(menu: `Grand Mono Milan`)* | 700 | `dist/ttf/GrandMonoMilan-Bold.ttf` | `dist/woff2/GrandMonoMilan-Bold.woff2` |
+| **Grand Mono Milan Italic** *(Cancellaresca + 霞鹜文楷; menu: `Grand Mono Milan`)* | 400 | `dist/ttf/GrandMonoMilan-Italic.ttf` | `dist/woff2/GrandMonoMilan-Italic.woff2` |
+| **Grand Mono Milan Bold Italic** *(Cancellaresca + 霞鹜文楷; menu: `Grand Mono Milan`)* | 700 | `dist/ttf/GrandMonoMilan-BoldItalic.ttf` | `dist/woff2/GrandMonoMilan-BoldItalic.woff2` |
 
 ## Highlights
 
@@ -124,18 +130,34 @@ Open [specimen/prague.html](specimen/prague.html) in a browser for the full spec
 
 **Made for Retina and 4K.** At 13 pt on a 2x screen the letter heights are whole pixels, and every letter is one clean outline, so the high-contrast curves stay crisp. At 100% scaling take **Grand Mono Budapest**.
 
-London and Paris take their Chinese from the same fonts as Prague, Song with the upright and Kaiti with the italic; it leans 5° in London and 7° in Paris.
+London, Paris and Milan take their Chinese from the same fonts as Prague, Song with the upright and Kaiti with the italic; it leans 5° in London and 7° in Paris and Milan.
+
+## Grand Mono Milan
+
+**Milan Fashion Week & La Scala.** 米兰时装周: an ethereal, ultra-airy silk-ribbon typeface (`86 / 34` in Regular — the lightest upright stems in the family) with wind-blown feather wings, sinuous S-wave horizontals, and a loopless `-17°` flowing Italian italic.
+
+![Grand Mono Milan Overview](specimen/renders/milan_specimen_overview.png)
+
+**Signature forms**
+
+- Asymmetric wind-blown feather stems entering with a soaring curved top-left wing and lifting off the baseline in a buoyant silk flick.
+- Sinuous asymmetric S-wave silk-ribbon horizontals on `T E F H I L Z e f t v x z 2 4 5 7` — gently dipping on the left and lifting gracefully to the right.
+- A descending swan-stem `f` that sweeps gracefully below the baseline even in the upright, paired with a curved asymmetric `A` and an open-ribbon two-story `g` (`ss03` single-story).
+- Forward-leaning willow-petal dots (`−24°`) on `i j . , : ; ! ?` and diacritics, and a tall slanted willow-petal jewel inside `0` (`ss01` slashed zero, `ss02` willow-petal dot).
+- The italic is `Cancellaresca Fluida` at `−17°` (the steepest slant in the family): soaring feather crests, buoyant upward silk flicks, sweeping swash descending `f`, and zero closed loops.
+
+**Made for Retina and 4K.** Milan's hairlines are less than one pixel thick at 13 pt on a 2x screen, so its letter heights and wavy bars are placed on whole rows of pixels there, and every letter is one clean outline. At 100% scaling take **Grand Mono Budapest**.
 
 ## Stylistic Sets
 
 The feature tags are shared; what they switch to depends on the member.
 
-| Feature | Budapest | Prague | London | Paris |
-|---|---|---|---|---|
-| default `0` | bar | lozenge | diamond spire | star |
-| `ss01` / `zero` | slashed zero | slashed zero | slashed zero | slashed zero |
-| `ss02` | Art Deco diamond zero | round-dot zero | round-dot zero | pearl zero |
-| `ss03` | two-story `g` (default: single-story) | single-story `g` (default: two-story) | single-story `g` (default: two-story) | single-story `g` (default: two-story) |
+| Feature | Budapest | Prague | London | Paris | Milan |
+|---|---|---|---|---|---|
+| default `0` | bar | lozenge | diamond spire | star | willow-petal jewel |
+| `ss01` / `zero` | slashed zero | slashed zero | slashed zero | slashed zero | slashed zero |
+| `ss02` | Art Deco diamond zero | round-dot zero | round-dot zero | pearl zero | willow-petal dot zero |
+| `ss03` | two-story `g` (default: single-story) | single-story `g` (default: two-story) | single-story `g` (default: two-story) | single-story `g` (default: two-story) | single-story `g` (default: two-story) |
 
 ## Installation
 
@@ -147,7 +169,7 @@ cp dist/ttf/*.ttf ~/.local/share/fonts/grand-mono/
 fc-cache -fv
 ```
 
-This installs all four members. To install only one, copy its files, for example `dist/ttf/GrandMonoParis-*.ttf`.
+This installs all five members. To install only one, copy its files, for example `dist/ttf/GrandMonoParis-*.ttf`.
 
 ### Updating from Budapest Mono
 
@@ -180,10 +202,10 @@ Enable optional stylistic sets (e.g. slashed zero + the other `g`):
 Requires Python 3.10+ with `fonttools`, `brotli`, and `pillow` (plus `pytest` and `uharfbuzz` for the tests):
 
 ```bash
-python3 scripts/build.py                          # Build all four members complete (Latin + CJK + NF); needs every donor
-python3 scripts/build.py --member prague          # Build one member: budapest, prague, london, paris or all (default)
+python3 scripts/build.py                          # Build all five members complete (Latin + CJK + NF); needs every donor
+python3 scripts/build.py --member prague          # Build one member: budapest, prague, london, paris, milan or all (default)
 python3 scripts/build.py --member prague --lite --out-dir /tmp/gm  # Fast Latin-only build outside dist/ for glyph iteration
-python3 scripts/qa.py                             # Run full QA on all 16 fonts (fixed-pitch, symmetry, CJK 2:1, NF, calt, facets)
+python3 scripts/qa.py                             # Run full QA on all 20 fonts (fixed-pitch, CJK 2:1, NF, calt, facets)
 python3 -m pytest tests                           # Unit tests, plus a check that the glyphs and metrics of finished members have not moved
 python3 scripts/render_specimen.py                # Render Budapest specimens (--member paris for those of Paris)
 python3 scripts/render_cn_nf_specimen.py          # Render bilingual Chinese + Nerd Font specimen (--member paris)
@@ -191,7 +213,7 @@ python3 scripts/render_cn_nf_specimen.py          # Render bilingual Chinese + N
 
 `--out-dir` writes `<dir>/ttf` and `<dir>/woff2` instead of `dist/`. Without it, `--lite` replaces the complete fonts in `dist/` with Latin-only ones.
 
-A complete build takes its Chinese and icon glyphs from donor fonts, which are never committed. Put them in `donors/` (git-ignored) or in a system or user font folder, or point the environment variables at them. Budapest's donors are listed in [AGENTS.md](AGENTS.md); Prague, London and Paris share these six:
+A complete build takes its Chinese and icon glyphs from donor fonts, which are never committed. Put them in `donors/` (git-ignored) or in a system or user font folder, or point the environment variables at them. Budapest's donors are listed in [AGENTS.md](AGENTS.md); Prague, London, Paris and Milan share these six:
 
 | Donor file | Used for | Environment variable |
 |---|---|---|
@@ -210,4 +232,4 @@ Open [specimen/index.html](specimen/index.html) in a browser to test live typing
 
 - Latin, symbols, box drawing, and ligature outlines of every member: Grand Mono Project.
 - The icons and the Chinese of Grand Mono Budapest incorporate glyphs from **Nerd Fonts** (MIT / SIL OFL), **Noto Sans CJK SC** (SIL OFL 1.1), and **AR PL UKai CN** (Arphic Public License).
-- Grand Mono Prague, London and Paris take their Chinese from **Source Han Serif SC** (思源宋体, SIL OFL 1.1) and **LXGW WenKai** (霞鹜文楷, SIL OFL 1.1), and their icons from **Nerd Fonts** (MIT / SIL OFL).
+- Grand Mono Prague, London, Paris and Milan take their Chinese from **Source Han Serif SC** (思源宋体, SIL OFL 1.1) and **LXGW WenKai** (霞鹜文楷, SIL OFL 1.1), and their icons from **Nerd Fonts** (MIT / SIL OFL).

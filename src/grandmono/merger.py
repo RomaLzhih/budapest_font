@@ -4,8 +4,8 @@ Turns the core 2000-UPM fonts of all family members into the complete ones in di
 ~10,380 official Nerd Font v3 icons, one cell wide, and 21,500+ Chinese glyphs, exactly two
 cells wide. A cell is `StyleConfig.advance`: 1200 units in every member.
 
-Prague, London and Paris have serifs, and so has their Chinese: Song for the upright styles,
-Kaiti for the italic ones (inject_cjk_serif). Chinese of Budapest (inject_cjk):
+Prague, London, Paris and Milan take Chinese with serifs: Song for the upright styles, Kaiti
+for the italic ones (inject_cjk_serif). Chinese of Budapest (inject_cjk):
     * Regular     -> Noto Sans CJK SC Medium
     * Bold        -> Noto Sans CJK SC Bold
     * Italic      -> AR PL UKai CN (calligraphic Kaiti, gentle -5 deg lean,
@@ -180,6 +180,7 @@ SERIF_MEMBERS: dict[str, tuple[float, str]] = {
     "prague": (5.0, "Grand Mono Prague: coding font cut with a chisel, with written chancery italic"),
     "london": (5.0, "Grand Mono London: Oxford Gothic coding font with lancet arches and Tudor Bastarda italic"),
     "paris": (7.0, "Grand Mono Paris: 1900 Art Nouveau coding font with corset stems, arched canopies and copperplate italic"),
+    "milan": (7.0, "Grand Mono Milan: Milan Fashion Week silk-ribbon coding font with S-wave bars and flowing italic"),
 }
 
 # role -> (environment variable that can point at the file, file names to look for)
@@ -607,7 +608,8 @@ def inject_cjk_serif(
     song = TTFont(str(song_path))
     song_gs = song.getGlyphSet()
     song_cmap = song.getBestCmap()
-    song_scale = 2.04
+    cell_ratio = min(1.0, s.advance / 600.0)
+    song_scale = 2.04 * cell_ratio
     song_mat = (
         song_scale, 0.0, 0.0, song_scale,
         (target_cjk_adv - 1000.0 * song_scale) * 0.5,
@@ -621,7 +623,7 @@ def inject_cjk_serif(
         kai = TTFont(str(kai_path))
         kai_gs = kai.getGlyphSet()
         kai_cmap = kai.getBestCmap()
-        kai_scale = 2.06
+        kai_scale = 2.06 * cell_ratio
         kai_dx = (target_cjk_adv - 1000.0 * kai_scale) * 0.5
         kai_dy = 628.0 - 352.0 * kai_scale
         sh = math.tan(math.radians(SERIF_MEMBERS[s.design][0]))

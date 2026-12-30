@@ -44,7 +44,7 @@ def test_fixed_pitch_and_metrics(request, member, key):
     # Bit 3 (force integer ppem) must stay off. Bit 1 is recalculated by fontTools on save:
     # see test_stored_left_sidebearing_is_the_outline_edge.
     assert f["head"].flags & 0x0008 == 0 and f["OS/2"].achVendID == "BDPT"
-    assert {w for w, _ in f["hmtx"].metrics.values()} == {1200}
+    assert {w for w, _ in f["hmtx"].metrics.values()} == {MEMBERS[member][key].advance * 2}
     assert (f["hhea"].ascent, f["hhea"].descent) == (1760, -480) and f["OS/2"].fsSelection & (1 << 7)
 
 
@@ -54,6 +54,7 @@ def test_fea_labels():
         ("prague", "Round-Dot Zero", "Single-Story g"),
         ("london", "Round-Dot Zero", "Single-Story g"),
         ("paris", "Pearl Zero", "Single-Story g"),
+        ("milan", "Willow-Petal Zero", "Single-Story g"),
     ):
         assert generate_fea(member) == generate_fea().replace("Art Deco Diamond Zero", zero).replace("Two-Story g", g)
 

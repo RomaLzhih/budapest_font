@@ -1,5 +1,5 @@
-"""Accents, quotes and dots of London and Paris. The shared module says which letter takes which
-mark (DIACRITIC_SPECS); the shapes are drawn here, and every member cuts its own dots.
+"""Accents, quotes and dots of London, Paris and Milan. The shared module says which letter takes
+which mark (DIACRITIC_SPECS); the shapes are drawn here, and every member cuts its own dots.
 
 No mark may rise above the ascender line (880): macOS makes every line of a font higher as soon
 as its À does.

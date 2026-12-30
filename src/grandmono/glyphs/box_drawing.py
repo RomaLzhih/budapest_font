@@ -1,7 +1,7 @@
 """Box Drawing (U+2500-257F), Block Elements (U+2580-259F), and Powerline glyphs.
 
 All strokes span exact cell boundaries x in [0, advance] and y in [descender, ascender]
-so terminal TUI borders, progress bars, and statuslines tile. Prague, London and Paris let
+so terminal TUI borders, progress bars, and statuslines tile. All members but Budapest let
 them reach a little past the cell (BLEED), which closes the gaps some renderers leave.
 """
 

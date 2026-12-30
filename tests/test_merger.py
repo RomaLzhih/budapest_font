@@ -21,7 +21,7 @@ from grandmono.merger import (
 from grandmono.metrics import MEMBERS
 from helpers import needs_donors
 
-serif_members = pytest.mark.parametrize("member", ["prague", "london", "paris"])
+serif_members = pytest.mark.parametrize("member", ["prague", "london", "paris", "milan"])
 
 
 def test_find_donor_order(tmp_path, monkeypatch):

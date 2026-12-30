@@ -101,6 +101,22 @@ THEMES: dict[str, dict] = {
         "SUBTITLE": "1900 Art Nouveau Corset Stems  ·  Arched Canopies & Copperplate Italic  ·  600 em Fixed-Pitch",
         "ITALIC_NOTE": "(copperplate italic)",
     },
+    "milan": {
+        "BG_CREAM": (246, 243, 238),     # travertine #f6f3ee
+        "CARD_LIGHT": (253, 251, 248),   # ivory silk #fdfbf8
+        "CARD_DARK": (26, 22, 21),       # espresso obsidian #1a1615
+        "BANNER": (26, 22, 21),          # runway obsidian #1a1615
+        "ROSE_PINK": (220, 210, 198),    # cashmere rule #dcd2c6
+        "GOLD_BRASS": (184, 144, 86),    # champagne bronze #b89056
+        "BURGUNDY": (139, 44, 59),       # terracotta couture #8b2c3b
+        "INK_DARK": (25, 23, 22),        # text #191716
+        "INK_MUTED": (108, 101, 93),     # secondary text #6c655d
+        "GRID_LINE": (234, 227, 218),
+        "GUIDE_LINE": (220, 210, 198),
+        "TITLE": "GRAND MONO MILAN",
+        "SUBTITLE": "La Scala Silk Ribbon  ·  S-Wave Horizontals & Flowing Italic  ·  600 em Fixed-Pitch",
+        "ITALIC_NOTE": "(cancellaresca italic)",
+    },
 }
 
 

@@ -1,6 +1,6 @@
 """Melt the strokes a glyph is put together from into the border of its ink.
 
-London and Paris lay a letter together from strokes that run into each other. On a sharp screen
+London, Paris and Milan lay a letter together from strokes that run into each other. On a sharp screen
 that costs crispness: a rasterizer adds up how much of a pixel every outline covers, so an edge
 comes out too dark where two of them cross, and FreeType, told that outlines overlap, samples the
 whole glyph more coarsely. `weld` keeps the border only: one outline around the ink and one around

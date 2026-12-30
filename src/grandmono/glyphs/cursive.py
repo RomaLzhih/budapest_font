@@ -4,7 +4,7 @@ Capitals and figures are the upright ones leaning over, in every member. The
 lowercase is written: a single-storey a, descenders that sweep to the left
 (f g j y), strokes that enter from the left and leave to the right. Budapest
 and Prague write it with a hand of their own (Quill, Reed), which decides how a
-stem starts, turns and ends; London and Paris draw theirs node by node.
+stem starts, turns and ends; London, Paris and Milan draw theirs node by node.
 """
 
 from __future__ import annotations

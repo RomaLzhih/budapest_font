@@ -37,3 +37,9 @@ def london_lite(tmp_path_factory) -> dict:
 def paris_lite(tmp_path_factory) -> dict:
     """The Paris member's four Latin-only fonts, built once from the working tree."""
     return build_lite("paris", tmp_path_factory.mktemp("paris_lite"))
+
+
+@pytest.fixture(scope="session")
+def milan_lite(tmp_path_factory) -> dict:
+    """The Milan member's four Latin-only fonts, built once from the working tree."""
+    return build_lite("milan", tmp_path_factory.mktemp("milan_lite"))

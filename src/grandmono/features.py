@@ -54,12 +54,14 @@ _SS02_NAMES: dict[str, str] = {
     "prague": "Round-Dot Zero",
     "london": "Round-Dot Zero",
     "paris": "Pearl Zero",
+    "milan": "Willow-Petal Zero",
 }
 _SS03_NAMES: dict[str, str] = {
     "budapest": "Two-Story g",
     "prague": "Single-Story g",
     "london": "Single-Story g",
     "paris": "Single-Story g",
+    "milan": "Single-Story g",
 }
 
 

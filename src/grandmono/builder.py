@@ -74,6 +74,7 @@ def assemble_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, s
     # imported here: all of these modules import this one
     from grandmono.budapest.assemble import assemble_budapest_glyphs
     from grandmono.london.assemble import assemble_london_glyphs
+    from grandmono.milan.assemble import assemble_milan_glyphs
     from grandmono.paris.assemble import assemble_paris_glyphs
     from grandmono.prague.assemble import assemble_prague_glyphs
 
@@ -82,6 +83,7 @@ def assemble_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, s
         "prague": assemble_prague_glyphs,
         "london": assemble_london_glyphs,
         "paris": assemble_paris_glyphs,
+        "milan": assemble_milan_glyphs,
     }
     return assemble[s.design](s)
 
@@ -93,7 +95,7 @@ UPM_SCALE = 2
 
 # Members whose letters are put together from strokes that run into each other. Their strokes are
 # welded into one border before they are compiled, so that nothing overlaps (see weld.py).
-WELDED = ("london", "paris")
+WELDED = ("london", "paris", "milan")
 
 
 def weld_glyphs(glyphs: dict[str, GlyphCanvas], cmap: dict[int, str]) -> set[str]:
@@ -139,6 +141,10 @@ _DESCRIPTIONS: dict[str, str] = {
         "Grand Mono Paris: a monospace coding typeface in 1900 Art Nouveau Belle Époque style with "
         "corset stems, arched canopies, blossoms and pearls, a copperplate italic and programming ligatures."
     ),
+    "milan": (
+        "Grand Mono Milan: a monospace coding typeface inspired by Milan Fashion Week and La Scala, "
+        "with ultra-airy stems, sinuous S-wave silk ribbons, willow-petal dots, a flowing Italian italic and programming ligatures."
+    ),
 }
 
 # PANOSE of each family member: serif style, contrast (4 low, 5 medium low).
@@ -147,6 +153,7 @@ _PANOSE: dict[str, tuple[int, int]] = {
     "prague": (10, 4),  # triangle: wedge serifs
     "london": (4, 4),  # square cove: bracketed slabs
     "paris": (7, 5),  # thin
+    "milan": (7, 5),  # thin calligraphic
 }
 
 

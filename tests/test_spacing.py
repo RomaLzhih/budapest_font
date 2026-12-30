@@ -1,4 +1,4 @@
-"""spacing.py: letters of London and Paris stand where the white on their two sides looks alike."""
+"""spacing.py: letters of London, Paris and Milan stand where the white on their two sides looks alike."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from grandmono.glyphs.latin_ext import DIACRITIC_SPECS
 from grandmono.metrics import MEMBERS, PARIS_STYLES
 from helpers import STYLE_KEYS
 
-spaced = pytest.mark.parametrize("member", ["london", "paris"])
+spaced = pytest.mark.parametrize("member", ["london", "paris", "milan"])
 every_style = pytest.mark.parametrize("key", STYLE_KEYS)
 
 
@@ -58,7 +58,7 @@ def test_letters_stand_in_the_middle_of_their_white(monkeypatch, member, key):
 
     after = off(assemble_glyphs(s)[0])
     module = __import__(f"grandmono.{member}.assemble", fromlist=["settle"])
-    monkeypatch.setattr(module, "settle", lambda glyphs, s: None)
+    monkeypatch.setattr(module, "settle", lambda glyphs, s, room=None: None)
     before = off(assemble_glyphs(s)[0])
     assert sum(after.values()) < sum(before.values())
     assert all(after[n] <= before[n] + 0.51 for n in after)

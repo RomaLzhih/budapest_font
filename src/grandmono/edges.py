@@ -1,6 +1,6 @@
 """Strokes drawn from their two edges: what the letters of Budapest and Prague are made of.
 
-London and Paris go one step further and draw whole letters as one outline: see nodes.py.
+London, Paris and Milan go one step further and draw whole letters as one outline: see nodes.py.
 
 An edge is a list of nodes (x, y, direction in degrees). Between two nodes runs
 one cubic whose handles point to where the two tangents cross. How far they

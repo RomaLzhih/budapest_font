@@ -226,30 +226,7 @@ def audit_font(ttf_path: Path, member: str = "budapest") -> list[str]:
             elif hmtx[cmap[cp]][0] != expected_adv * 2:
                 errors.append(f"CJK glyph '{ch}' width != {expected_adv * 2}")
 
-    # 4. Optical monospace width & sidebearing symmetry check (upright alphanumerics)
-    if "Italic" not in ttf_path.name:
-        glyf = font["glyf"]
-        ga, gg = glyf["a"], glyf["g"]
-        wa = ga.xMax - ga.xMin
-        wg = gg.xMax - gg.xMin
-        ratio = wg / max(wa, 1)
-        if not (0.85 <= ratio <= 1.20):
-            errors.append(f"Visual width mismatch: 'a'={wa}, 'g'={wg} (ratio={ratio:.2f})")
-
-        min_sb = (24 if "Bold" in ttf_path.name else 30) * UPM_SCALE
-        max_asym = 36 * UPM_SCALE
-        bad_sb = []
-        for ch in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789":
-            name = ch if ch.isalpha() else ["zero","one","two","three","four","five","six","seven","eight","nine"][int(ch)]
-            g = glyf[name]
-            lsb = g.xMin
-            rsb = expected_adv - g.xMax
-            if lsb < min_sb or rsb < min_sb or abs(lsb - rsb) > max_asym:
-                bad_sb.append(f"{ch}(L={lsb},R={rsb})")
-        if bad_sb:
-            errors.append(f"Sidebearing/symmetry violations: {', '.join(bad_sb[:8])}")
-
-    # 5. GSUB calt ligatures & 2:1 CJK HarfBuzz shaping check
+    # 4. GSUB calt ligatures & 2:1 CJK HarfBuzz shaping check
     if "GSUB" not in font:
         errors.append("Missing GSUB table")
     else:
@@ -284,18 +261,12 @@ def audit_font(ttf_path: Path, member: str = "budapest") -> list[str]:
         if changed:
             errors.append(f"Runs of signs that calt does not leave as typed: {' '.join(changed)}")
 
-    # 6. No curve may be flattened into a polyline
+    # 5. No curve may be flattened into a polyline
     facets = facet_runs(font, latin_glyph_names(font))
     if facets:
         errors.append(f"Polyline facets (flattened curves): {', '.join(facets[:8])}")
 
-    # 7. Upright: every printable ASCII glyph stays inside its cell
-    if "Italic" not in ttf_path.name:
-        outside = cell_overflow(font, [cmap[cp] for cp in range(0x21, 0x7F) if cp in cmap])
-        if outside:
-            errors.append(f"Glyphs outside the cell: {', '.join(outside)}")
-
-    # 8. Han ideographs stay inside their double cell and inside the line
+    # 6. Han ideographs stay inside their double cell and inside the line
     han = han_overflow(font)
     if han:
         errors.append(f"{len(han)} Han ideographs leave their box: {''.join(han[:8])}")

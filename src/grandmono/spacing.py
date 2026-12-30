@@ -1,4 +1,4 @@
-"""Where the letters of London and Paris stand in their cells.
+"""Where the letters of London, Paris and Milan stand in their cells.
 
 In a fixed cell a c or a k that is centred by its outermost points looks as if it stood on the
 left, because its right side is open, and the gap after it looks wider than the one before.
@@ -35,17 +35,18 @@ def white(g: GlyphCanvas, s: StyleConfig, height: float) -> tuple[float, float]:
     return left, right
 
 
-def shift(g: GlyphCanvas, s: StyleConfig, height: float) -> float:
-    """How far to the right a letter has to move. It never comes closer to the edge of its cell than the sidebearing rule allows."""
+def shift(g: GlyphCanvas, s: StyleConfig, height: float, room: float | None = None) -> float:
+    """How far to the right a letter has to move. room: how close to the edge of its cell that may bring it (32, in Bold 25)."""
     left, right = white(g, s, height)
     x0, _, x1, _ = g.bounds()
-    room = 32.0 if not s.is_bold else 25.0  # see the rules for sidebearings in AGENTS.md: 30 and 24
+    if room is None:
+        room = 32.0 if not s.is_bold else 25.0
     dx = max(-FAR, min(FAR, (right - left) / 2 * SHARE))
     dx = max(min(dx, s.advance - room - x1), 0.0) if dx > 0 else min(max(dx, room - x0), 0.0)
     return float(round(dx)) if abs(dx) >= NEAR else 0.0
 
 
-def settle(glyphs: dict[str, GlyphCanvas], s: StyleConfig) -> None:
+def settle(glyphs: dict[str, GlyphCanvas], s: StyleConfig, room: float | None = None) -> None:
     """Move every letter to where the white on its two sides looks alike, and what carries a mark or a bar along with it.
 
     Capitals and figures of the italic lean out of their cells already, so they stay where they are.
@@ -54,7 +55,7 @@ def settle(glyphs: dict[str, GlyphCanvas], s: StyleConfig) -> None:
     names = [(n, s.x_height) for n in (*LOWER, "g.ss03", "dotlessi")]
     if not s.is_italic:
         names += [(n, s.cap_height) for n in UPPER] + [(n, s.fig_height) for n in FIGURES]
-    moves = {n: shift(glyphs[n], s, float(height)) for n, height in names if n != "i"}
+    moves = {n: shift(glyphs[n], s, float(height), room) for n, height in names if n != "i"}
     moves |= {n: moves[base] for n, base in base_of.items() if base in moves}
     for n, dx in moves.items():
         if dx:

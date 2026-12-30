@@ -1,11 +1,12 @@
 """Shared typographic metrics and style configurations for Grand Mono.
 
-The family has four members, each named after the city its style brings to mind:
+The family has five members, each named after the city its style brings to mind:
 
 - Budapest: cut with a turning round bit, like the engraved plaque on a door.
 - Prague: cut with a chisel, like an inscription in stone.
 - London: Oxford Gothic upright with lancet arches and Tudor Bastarda italic.
 - Paris: 1900 Art Nouveau upright with corset stems and arched canopies, and a copperplate italic.
+- Milan: La Scala silk ribbon upright with wind-blown feather stems and S-wave bars, and a flowing italic.
 
 Cell (600 / 1000 em), line height, box-drawing weights, underline and weight
 classes are the same in all of them, so any one can replace another without
@@ -210,10 +211,30 @@ PARIS_STYLES: dict[str, StyleConfig] = _styles(
     advance=600, cap_height=731, x_height=500, asc_height=846, fig_height=731, desc_depth=-231, overshoot=12,
 )
 
+# ---------------------------------------------------------------------------
+# Grand Mono Milan: Milan Fashion Week / La Scala Silk Ribbon. The lightest,
+# most ethereal stem in the family (86:34), with wind-blown feather stems,
+# sinuous S-wave silk-ribbon horizontals, descending swan f, willow-petal
+# dots, and a -17 deg Cancellaresca Fluida flowing italic.
+# ---------------------------------------------------------------------------
+
+MILAN_STYLES: dict[str, StyleConfig] = _styles(
+    "milan",
+    {
+        "Regular": (86.0, 34.0, 32.0, 48.0),
+        "Bold": (118.0, 42.0, 38.0, 40.0),
+        "Italic": (80.0, 32.0, 30.0, 48.0),
+        "BoldItalic": (110.0, 40.0, 36.0, 40.0),
+    },
+    slant=-17.0,
+    advance=600, cap_height=725, x_height=494, asc_height=840, fig_height=725, desc_depth=-231, overshoot=6,
+)
+
 # Family members by name. Scripts take `--member` and look their styles up here.
 MEMBERS: dict[str, dict[str, StyleConfig]] = {
     "budapest": BUDAPEST_STYLES,
     "prague": PRAGUE_STYLES,
     "london": LONDON_STYLES,
     "paris": PARIS_STYLES,
+    "milan": MILAN_STYLES,
 }
