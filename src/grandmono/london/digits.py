@@ -8,6 +8,7 @@ from grandmono.drawing import GlyphCanvas
 from grandmono.edges import level_width
 from grandmono.london.kit import Lancet
 from grandmono.metrics import StyleConfig
+from grandmono.nodes import Bar
 
 
 def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
@@ -64,22 +65,25 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # 2 : pointed gothic arch + crisp diagonal + broad diamond-tipped base
     g = p.canvas()
+    neck = C * 0.56
     g.polygon([
-        (L + 12, C - 116), (c, top), (R - 8, C - 124), (R - 8, C * 0.56),
-        (L + v * 1.15, b * 0.4), (L, b * 0.4), (L, b),
-        (R - 8 - p.r, C * 0.56), (R - 8 - p.r, C - 124 - yh * 0.3),
+        (L + 12, C - 116), (c, top), (R - 8, C - 124), (R - 8, neck),
+        (L + v * 1.15 + (R - 8 - L - v * 1.15) * b * 0.6 / (neck - b * 0.4), b),
+        *reversed(p.beak(R, 0.0, 1, 1, (18.0, b, 28.0, 48.0))), (L, 0.0), (L, b),
+        (R - 8 - p.r, neck), (R - 8 - p.r, C - 124 - yh * 0.3),
         (c, top - yh), (L + 12 + yh * 0.55, C - 116 - yh * 0.8),
     ])
-    g.rect(L, 0.0, R, b)
-    p.diamond(g, R - 18, b * 1.0, 28, 48)
     G["two"] = g
 
     # 3 : flat-topped gothic 3 with angular neck & pointed lancet lower bowl (1 unified upper+lower overlap)
     g = p.canvas()
     waist = C * 0.54
-    g.rect(L + 14, C - b, R - 10, C)
     wd = level_width((R - 14, C - b), (c - 32, waist), p.tl * 0.96)
-    g.polygon(p.slope((R - 14 - wd * 0.42, C - b * 0.4), (c - 22, waist - b * 0.3), wd))
+    d = Bar.from_ends((R - 10 - wd / 2, C - b / 2), (c - 22, waist - b * 0.3), wd)
+    low3 = waist - b / 2
+    g.polygon([
+        (L + 14, C), (R - 10, C), (R - 10, C - b / 2), (d.right(low3), low3), (d.left(low3), low3), (d.left(C - b), C - b), (L + 14, C - b),
+    ])
     g.polygon([
         (c - 52, waist + b * 0.5), (c + 24, waist + b * 0.5), (R, waist - 86),
         (R, 114), (c, low), (L + 12, 96), (L + 12 + yh * 0.55, 96 + yh * 0.78),
@@ -94,7 +98,7 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.pillar(g, fx, fx + v, 0.0, C, head_spur="flat", foot_spur="both")
     left, apex = L, fx + v * 0.62
     w = level_width((left, fy), (apex, C), p.tr * 1.02)
-    g.polygon([(left, fy + b), (apex - w * 0.6, C), (apex + w * 0.4, C), (left + w, fy + b * 0.4), (left, fy + b * 0.4)])
+    g.polygon([(left, fy + b), (fx, C), (apex + w * 0.4, C), (left + w, fy + b * 0.4), (left, fy + b * 0.4)])
     g.rect(left, fy, R + 2, fy + b)
     G["four"] = g
 
@@ -127,10 +131,12 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # 7 : diamond-spurred gothic top bar + bold diagonal leg
     g = p.canvas()
-    g.rect(L, C - b, R, C)
-    p.diamond(g, L + 22, C - 54, 30, 54)
     wd = level_width((R - 30, C - b), (c - 34, 0), p.tl * 1.02)
-    g.polygon(p.slope((R - wd * 0.48, C - b * 0.3), (c - 34, 0.0), wd))
+    d = Bar.from_ends((R - wd / 2, C - b / 2), (c - 34, 0.0), wd)
+    g.polygon([
+        (R, C), (R, C - b / 2), (d.right(0.0), 0.0), (d.left(0.0), 0.0), (d.left(C - b), C - b),
+        *reversed(p.beak(L, C, -1, -1, (22.0, 54.0, 30.0, 54.0))),
+    ])
     G["seven"] = g
 
     # 8 : twin stacked Westminster lancet rings

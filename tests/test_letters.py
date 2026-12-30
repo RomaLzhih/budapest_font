@@ -10,6 +10,7 @@ from grandmono.builder import assemble_glyphs
 from grandmono.clipping import level_crossings
 from grandmono.drawing import GlyphCanvas
 from grandmono.metrics import MEMBERS
+from grandmono.weld import weld
 from helpers import STYLE_KEYS, contours, level_strokes, light_lines, sb, white_areas, width
 from qa import cell_overflow, facet_runs
 
@@ -194,5 +195,5 @@ def test_marks_follow_their_letter(member, key):
     for name, base in (("Aogonek", "A"), ("aogonek", "a"), ("Eogonek", "E"), ("eogonek", "e")):
         letter, ogonek = split(name, base)
         a, b = level_crossings(ogonek, 16.0)[:2]
-        ink = [level_crossings(_part([contour]), 16.0) for contour in letter.contours]  # outline by outline: they overlap
-        assert any(p - 5 <= a and b <= q + 5 for xs in ink for p, q in zip(xs[::2], xs[1::2])), name
+        ink = level_crossings(_part(weld(letter.contours)), 16.0)  # welded: the strokes of a letter overlap
+        assert any(p - 5 <= a and b <= q + 5 for p, q in zip(ink[::2], ink[1::2])), name

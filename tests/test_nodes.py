@@ -7,7 +7,7 @@ import math
 import pytest
 
 from grandmono.drawing import GlyphCanvas, _contour_signed_area
-from grandmono.nodes import Bar, arc, backwards, ball, beside, commands, contour, cubic_at, curve, flipped, meet, mirrored, moved, oval, part, ribbon, turned
+from grandmono.nodes import Bar, arc, backwards, ball, beside, commands, contour, cubic_at, curve, flipped, joined, meet, mirrored, moved, oval, part, ribbon, turned
 
 LEAF = [(0, 0), (0, 100, 90, 1.2), (60, 170, (20, -70), (0.5, 0.7)), (100, 0, -90), (50, -20, 180)]
 
@@ -70,6 +70,23 @@ def test_the_last_part_of_a_curve_lies_on_it():
     assert rest == [pytest.approx(cubic_at(p, c, 0.4 + 0.6 * i / 20), abs=0.01) for i in range(21)]
 
 
+def test_two_edges_are_joined_where_they_meet():
+    """The new edge runs along the first one up to the crossing and along the second one from there on."""
+    one, two = [(0, 0, 90), (0, 60, 90, 1.1), (200, 200, 0)], [(20, 240, -20), (160, 100, -80), (160, 0, -90)]
+    new = joined(one, two)
+    path, first, second = _walk(new, 60), _walk(one, 400), _walk(two, 400)
+    assert path[0] == (0, 0) and path[-1] == (160, 0)
+    near = [(min(math.dist(p, q) for q in first), min(math.dist(p, q) for q in second)) for p in path]
+    assert all(min(d) < 0.8 for d in near)
+    turn = next(i for i, d in enumerate(near) if d[0] > 0.8)  # from here on it follows the second edge only
+    assert all(d[1] < 0.8 for d in near[turn:])
+
+
+def test_edges_that_do_not_meet_are_an_error():
+    with pytest.raises(ValueError):
+        joined([(0, 0, 90), (0, 100, 90)], [(50, 0, 90), (50, 100, 90)])
+
+
 # ---- strokes
 
 
@@ -87,6 +104,8 @@ def test_bars_and_where_they_meet():
     a, b = Bar.between((100, 0), (300, 700), 60), Bar.between((500, 0), (300, 700), 90)
     for bar, t in ((a, 60), (b, 90)):
         assert (bar.right(350) - bar.left(350)) * math.sin(math.radians(bar.up)) == pytest.approx(t)
+    level = Bar.from_ends((100, 0), (300, 700), 60)  # here 60 is measured level
+    assert level.right(0) - level.left(0) == pytest.approx(60) and (level.left(700) + level.right(700)) / 2 == pytest.approx(300)
     x, y = meet(a, "right", b, "left")
     assert a.right(y) == pytest.approx(x) and b.left(y) == pytest.approx(x)
 

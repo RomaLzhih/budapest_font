@@ -12,6 +12,7 @@ import math
 from dataclasses import replace
 
 from grandmono.drawing import GlyphCanvas
+from grandmono.edges import add, polar
 from grandmono.glyphs.cursive import slanted
 from grandmono.metrics import StyleConfig
 from grandmono.nodes import Bar, arc, backwards, contour, turned
@@ -390,6 +391,7 @@ def _curls(p: Copperplate) -> dict[str, GlyphCanvas]:
     c, m = (st.xl + mid.xr) / 2, xh / 2
     over, back = turned(over, c, m), turned(back, c, m)
     d, first, last = 26.0, over[0], back[-1]
+    last = (*add(last[:2], polar(last[2][0], 1.5)), last[2])  # a little way into the stem, which begins to turn there
     contour(g, [
         (mid.xl + d, first[1] + d * 2.4), (first[0], first[1], (None, first[2][1]), first[3]), *over[1:], *p.entry(st, xh, pick(50.0, 46.0), pick(80.0, 76.0)), *back[:-1],
         (last[0], last[1], (last[2][0], None)), (mid.xl + d, last[1] + d * 2.0),

@@ -104,6 +104,8 @@ Open [specimen/prague.html](specimen/prague.html) in a browser for the full spec
 - A two-story lancet `g` with a diamond ear (`ss03` switches to single-story).
 - The italic is a Tudor Bastarda gothic cursive at 12°: curved pointed-almond bowls, taut thin rising broken arches, swept spire ascenders without loops, a descending dagger `f`, a scythe `g`, and gothic inward beaks on `v w`.
 
+**Tuned for sharp screens.** At 13 pt on a 2x screen the letter heights are whole pixels, every letter is one clean outline, and the diamonds of the punctuation are large enough to stay visible.
+
 ## Grand Mono Paris
 
 **1900 Paris Belle Époque & Copperplate.** 法式贵妇: Art Nouveau elegance (`116 / 44` in Regular) — corset-waisted stems, Paris Métro arched canopies, high-waisted blossom ovals and pearls — paired with a double-loop copperplate italic.
@@ -120,7 +122,7 @@ Open [specimen/prague.html](specimen/prague.html) in a browser for the full spec
 - The italic is copperplate at 15°: hairlines on the way up, heavy strokes on the way down, loops on `b h k l` above the line and on `g j y z` below it.
 - Operators and ligature arrows are drawn heavier than the crossbars, so code stays legible on dark themes.
 
-**Made for Retina and 4K.** At 13 pt on a 2x screen the letter heights are whole pixels and the high-contrast curves stay crisp. At 100% scaling take **Grand Mono Budapest**.
+**Made for Retina and 4K.** At 13 pt on a 2x screen the letter heights are whole pixels, and every letter is one clean outline, so the high-contrast curves stay crisp. At 100% scaling take **Grand Mono Budapest**.
 
 London and Paris take their Chinese from the same fonts as Prague, Song with the upright and Kaiti with the italic; it leans 5° in London and 7° in Paris.
 

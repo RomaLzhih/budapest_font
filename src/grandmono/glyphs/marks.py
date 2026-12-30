@@ -88,7 +88,7 @@ class Marks:
         wave(g, x, y + H * 0.46, 130.0, 53.0, a * 0.72 + self.thick * 0.30, a * 1.04, self.thick * 0.56, min(self.thin * 0.62, 36.0), 9.0, 70.0)
 
     def ring(self, g, x, y, H) -> None:
-        r, t = min(H / 2 + 2.0, 68.0), self.thin * 0.56
+        r, t = min(H / 2 + 2.0, 68.0), min(self.thin * 0.56, H * 0.375)  # thinner where room is short, or the white closes
         oval(g, x - r, x + r, y - 4.0, y - 4.0 + 2 * r)
         oval(g, x - r + t * 1.10, x + r - t * 1.10, y - 4.0 + t, y - 4.0 + 2 * r - t, hole=True)
 

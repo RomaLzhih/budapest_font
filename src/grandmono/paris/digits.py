@@ -5,8 +5,9 @@ from __future__ import annotations
 import math
 
 from grandmono.drawing import GlyphCanvas
-from grandmono.edges import level_width
+from grandmono.edges import level_width, polar
 from grandmono.metrics import StyleConfig
+from grandmono.nodes import contour
 from grandmono.paris.kit import Atelier
 
 
@@ -46,7 +47,7 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = p.canvas()
     x = c + 12
     p.corset_stem(g, x - hv, x + hv, 0.0, C, bot_l=pick(136, 118), bot_r=pick(136, 118))
-    p.trace(g, [(x - hv - 124, C - 94, 36, h * 1.02), (x + hv * 0.2, C - 6, 46, h * 1.04)], square=1.0)
+    p.trace(g, [(x - hv - 124, C - 94, 36, h * 1.02), (x + hv * 0.2, C - 6, 46, h * 1.04)], square=1.0, clip=((0.0, 1.0, C - 8),))
     g.center_x_in_cell()
     G["one"] = g
 
@@ -54,10 +55,11 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = p.canvas()
     p2_x, p2_y, p2_r = L + 48, C - 122, pr * 0.90
     po, pi = p.pearl_join(p2_x, p2_y, p2_r, 138.0, 48.0)
+    rise = h * 0.40  # the diagonal ends inside the base, whose lower edge is arched
     p.band(
         g,
-        [po, (c, top, 0), (R - 14, C * 0.72, -90), (L + v * 1.15, h * 0.25, 224)],
-        [pi, (c, top - h, 0), (R - 14 - p.r, C * 0.72, -90), (L + 2, h * 0.25, 224)],
+        [po, (c, top, 0), (R - 14, C * 0.72, -90), (L + v * 1.15 + rise * 1.035, h * 0.25 + rise, 224)],
+        [pi, (c, top - h, 0), (R - 14 - p.r, C * 0.72, -90), (L + 2 + rise * 1.035, h * 0.25 + rise, 224)],
         square=1.04,
     )
     p.bead(g, p2_x, p2_y, p2_r)
@@ -93,7 +95,7 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.corset_stem(g, fx, fx + v, 0.0, C, bot_l=pick(84, 72), bot_r=pick(84, 72))
     left, apex = L, fx + v * 0.62
     w = level_width((left, fy), (apex, C), p.tr * 1.12)
-    g.polygon([(left, fy + h), (apex - w * 0.6, C), (apex + w * 0.4, C), (left + w, fy + h * 0.4), (left, fy + h * 0.4)])
+    g.polygon([(left, fy + h * 1.02), (apex - w * 0.6, C), (apex + w * 0.4, C), (left + w, fy + h * 0.4), (left, fy + h * 0.4)])
     p.arched_bar(g, left, R + 2, fy + h * 0.5, arch=18.0, t=h * 1.04)
     G["four"] = g
 
@@ -102,12 +104,14 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     x5, y5 = L + 22, C * 0.62
     p5_x, p5_y, p5_r = L + pick(46.0, 56.0), 110, pr * pick(0.90, 0.84)
     pob, pib = p.pearl_join(p5_x, p5_y, p5_r, 222.0, 132.0)
-    p.arched_bar(g, x5, R - 12, C - h * 0.5 - 10.0, arch=28.0, t=h * 1.04)
-    p.corset_stem(g, x5, x5 + p.tr * 1.18, C * 0.40, C - 10.0)
+    y7 = top - 28.0 - h * 0.52
+    p.arched_bar(g, x5, R - 12, y7, arch=28.0, t=h * 1.04)
+    st = p.corset(x5, x5 + p.tr * 1.18, (C * 0.40 + y7) * 0.52)
+    contour(g, [*st.up(), (st.xl, y7 - h * 0.52, (90, None)), (st.xl, y7), (st.xr, y7), (st.xr, y7 - h * 0.18, (None, -97)), *st.down(), *st.foot(C * 0.40)])
     p.band(
         g,
-        [(x5 + 8, y5 - 22, 24), (c + 16, y5, 0), (R, C * 0.30, -90), (c, low, 180), pob],
-        [(x5 + 6, y5 - 70, 32), (c + 8, y5 - h, 0), (R - p.r, C * 0.30, -90), (c, low + h, 180), pib],
+        [(x5 + 24, y5 - 15, 22), (c + 16, y5, 0), (R, C * 0.30, -90), (c, low, 180), pob],
+        [(x5 + 24, y5 - 60, 28), (c + 8, y5 - h, 0), (R - p.r, C * 0.30, -90), (c, low + h, 180), pib],
         square=1.04,
     )
     p.bead(g, p5_x, p5_y, p5_r)
@@ -121,8 +125,8 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.blossom_ring(g, L, R, low, y6, p.r, h)
     p.band(
         g,
-        [(L, y6 * 0.45, 90), (L, C * 0.72, 90), (c + 16, top, 0), po],
-        [(L + p.r, y6 * 0.45, 90), (L + p.r, C * 0.72, 90), (c + 14, top - h, 0), pi],
+        [(L, low + (y6 - low) * 0.535, 90), (L, C * 0.70, 90), (c + 16, top, 0), po],
+        [(L + p.r, low + (y6 - low) * 0.515, 90), (L + p.r, C * 0.71, 90), (c + 14, top - h, 0), pi],
         square=1.04,
     )
     p.bead(g, p6_x, p6_y, p6_r)
@@ -134,9 +138,17 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # 7 : Paris Métro arched top bar with pearl + curved velvet leg
     g = p.canvas()
-    p.arched_bar(g, L, R - 4, C - h * 0.5 - 10.0, arch=30.0, t=h * 1.06)
-    p.bead(g, L + pick(30.0, 36.0), C - 62, pr * pick(0.70, 0.64))
-    p.trace(g, [(R - pick(52.0, 66.0), C - h * 0.4 - 8.0, -118, v * 0.96), (c + 10, C * 0.44, -108, v * 0.98), (c - 34, 0.0, -98, v * 0.96)], square=1.02)
+    y7, t7 = top - 30.0 - h * 0.53, h * 1.06
+    p.arched_bar(g, L, R - 4, y7, arch=30.0, t=t7, left=(L + pick(30.0, 36.0), C - 70, pr * pick(0.70, 0.64)))
+    # the leg hangs from the right end of the canopy, on the corner, and stands level on the baseline
+    mid = [(R - pick(52.0, 66.0), C - h * 0.4 - 8.0, -118, v * 0.96), (c + 10, C * 0.44, -108, v * 0.98), (c - 34, 0.0, -98, v * 0.96)]
+    one, two = ([(px + k * n[0], py + k * n[1], a) for px, py, a, t in mid for n in (polar(a + 90.0, t / 2),)] for k in (1, -1))
+    lift = math.tan(math.radians(8.0))
+    one[2], two[2] = ((px - py * lift, 0.0, a) for px, py, a in (one[2], two[2]))
+    one[0], two[0] = (R - 4, y7 - t7 / 2, one[0][2]), (two[0][0] - 12.0, two[0][1] - 22.6, two[0][2])
+    contour(g, [
+        (R - 4, y7), (*one[0][:2], (None, one[0][2]), 1.02), (*one[1], 1.02), (*one[2][:2], (one[2][2], None)), (*two[2][:2], (None, 82), 1.02), (*two[1][:2], 72, 1.02), (*two[0][:2], (62, None)),
+    ])
     G["seven"] = g
 
     # 8 : twin stacked high-waisted Parisian blossoms

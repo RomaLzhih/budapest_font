@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import math
 
+from grandmono.clipping import SIDE
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import level_width, polar
 from grandmono.metrics import StyleConfig
-from grandmono.nodes import backwards, contour, cubic_at, curve, part
+from grandmono.nodes import Bar, backwards, contour, cubic_at, curve, meet, oval, part
 from grandmono.paris.kit import OVAL, Atelier
 
 
@@ -77,8 +78,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     g = p.canvas()
     p.corset_stem(g, SR - v, SR, 0.0, xh, top_l=fl * 0.58, bot_r=fl)
-    p.nouveau_arch(g, S + v, SR, turned=True)
-    p.corset_stem(g, S, S + v, xh * 0.42, xh, top_l=fl)
+    p.nouveau_arch(g, S + v, SR, bot_r=fl, turned=True)
     G["u"] = g
 
     # b d p q : corset stems + high-waisted blossom bowls
@@ -87,11 +87,11 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         x = S if on_left else SR - v
         p.corset_stem(
             g, x, x + v, y0, y1,
-            top_l=fl if on_left or y1 > xh else fl * 0.48,
+            top_l=fl if on_left or y1 > xh else 0.0,
             bot_l=fl if on_left and y0 < 0 else (fl * 0.48 if on_left else 0.0),
             bot_r=fl if not on_left or y0 < 0 else 0.0,
         )
-        p.nouveau_bowl(g, x + v if on_left else x, OR if on_left else O)
+        p.nouveau_bowl(g, x + v if on_left else x, OR if on_left else O, flag=name == "q")
         G[name] = g
 
     # o : high-waisted Parisian blossom oval
@@ -113,65 +113,58 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.bead(g, pc_x, pc_y, pc_r)
     G["c"] = g
 
-    # e : Parisian Art Nouveau high-waisted e with gracefully arched crossbar
+    # e : Parisian Art Nouveau high-waisted e; the gracefully arched crossbar runs on to the foot of the bowl
     g = p.canvas()
-    cy = xh * 0.53
-    bar_y = xh * 0.55
+    cy, bar_y, t = xh * 0.53, xh * 0.55 - 8, h * 1.02
+    x0, x1, end = O + p.r * 0.35, OR - p.r * 0.35, xh * 0.55 - h * 0.72
     p.band(
         g,
-        [(OR, bar_y - h * 0.72, 90), (OR, cy + 40, 90), (c, yt, 180), (O, cy, -90), (c + 14, yb, 0), (OR - 12, yb + 88, 44)],
-        [(OR - p.r, bar_y - h * 0.72, 90), (OR - p.r, cy + 36, 90), (c, yt - h, 180), (O + p.r, cy, -90), (c + 18, yb + h, 0), (OR - 12 - h * 0.7, yb + 120, 50)],
+        [(OR, bar_y, 90), (OR, cy + 40, 90), (c, yt, 180), (O, cy, -90), (c + 14, yb, 0), (OR - 12, yb + 88, 44)],
+        [(OR - p.r, bar_y, 90), (OR - p.r, cy + 36, 90), (c, yt - h, 180), (O + p.r, cy, -90), (c + 18, yb + h, 0), (OR - 12 - h * 0.7, yb + 120, 50)],
         square=1.04,
     )
-    p.arched_bar(g, O + p.r * 0.35, OR - p.r * 0.35, bar_y - 8, arch=24.0, t=h * 1.02)
+    contour(g, [(x0, bar_y - t / 2, (198, None)), (x0, bar_y + t / 2, (None, 18)), (c, bar_y + t / 2 + 24, 0), (x1, bar_y + t / 2, (-18, None)), (OR, bar_y), (OR, end, (None, 172)), (c, bar_y - t / 2 + 20, 180)])
     G["e"] = g
 
     G["s"] = double_curve(p, O + pick(14, 10), OR - pick(14, 10), yb, yt, R * pick(0.86, 0.84))
 
-    # a : high-waisted double-story a with tangent pearl hood + corset stem & sweeping petal foot
+    # a : high-waisted double-story a with tangent pearl hood; stem and hood are one stroke down to the sweeping petal foot
     g = p.canvas()
-    xr = SR - 6
+    xr, tip = SR - 6, h * 0.98 * 0.88
     pa_x, pa_y, pa_r = O + 56, yt - 88, R * 0.86
     po, pi = p.pearl_join(pa_x, pa_y, pa_r, 138.0, 48.0)
-    p.corset_stem(g, xr - v, xr, 0.0, xh - 80, bot_r=fl)
-    p.band(
-        g,
-        [po, (c - 4, yt, 0), (xr, xh - 114, -90), (xr, 56.0, -90)],
-        [pi, (c - 8, yt - h, 0), (xr - v, xh - 120, -90), (xr - v, 56.0, -90)],
-        square=1.04,
-    )
+    contour(g, [
+        (*po[:2], (None, po[2]), 1.04), (c - 4, yt, 0, 1.04), (xr, xh - 114, -90), (xr, xh * 0.31, -90, 1.04), (xr + fl, tip, (0, None)), (xr + fl, 0.0), (xr - v, 0.0),
+        (xr - v, xh - 120, (None, 90), 1.04), (c - 8, yt - h, 180, 1.04), (*pi[:2], (pi[2] + 180, None)),
+    ])
     p.bead(g, pa_x, pa_y, pa_r)
     p.nouveau_bowl(g, xr - v, O, yb + ov, xh * 0.56)
     G["a"] = g
 
-    # f : tall corset stem + sweeping arch with tangent pearl + Paris Métro arched crossbar
+    # f : tall corset stem that sweeps over into an arch with tangent pearl + Paris Métro arched crossbar
     g = p.canvas()
     x, top_f = c - 36, asc + 6
     pf_x, pf_y, pf_r = x + 206, top_f - 84, R * 0.92
     po, pi = p.pearl_join(pf_x, pf_y, pf_r, 42.0, -48.0)
-    p.corset_stem(g, x - hv, x + hv, 0.0, top_f - 140, bot_l=pick(122, 106), bot_r=pick(136, 118))
-    p.band(
-        g,
-        [(x - hv, top_f - 190, 90), (x + 110, top_f, 0), po],
-        [(x + hv, top_f - 196, 90), (x + 114, top_f - h, 0), pi],
-        square=1.04,
-    )
+    st = p.corset(x - hv, x + hv, (top_f - 140) * 0.52)
+    contour(g, [
+        *st.up(1.0), (x - hv, top_f - 184, 90, 1.04), (x + 110, top_f, 0, 1.04), (*po[:2], (po[2], None)),
+        (*pi[:2], (None, pi[2] + 180), 1.04), (x + 114, top_f - h, 180, 1.04), (x + hv, top_f - 190, -90, 1.0), *st.down(), *st.foot(0.0, pick(122, 106), pick(136, 118)),
+    ])
     p.bead(g, pf_x, pf_y, pf_r)
-    p.arched_bar(g, x - hv - 120, x + hv + 154, xh - h * 0.5, arch=22.0, t=h * 1.02)
+    p.arched_bar(g, x - hv - 120, x + hv + 154, yt - 22.0 - h * 0.51, arch=22.0, t=h * 1.02)
     g.center_x_in_cell()
     G["f"] = g
 
-    # t : corset shaft + sweeping bottom curve + arched crossbar
+    # t : corset shaft that sweeps into the bottom curve + arched crossbar
     g = p.canvas()
     x, top_t = c - 38, xh + 184.0
-    p.corset_stem(g, x - hv, x + hv, 108.0, top_t, waist_frac=0.55)
-    p.band(
-        g,
-        [(x - hv, 160, -90), (x + 92, yb, 0), (x + 214, yb + 76, 46)],
-        [(x + hv, 156, -90), (x + 98, yb + h, 0), (x + 214 - h * 0.7, yb + 104, 48)],
-        square=1.04,
-    )
-    p.arched_bar(g, x - hv - 118, x + hv + 156, xh - h * 0.5, arch=22.0, t=h * 1.02)
+    st = p.corset(x - hv, x + hv, 108.0 + (top_t - 108.0) * 0.55)
+    contour(g, [
+        *st.up(1.0), *st.head(top_t), *st.down(1.0), (x + hv, 156, -90, 1.04), (x + 98, yb + h, 0, 1.04), (x + 214 - h * 0.7, yb + 104, (48, None)),
+        (x + 214, yb + 76, (None, 226), 1.04), (x + 92, yb, 180, 1.04), (x - hv, 160, 90, 1.0),
+    ])
+    p.arched_bar(g, x - hv - 118, x + hv + 156, yt - 22.0 - h * 0.51, arch=22.0, t=h * 1.02)
     g.center_x_in_cell()
     G["t"] = g
 
@@ -187,20 +180,17 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.corset_stem(g, c - hv, c + hv, 0.0, asc, top_l=pick(138, 120), bot_l=pick(150, 132), bot_r=pick(150, 132))
     G["l"] = g
 
-    # j : corset shaft + sweeping teardrop pearl hook (width >= 380, round tittle dot!)
+    # j : corset shaft that sweeps into a teardrop pearl hook (width >= 380, round tittle dot!)
     g = p.canvas()
     x = c + 84
-    p.corset_stem(g, x - hv, x + hv, desc + 110, xh, top_l=pick(144, 126))
-    p.band(
-        g,
-        [(x + hv, desc + 160, -90), (x - 102, desc, 180), (x - 262, desc + 76, 128)],
-        [(x - hv, desc + 164, -90), (x - 98, desc + h, 180), (x - 262 + h * 0.7, desc + 98, 128)],
-        square=1.04,
-    )
+    st = p.corset(x - hv, x + hv, desc + 110 + (xh - desc - 110) * 0.52)
+    contour(g, [
+        *st.up(), *st.head(xh, pick(144, 126)), *st.down(1.0), (x + hv, desc + 160, -90, 1.04), (x - 102, desc, 180, 1.04), (x - 262, desc + 76, (128, None)),
+        (x - 262 + h * 0.7, desc + 98, (None, 308), 1.04), (x - 98, desc + h, 0, 1.04), (x - hv, desc + 164, 90, 1.0),
+    ])
     # Slightly teardrop-shaped lower pearl (rx != ry) so only the true circular tittle is j's dot
     px_j, py_j, rx_j, ry_j = x - 248, desc + 84, R * 0.86, R * 0.98
-    from grandmono.nodes import oval as _oval
-    _oval(g, px_j - rx_j, px_j + rx_j, py_j - ry_j, py_j + ry_j)
+    oval(g, px_j - rx_j, px_j + rx_j, py_j - ry_j, py_j + ry_j)
     p.bead(g, x, xh + pick(166, 174), p.dot)
     g.center_x_in_cell()
     G["j"] = g
@@ -221,33 +211,32 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g.center_x_in_cell()
     G["r"] = g
 
-    # g : swan-neck Art Nouveau two-story g with curved pearl earring
+    # g : swan-neck Art Nouveau two-story g with a pearl earring on a short hairline
     g = p.canvas()
     by0, by1 = xh * 0.36, yt
     bl, br = O + 32, OR - 56
-    p.blossom_ring(g, bl, br, by0, by1, v * 0.90, h * 0.92)
-    p.trace(g, [(br - 16, yt - 36, 36, h * 0.90), (OR - 48, yt - 6, -12, h * 0.88)], square=1.0)
-    p.bead(g, OR - pick(38.0, 46.0), yt - 32, R * pick(0.78, 0.74))
     ly0, ly1 = desc - 4, by0 - 44
+    px, py, pr = OR - pick(38.0, 46.0), yt - 32, R * pick(0.78, 0.74)
+    p.blossom_ring(g, bl, br, by0, by1, v * 0.90, h * 0.92)
+    p.trace(g, [(br - pick(92.0, 104.0), yt - pick(64.0, 62.0), 30, h * pick(0.90, 0.78)), (px - 10, py + pick(2.0, 2.0), 8, h * pick(0.88, 0.78))], square=1.0)
+    p.bead(g, px, py, pr)
     p.blossom_ring(g, O + 10, OR - 10, ly0, ly1, v * 0.92, h * 0.90)
-    p.trace(
-        g,
-        [(bl + 36, by0 + 26, -128, h * 0.92), (O + pick(48.0, 58.0), (by0 + ly1) * 0.52, -88, v * 0.82), (O + 104, ly1 - h * 0.4, -14, h * 0.92)],
-        square=1.04,
-    )
+    # the neck: out of the upper bowl, round to the left, and down into the lower one
+    xo, xi, ym = O + pick(0.0, -4.0), O + pick(94.0, 116.0), (by0 + ly1) * 0.52
+    contour(g, [
+        (bl + 88, by0 + 74, (None, 200)), (xo, ym, -90, 1.02), (O + 130, ly1 - 52, (-20, None)), (O + 142, ly1 - 26, (None, 166), 1.0), (xi, ym - 2, 90, 1.0), (bl + 122, by0 + 40, (28, None)),
+    ])
     G["g"] = g
 
-    # g.ss03 : single-story Art Nouveau g (blossom bowl + corset descender sweeping to a pearl!)
+    # g.ss03 : single-story Art Nouveau g (blossom bowl + corset descender that sweeps to a pearl!)
     g = p.canvas()
     xr = SR - 6
-    p.corset_stem(g, xr - v, xr, desc + 114, xh, top_l=fl * 0.55)
-    p.nouveau_bowl(g, xr - v, O, 18.0, xh)
-    p.band(
-        g,
-        [(xr, desc + 162, -90), (c - 12, desc, 180), (O + 46, desc + 76, 128)],
-        [(xr - v, desc + 166, -90), (c - 8, desc + h, 180), (O + 46 + h * 0.7, desc + 98, 128)],
-        square=1.04,
-    )
+    st = p.corset(xr - v, xr, desc + 114 + (xh - desc - 114) * 0.52)
+    contour(g, [
+        *st.up(1.0), *st.head(xh), *st.down(1.0), (xr, desc + 162, -90, 1.04), (c - 12, desc, 180, 1.04), (O + 46, desc + 76, (128, None)),
+        (O + 46 + h * 0.7, desc + 98, (None, 308), 1.04), (c - 8, desc + h, 0, 1.04), (xr - v, desc + 166, 90, 1.0),
+    ])
+    p.nouveau_bowl(g, xr - v, O, 18.0, xh, flag=True)
     p.bead(g, O + 56, desc + 84, R * 0.90)
     G["g.ss03"] = g
 
@@ -256,19 +245,17 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     kx = S
     p.corset_stem(g, kx, kx + v, 0.0, asc, top_l=fl, bot_l=fl, bot_r=fl * 0.68)
     ky = xh * 0.42
-    p.trace(g, [(OR - 48, xh - 24, -138, h * 1.06), (kx + v - 14, ky, -142, h * 1.02)], square=1.0)
+    p.trace(g, [(OR - 48, xh - 24, -138, h * 1.06), (kx + v - 14, ky, -142, h * 1.02)], square=1.0, clip=(SIDE((kx + v - 28, ky + 24), (kx + v + 40, ky + 4)),))
     p.bead(g, OR - 48, xh - 44, R * 0.74)
-    p.trace(
-        g,
-        [(kx + v + 22, ky + 68, -56, v * 0.94), (OR - 104, 72, -46, v * 0.94), (OR - 18, 22, 14, h * 1.04)],
-        square=1.02, cut_end=True,
-    )
+    p.silk_leg(g, (kx + v + 22, ky + 68, -56, v * 0.94), (OR - 104, 72, -46, v * 0.94), OR - 18, h * 1.08, tuck=(pick(0.09, 0.07), 0.045))
     G["k"] = g
 
     # v w x y z
     g = p.canvas()
-    p.zigzag(g, [O + 18, c, OR - 18], [xh, 0.0, xh], [p.tl, p.tr], pick(44, 58))
-    p.arched_bar(g, O - 2, O + v + 36, xh - h * 0.5, arch=12.0, t=h * 0.96)
+    xs = [O + 18, c, OR - 18]
+    p.zigzag(g, xs, [xh, 0.0, xh], [p.tl, p.tr], pick(44, 58))
+    (a, _), (e, _), w = p.legs(xs, [xh, 0.0, xh], [p.tl, p.tr], pick(44, 58))[0]
+    p.arched_bar(g, O - 2, a + w / 2 + (e - a) * h * 0.98 / xh, xh - h * 0.5, arch=12.0, t=h * 0.96)
     p.arched_bar(g, OR - v - 16, OR + 2, xh - h * 0.5, arch=12.0, t=h * 0.96)
     G["v"] = g
 
@@ -279,33 +266,26 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     G["w"] = g
 
     g = p.canvas()
-    xx = O + 22
-    w1 = level_width((xx, xh), (W - xx, 0), p.tl)
-    w2 = level_width((W - xx, xh), (xx, 0), p.tr)
-    g.polygon(p.slope((xx + w1 * 0.45, xh), (W - xx - w1 * 0.45, 0), w1))
-    g.polygon(p.slope((W - xx - w2 * 0.45, xh), (xx + w2 * 0.45, 0), w2))
-    p.arched_bar(g, xx - 16, xx + w1 + 20, xh - h * 0.5, arch=12, t=h * 0.96)
-    p.arched_bar(g, W - xx - w1 - 20, W - xx + 16, h * 0.5, arch=12, t=h * 0.96)
+    p.crossed(g, O + 22, xh)
     G["x"] = g
 
     g = p.canvas()
     yx = O + 20
     w1 = level_width((yx + 24, xh), (c, 0), p.tl)
-    g.polygon(p.slope((yx + w1 * 0.45, xh), (c - 6, 12), w1))
-    p.trace(
-        g,
-        [(W - yx - 16, xh, -112, p.tr), (c - 8, 12, -114, p.tr), (c - 106, desc + h * 0.62, 180, h * 1.0), (O + 52, desc + 76, 134, h * 0.96)],
-        square=1.02,
-    )
-    p.bead(g, O + 60, desc + 84, R * 0.86)
+    thick = Bar.from_ends((yx + w1 * 0.45, xh), (c - 6, 12), w1)
+    thin = Bar.between((c - 8, 12), (W - yx - 16, xh), p.tr)
+    low, x0 = (c - pick(142.0, 138.0), desc), O + 60
+    crotch, vertex = meet(thick, "right", thin, "left"), meet(thick, "left", thin, "left")
+    ball = p.hang("bl", x0, desc + 84, low, (low[0] + 6, desc + h), R * 0.86)
+    y0, y1 = pick(-20.0, -10.0), pick(-70.0, -66.0)
+    contour(g, [
+        (thick.left(xh), xh), (thick.right(xh), xh), crotch, (thin.left(xh), xh), (thin.right(xh), xh), (thin.right(y0), y0, thin.down, (0.50, 0.86)), (*low, 180, OVAL),
+        *ball, (low[0] + 6, desc + h, 0, (0.70, 0.50)), (thin.left(y1), y1, thin.up), vertex,
+    ])
     G["y"] = g
 
     g = p.canvas()
-    zx = O + 18
-    p.arched_bar(g, zx, W - zx, xh - h * 0.5, arch=24.0, t=h * 1.04)
-    p.arched_bar(g, zx, W - zx, h * 0.5, arch=18.0, t=h * 1.04)
-    wd = level_width((W - zx - 34, xh - h), (zx + 34, h), p.tl)
-    g.polygon(p.slope((W - zx - wd * 0.45, xh - h * 0.5), (zx + wd * 0.45, h * 0.5), wd))
+    p.zed(g, O + 18, yt, 24.0, 18.0)
     G["z"] = g
 
     return G

@@ -33,6 +33,13 @@ def comma_nodes(p: Atelier, x: float, y: float, k: float = 1.0) -> list[tuple]:
     ]
 
 
+def drop_nodes(x: float, low: float, top: float, a: float, b: float) -> list[tuple]:
+    """A drop that stands on its thin end: 2b wide at the foot, 2a at the shoulder, where its straight sides turn into the round head."""
+    y = top - a * 1.2
+    side = math.degrees(math.atan2(y - low, b - a))
+    return [(x - b, low), (x - a, y, (None, side), 1.04), (x, top, 0, 1.04), (x + a, y, (-side, None)), (x + b, low)]
+
+
 def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     G = _shared(sturdy(s))
     p = Atelier(s)
@@ -59,7 +66,7 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     g = new("exclam")  # a drop
     a, b = v * pick(0.57, 0.54), h * 0.46
-    contour(g, [(c - b, 190), (c - a, cap - a * 1.2, (92, 90), OVAL), (c, cap + 6, 0, OVAL), (c + a, cap - a * 1.2, (-90, -92)), (c + b, 190)])
+    contour(g, drop_nodes(c, 190.0, cap + 6, a, b))
     dots.append(("exclam", c, y0))
 
     g = new("question")
@@ -74,7 +81,7 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # ---- quotes: drops ----------------------------------------------------
     q, top, low = pick(40.0, 50.0), 808.0, cap - 180.0
-    drop = [(c - h * 0.40, low), (c - q, top - q * 1.2, (92, 90), OVAL), (c, top, 0, OVAL), (c + q, top - q * 1.2, (-90, -92)), (c + h * 0.40, low)]
+    drop = drop_nodes(c, low, top, q, h * 0.40)
     G["quotedbl"], G["quotesingle"] = p.canvas(), p.canvas()
     pair(G["quotedbl"], drop, pick(172.0, 184.0))
     contour(G["quotesingle"], drop)
@@ -182,8 +189,11 @@ def _at(p: Atelier, lean: float) -> GlyphCanvas:
     return g
 
 
-def germandbls(s: StyleConfig) -> GlyphCanvas:
-    """The sharp s: a long s on a flat serif, and two bowls of which the lower one ends in a pearl."""
+def germandbls(s: StyleConfig, lip: float | None = None) -> GlyphCanvas:
+    """The sharp s: a long s on a flat serif, and two bowls of which the lower one ends in a pearl.
+
+    lip: how far the serif reaches to the right. In Paris it has none there: it nearly touched the pearl.
+    """
     p = Atelier(s)
     g, v, h, pick, low = p.canvas(), p.v, p.h, p.pick, -p.ov
     st, top, waist = Bar(p.S - 4, p.S - 4 + v), p.asc + 6, 458.0
@@ -193,7 +203,7 @@ def germandbls(s: StyleConfig) -> GlyphCanvas:
     rp = p.R * pick(0.80, 0.70)
     pearl = p.hang("bl", st.xr + pick(24.0, 16.0) + rp, low + rp + pick(34.0, 34.0), (xm, low), (xm, low + h), rp)
     contour(g, [
-        *p.foot(st, 0, p.e - 4, pick(20.0, 10.0)), (st.xr, top - pick(210.0, 212.0), 90, 1.02), (xc, top - h, 0, OVAL), (xu - ru, yu, -90, OVAL),
+        *p.foot(st, 0, p.e - 4, pick(20.0, 10.0) if lip is None else lip), (st.xr, top - pick(210.0, 212.0), 90, 1.02), (xc, top - h, 0, OVAL), (xu - ru, yu, -90, OVAL),
         (xs + pick(34.0, 24.0), waist + h / 2, 180), (xs, waist + h / 2), (xs, waist - h / 2), (xs + pick(40.0, 28.0), waist - h / 2, 0, OVAL), (xl - rl, yl + 4, -90, OVAL),
         (xm, low + h, 180, OVAL), *backwards(pearl), (xm, low, 0, OVAL), (xl, yl, 90, OVAL),
         (xu - pick(66.0, 66.0), waist + 2, (150, 28), OVAL), (xu, yu, 90, OVAL), (xc, top, 180, 1.03), (st.xl, top - pick(224.0, 220.0), -90),

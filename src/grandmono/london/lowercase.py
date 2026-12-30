@@ -6,6 +6,7 @@ from grandmono.drawing import GlyphCanvas
 from grandmono.edges import level_width
 from grandmono.london.kit import Lancet
 from grandmono.metrics import StyleConfig
+from grandmono.nodes import Bar, meet
 
 
 def gothic_s(p: Lancet, xl: float, xr: float, y0: float, y1: float, v: float, h: float) -> GlyphCanvas:
@@ -60,14 +61,13 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     w, hm = v * pick(0.76, 0.65), h * pick(0.95, 0.88)
     m_spur = pick(0.70, 0.64)
     p.pillar(g, left, left + w, 0.0, xh, head_spur="left", foot_spur="right", spur_scale=m_spur)
-    for x0, x1 in ((left + w, c + w / 2), (c + w / 2, W - left)):
-        p.broken_arch(g, x0, x1, yt, w, hm, roof=96.0, spur_scale=m_spur)
+    for x0, x1, leave in ((left + w, c + w / 2, None), (c + w / 2, W - left, yt - 96.0 * 0.72)):
+        p.broken_arch(g, x0, x1, yt, w, hm, roof=96.0, spur_scale=m_spur, leave=leave)
     G["m"] = g
 
     g = p.canvas()
     p.pillar(g, SR - v, SR, 0.0, xh, head_spur="left", foot_spur="right")
-    p.broken_arch(g, S + v, SR, yt, foot="flat", turned=True)
-    p.pillar(g, S, S + v, 96.0, xh, head_spur="left", foot_spur="flat")
+    p.broken_arch(g, S + v, SR, yt, turned=True)
     G["u"] = g
 
     # b d p q : gothic pillars + pointed lancet bowls
@@ -96,23 +96,19 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     ])
     G["c"] = g
 
-    # e : pointed gothic lancet with slanted rising blackletter crossbar
+    # e : pointed gothic lancet with slanted rising blackletter crossbar, which cuts off the right flank
     g = p.canvas()
-    bar_l, bar_r = xh * 0.36, xh * 0.56
+    x0, x1 = O + p.r * 0.35, OR - p.r * 0.15
+    under = lambda x: xh * 0.36 - p.bar * 0.5 + xh * 0.20 * (x - x0) / (x1 - x0)  # noqa: E731
     g.polygon([
-        (OR, bar_r - p.bar * 0.45), (OR, yt - roof), (c, yt), (O, yt - roof),
+        (OR, under(OR)), (OR, yt - roof), (c, yt), (O, yt - roof),
         (O, yb + roof), (c + 10, yb), (OR - 6, yb + roof * 0.86),
         (OR - 6 - yh * 0.6, yb + roof * 0.86 + yh * 0.7),
         (c + 6, yb + yh), (O + p.r, yb + roof + yh * 0.35),
         (O + p.r, yt - roof - yh * 0.35), (c, yt - yh),
-        (OR - p.r, yt - roof - yh * 0.35), (OR - p.r, bar_r - p.bar * 0.45),
+        (OR - p.r, yt - roof - yh * 0.35), (OR - p.r, under(OR - p.r)),
     ])
-    g.polygon([
-        (O + p.r * 0.35, bar_l - p.bar * 0.5),
-        (OR - p.r * 0.15, bar_r - p.bar * 0.5),
-        (OR - p.r * 0.15, bar_r + p.bar * 0.5),
-        (O + p.r * 0.35, bar_l + p.bar * 0.5),
-    ])
+    g.polygon([(x0, under(x0)), (OR, under(OR)), (OR, under(OR) + p.bar), (x0, under(x0) + p.bar)])
     G["e"] = g
 
     G["s"] = gothic_s(p, O + 10, OR - 10, yb, yt, v * 0.96, h)
@@ -120,10 +116,10 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # a : broken-arch gothic hood cleanly fused with right pillar + pointed lancet lower bowl
     g = p.canvas()
     xr = SR - 4
-    p.pillar(g, xr - v, xr, 0.0, yt - 76, head_spur="flat", foot_spur="right")
+    p.pillar(g, xr - v, xr, 0.0, yt - 112, head_spur="flat", foot_spur="right")
     g.polygon([
         (O + 16, yt - 112), (c - 4, yt), (xr, yt - 76),
-        (xr, yt - 122), (xr - v, yt - 122),
+        (xr, yt - 160), (xr - v, yt - 160),
         (xr - v, yt - 76 - yh * 0.42), (c - 8, yt - yh), (O + 16 + yh * 0.52, yt - 112 - yh * 0.8),
     ])
     p.lancet_bowl(g, xr - v, O, yb + ov, xh * 0.59)
@@ -132,11 +128,11 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # f : pointed gothic arch top + wide gothic foot & angled crossbar (width >= 400)
     g = p.canvas()
     x, top_f = c - 36, asc + 4
-    p.pillar(g, x - hv, x + hv, 0.0, top_f - 90, head_spur="flat", foot_spur="both", spur_scale=1.25)
+    p.pillar(g, x - hv, x + hv, 0.0, top_f - 170, head_spur="flat", foot_spur="both", spur_scale=1.25)
     g.polygon([
-        (x - hv, top_f - 108), (x + 92, top_f), (x + 228, top_f - 76),
+        (x - hv, top_f - 100), (x + 92, top_f), (x + 228, top_f - 76),
         (x + 228 - yh * 0.5, top_f - 76 - yh * 0.85), (x + 92, top_f - yh),
-        (x + hv, top_f - 108 - yh * 0.4), (x - hv, top_f - 140),
+        (x + hv, top_f - 108 - yh * 0.4), (x + hv, top_f - 190), (x - hv, top_f - 190),
     ])
     g.polygon([
         (x - hv - 118, xh - p.bar), (x + hv + 152, xh - p.bar * 0.6),
@@ -148,7 +144,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # t : cathedral spire top + angular gothic foot (single unified shaft+turn, width >= 400)
     g = p.canvas()
     x, top_t = c - 44, xh + 186.0
-    p.pillar(g, x - hv, x + hv, 74.0, top_t, head_spur="left", foot_spur="flat")
+    p.pillar(g, x - hv, x + hv, 110.0, top_t, head_spur="left", foot_spur="flat")
     g.polygon([
         (x - hv, 134), (x + hv, 134), (x + hv, 74), (x + 98, yb + yh),
         (x + 216, yb + 68 + yh * 0.7), (x + 216 + yh * 0.4, yb + 68),
@@ -180,7 +176,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     G["dotlessi"] = g
 
     gi = g.copy()
-    p.diamond(gi, c, xh + pick(162, 170), p.dot * 0.90, p.dot * 1.16)
+    p.diamond(gi, c, xh + pick(162, 170), *p.stud)
     G["i"] = gi
 
     g = p.canvas()
@@ -199,7 +195,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # j : gothic pillar + sweeping angular descender hook + head flag (width >= 385, centered!)
     g = p.canvas()
     x = c + 94
-    p.pillar(g, x - hv, x + hv, desc + 76, xh, head_spur="flat", foot_spur="flat")
+    p.pillar(g, x - hv, x + hv, desc + 110, xh, head_spur="flat", foot_spur="flat")
     g.polygon([
         (x - hv - pick(156.0, 142.0), xh - p.bar - 18), (x - hv, xh), (x + hv, xh),
         (x + hv, xh - p.bar), (x - hv - pick(156.0, 142.0) + p.bar * 0.4, xh - p.bar * 2.0 - 10),
@@ -209,7 +205,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
         (x - 118, desc), (x - 328, desc + 72),
         (x - 328 + yh * 0.45, desc + 72 + yh * 0.8), (x - 118, desc + yh), (x - hv, desc + 76 + yh * 0.35),
     ])
-    p.diamond(g, x, xh + pick(162, 170), p.dot * 0.90, p.dot * 1.16)
+    p.diamond(g, x, xh + pick(162, 170), *p.stud)
     g.center_x_in_cell()
     G["j"] = g
 
@@ -235,16 +231,21 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     by0, by1 = xh * 0.38, yt
     bl, br = O + 24, OR - 46
     p.lancet_ring(g, bl, br, by0, by1, v * 0.90, h * 0.88, roof=80.0)
-    p.diamond(g, OR - 36, yt - 30, 42, 30)
+    ex, ey = OR - 36, yt - 30
+    g.polygon([(ex - 42, ey), (ex, ey + 30), (ex + 42, ey), (ex, ey - 30), (br, by1 - 80.0), (br - 68, ey - 56)])
     ly0, ly1 = desc - 2, by0 - 44
     p.lancet_ring(g, O + 4, OR - 4, ly0, ly1, v * 0.90, h * 0.86, roof=74.0)
-    g.polygon([(bl + 16, by0 + 52), (bl + 16 + v * 0.68, by0 + 52), (O + 72, ly1 - 16), (O + 20, ly1 - 16)])
+    slant = (bl + v * 0.68 - O - 56) / (by0 - ly1 + 68)  # the link runs from the corner of the bowl into that of the loop
+    g.polygon([
+        (bl, by0 + 80), (bl, by0 + 96), (bl + 16, by0 + 96), (bl + 16 + v * 0.68, by0 + 52),
+        (O + 72 - slant * 60, ly1 - 76), (O + 4, ly1 - 90), (O + 4, ly1 - 74),
+    ])
     G["g"] = g
 
     # g.ss03 : single-story Oxford lancet g (pointed lancet bowl + sweeping gothic descender!)
     g = p.canvas()
     xr = SR - 4
-    p.pillar(g, xr - v, xr, desc + 76, xh, head_spur="left", foot_spur="flat")
+    p.pillar(g, xr - v, xr, desc + 110, xh, head_spur="left", foot_spur="flat")
     p.lancet_bowl(g, xr - v, O, 18.0, xh)
     g.polygon([
         (xr - v, desc + 132), (xr, desc + 132), (xr, desc + 76),
@@ -258,10 +259,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     kx = S
     p.pillar(g, kx, kx + v, 0.0, asc, head_spur="left", foot_spur="right")
     ky = xh * 0.42
-    t_pt, m_pt = (OR - pick(76, 86), xh), (kx + v - 16, ky)
-    g.polygon(p.slope(t_pt, m_pt, level_width(t_pt, m_pt, p.tr)))
-    b_start, b_end = (kx + v + 32, ky + 88), (OR - pick(74, 86), 0.0)
-    g.polygon(p.slope(b_start, b_end, level_width(b_start, b_end, p.tl)))
+    p.crotch(g, kx + v, (OR - pick(76, 86), xh), (kx + v - 16, ky), (kx + v + 32, ky + 88), (OR - pick(74, 86), 0.0))
     g.center_x_in_cell()
     G["k"] = g
 
@@ -288,18 +286,16 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     yx = O + 18
     w1 = level_width((yx + 24, xh), (c, 0), p.tl)
     w2 = level_width((W - yx - 24, xh), (c - 74, desc), p.tr)
-    g.polygon(p.slope((yx + w1 * 0.45, xh), (c - 6, 10), w1))
-    g.polygon(p.slope((W - yx - w2 * 0.45, xh), (c - 90, desc), w2))
+    left, right = Bar.from_ends((yx + w1 * 0.45, xh), (c - 6, 10), w1), Bar.from_ends((W - yx - w2 * 0.45, xh), (c - 90, desc), w2)
+    g.polygon([
+        (left.left(xh), xh), (left.right(xh), xh), meet(left, "right", right, "left"), (right.left(xh), xh), (right.right(xh), xh),
+        (right.right(desc), desc), (right.left(desc), desc), meet(left, "left", right, "left"),
+    ])
     G["y"] = g
 
     g = p.canvas()
     zx = O + 18
-    g.rect(zx, xh - p.bar, W - zx, xh)
-    g.rect(zx, 0.0, W - zx, p.bar)
-    p.diamond(g, zx + 26, xh - 46, 30, 50)
-    p.diamond(g, W - zx - 26, 46, 30, 50)
-    wd = level_width((W - zx - 34, xh - p.bar), (zx + 34, p.bar), p.tl)
-    g.polygon(p.slope((W - zx - wd * 0.45, xh - p.bar * 0.5), (zx + wd * 0.45, p.bar * 0.5), wd))
+    p.zed(g, zx, W - zx, xh, (26.0, 46.0, 30.0, 50.0))
     G["z"] = g
 
     return G

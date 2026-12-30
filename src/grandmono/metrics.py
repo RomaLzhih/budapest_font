@@ -188,7 +188,7 @@ LONDON_STYLES: dict[str, StyleConfig] = _styles(
         "BoldItalic": (134.0, 74.0, 62.0, 36.0),
     },
     slant=-12.0,
-    advance=600, cap_height=724, x_height=542, asc_height=804, fig_height=724, desc_depth=-210, overshoot=14,
+    advance=600, cap_height=731, x_height=538, asc_height=808, fig_height=731, desc_depth=-231, overshoot=14,
 )
 
 

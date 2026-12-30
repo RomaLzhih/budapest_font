@@ -178,8 +178,8 @@ class DonorNotFound(FileNotFoundError):
 # description (name ID 10) of the complete font begins.
 SERIF_MEMBERS: dict[str, tuple[float, str]] = {
     "prague": (5.0, "Grand Mono Prague: coding font cut with a chisel, with written chancery italic"),
-    "london": (5.0, "Grand Mono London: coding font tailored like a gentleman's suit, with letterpress italic"),
-    "paris": (7.0, "Grand Mono Paris: coding font dressed like a lady for the evening, with copperplate italic"),
+    "london": (5.0, "Grand Mono London: Oxford Gothic coding font with lancet arches and Tudor Bastarda italic"),
+    "paris": (7.0, "Grand Mono Paris: 1900 Art Nouveau coding font with corset stems, arched canopies and copperplate italic"),
 }
 
 # role -> (environment variable that can point at the file, file names to look for)

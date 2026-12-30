@@ -24,8 +24,10 @@ import math
 from functools import lru_cache
 from typing import Sequence
 
+from grandmono.clipping import _sub_piece
 from grandmono.drawing import GlyphCanvas, Point
 from grandmono.edges import add, cross_lines, lerp, outline, polar, reverse, sub
+from grandmono.weld import crossings
 
 
 def _angle(v: Point) -> float:
@@ -141,6 +143,43 @@ def backwards(nodes) -> list[tuple]:
         k = (k[1], k[0]) if isinstance(k, tuple) else k
         out.append((node[0], node[1], (flip(b), flip(a))) + ((k,) if k is not None else ()))
     return out
+
+
+def _node(p: Point, seg: tuple) -> tuple[float | None, tuple | None]:
+    """Direction and handles with which a line or curve leaves p, as a node says them."""
+    if len(seg) == 2:
+        return None, None
+    a, b, chord = _angle(sub(seg[1], p)), _angle(sub(seg[3], seg[2])), math.dist(p, seg[3])
+    x, t, u = cross_lines(p, polar(a), seg[3], polar(b))
+    if x is not None and t > 0 and u < 0 and abs(_norm(b - a)) < 172.0:
+        return a, (math.dist(p, seg[1]) / t, math.dist(seg[3], seg[2]) / -u)
+    return a, (math.dist(p, seg[1]) / chord, math.dist(seg[3], seg[2]) / chord)
+
+
+def joined(one: Sequence[tuple], two: Sequence[tuple]) -> list[tuple]:
+    """Along the edge `one` until it meets the edge `two`, then along that one: a sharp corner where two strokes part."""
+    runs = []
+    for nodes in (one, two):
+        run = []
+        for p, q in zip(nodes, nodes[1:]):
+            c = curve(p[:2], q[:2], _sides(p)[1], _sides(q)[0], p[3] if len(p) > 3 else None)
+            run.append((tuple(p[:2]), *c[1:]))
+        runs.append(run)
+    for i, a in enumerate(runs[0]):
+        met = [(t, j, u) for j, b in enumerate(runs[1]) for t, u in crossings(a, b)]
+        if met:
+            t, j, u = min(met)
+            break
+    else:
+        raise ValueError(f"the edges from {one[0][:2]} and {two[0][:2]} do not meet")
+    head, tail = _sub_piece(a, 0.0, t), _sub_piece(runs[1][j], u, 1.0)
+    out, back = _node(head[0], head)
+    into = _angle(sub(head[-1], head[-2])) if len(head) == 4 else None
+    on, k = _node(tail[0], tail)
+    start = one[i]
+    first = (*start[:2], (_sides(start)[0], out)) + ((back,) if back else ())
+    corner = (*head[-1], (into, on)) + ((k,) if k else ())
+    return [*one[:i], first, corner, *two[j + 1:]]
 
 
 def arc(cx: float, cy: float, r: float, start: float, end: float, ry: float | None = None, k=None) -> list[tuple]:
@@ -288,6 +327,11 @@ class Bar:
         k = (q[0] - p[0]) / (q[1] - p[1])
         w = t * math.hypot(1.0, k)
         return cls(p[0] - w / 2, p[0] + w / 2, k, p[1])
+
+    @classmethod
+    def from_ends(cls, p, q, w: float) -> "Bar":
+        """A stroke that is w wide, measured level, and whose middle runs from p to q."""
+        return cls(p[0] - w / 2, p[0] + w / 2, (q[0] - p[0]) / (q[1] - p[1]), p[1])
 
 
 def meet(a: Bar, side_a: str, b: Bar, side_b: str) -> tuple[float, float]:

@@ -16,22 +16,18 @@ from grandmono.glyphs.punctuation import build_punctuation as _shared, slant_pun
 from grandmono.london.kit import Lancet
 from grandmono.london.lowercase import gothic_s
 from grandmono.metrics import StyleConfig
-from grandmono.nodes import backwards, contour, mirrored, ribbon, turned
+from grandmono.nodes import Bar, backwards, contour, mirrored, ribbon, turned
 
 
 def _gothic_comma(g: GlyphCanvas, p: Lancet, x: float, y: float, k: float = 1.0) -> None:
     """Crisp diamond head running into a tapered gothic quill tail."""
-    rx = p.pick(56.0, 66.0) * k
+    rx = p.pick(63.0, 73.0) * k
     ry = rx * 1.18
-    p.diamond(g, x, y, rx, ry)
     tip = (x - rx * 1.12, y - ry - p.pick(122.0, 130.0) * k)
-    t = p.h * 0.68 * k
+    t = p.h * 0.80 * k
     g.polygon([
-        (x + rx * 0.96, y),
-        (x + rx * 0.30, y - ry * 0.72),
-        tip,
-        (tip[0] - t * 0.50, tip[1] + t * 0.78),
-        (x - rx * 0.16, y - ry * 0.88),
+        (x, y + ry), (x + rx, y), (x + rx * 0.62, y - ry * 0.72), tip,
+        (tip[0] - t * 0.50, tip[1] + t * 0.78), (x - rx * 0.16, y - ry * 0.84), (x - rx, y),
     ])
 
 
@@ -41,7 +37,7 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     v, h, c, W, om, cap, pick, ov = p.v, p.h, p.c, p.W, s.op_mid, p.cap, p.pick, p.ov
     L, R = s.left, s.right
     lean = 1.06 if s.is_italic else 1.0
-    rx, ry = pick(56.0, 66.0), pick(68.0, 80.0)
+    rx, ry = p.stud
     y0, y1 = ry, pick(446.0, 442.0)
 
     dots: list[tuple[str, float, float]] = []
@@ -160,7 +156,7 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # Outer architectural wrap (clean open gothic ring!)
     g.polygon([
         (pick(470.0, 474.0), lo_a + 36), (c + 12, lo_a), (x0, lo_a + r_at), (x0, hi_a - r_at),
-        (c, hi_a), (x1, hi_a - r_at), (x1, 180), (xa + a_at * 0.5, 118), (xa - a_at * 0.5, 168),
+        (c, hi_a), (x1, hi_a - r_at), (x1, 180), (xa + a_at * 0.5, 118), (xa - a_at * 0.5, 190),
         (xa - a_at * 0.5, 492), (xa + a_at * 0.5, 492), (xa + a_at * 0.5, 224),
         (x1 - a_at, 206), (x1 - a_at, hi_a - r_at - 10), (c, hi_a - t_at),
         (x0 + a_at, hi_a - r_at - 10), (x0 + a_at, lo_a + r_at + 10), (c + 12, lo_a + t_at),
@@ -185,7 +181,7 @@ def germandbls(s: StyleConfig) -> GlyphCanvas:
     top, waist, low = p.asc + 4, 444.0, -ov
     xu, xr = p.W - pick(88.0, 74.0), p.W - pick(46.0, 36.0)
     yh = h * 1.12
-    p.pillar(g, xl, xl + v, 0.0, top - 116, head_spur="flat", foot_spur="both")
+    p.pillar(g, xl, xl + v, 0.0, top - 116, head_spur="flat", foot_spur="left")
     # Arch top hood + upper lancet bowl + lower lancet bowl in one clean gothic silhouette!
     g.polygon([
         (xl, top - 144), (xl, top - 108), (p.c + 8, top), (xu, top - 106), (xu, waist + 74),
@@ -206,8 +202,7 @@ def pi(s: StyleConfig) -> GlyphCanvas:
     g, v, h, pick, xh, bar = p.canvas(), p.v * p.pick(0.90, 0.82), p.h, p.pick, p.xh, p.bar
     x0, x1 = pick(44.0, 34.0), p.W - pick(44.0, 34.0)
     a_x, b_x = pick(148.0, 134.0), pick(352.0, 336.0)
-    g.rect(x0, xh - bar, x1, xh)
-    p.diamond(g, x0 + 22, xh - 46, 28, 48)
+    p.arm(g, x0, x1, xh, -1, left=(22.0, 46.0, 28.0, 48.0))
     p.pillar(g, a_x, a_x + v, 0.0, xh - bar * 0.3, head_spur="flat", foot_spur="left")
     p.pillar(g, b_x, b_x + v, 0.0, xh - bar * 0.3, head_spur="flat", foot_spur="right")
     g.shear(s.italic_angle, pivot_y=xh / 2)
@@ -215,7 +210,7 @@ def pi(s: StyleConfig) -> GlyphCanvas:
 
 
 def london_marks(p: Lancet) -> Marks:
-    return Marks(p, p.v * p.pick(0.86, 0.80), p.h * p.pick(0.98, 0.94), p.pen_dot, p.pick(46.0, 54.0))
+    return Marks(p, p.v * p.pick(0.86, 0.80), p.h * p.pick(0.98, 0.94), p.pen_dot, p.pick(52.0, 60.0))
 
 
 def dress(p: Lancet, glyphs: dict[str, GlyphCanvas], ext: dict[str, GlyphCanvas]) -> None:
@@ -246,7 +241,7 @@ def dress(p: Lancet, glyphs: dict[str, GlyphCanvas], ext: dict[str, GlyphCanvas]
 
     # Ellipsis: three crisp gothic diamonds
     g = p.canvas()
-    rx_e, ry_e = pick(48.0, 56.0), pick(58.0, 68.0)
+    rx_e, ry_e = pick(54.0, 62.0), pick(65.0, 75.0)
     for dx in (-188, 0, 188):
         p.diamond(g, c + dx, ry_e, rx_e, ry_e)
     ext["ellipsis"] = g
@@ -260,17 +255,33 @@ def dress(p: Lancet, glyphs: dict[str, GlyphCanvas], ext: dict[str, GlyphCanvas]
 
 
 def _ampersand(p: Lancet) -> GlyphCanvas:
-    """Faceted Oxford Gothic ampersand: pointed gothic upper loop + bold diagonal + angular lower bowl."""
+    """Faceted Oxford Gothic ampersand: pointed upper loop, bold diagonal, angular lower bowl that rises into the arm."""
     g, v, h, pick, W, cap, ov = p.canvas(), p.v, p.h, p.pick, p.W, p.cap, p.ov
     yh = h * 1.06
     xl, xr = pick(44.0, 34.0), W - pick(54.0, 44.0)
-    # Upper pointed gothic loop (left top)
-    p.lancet_ring(g, pick(116.0, 104.0), pick(408.0, 420.0), cap * 0.48, cap + ov, v * 0.84, h * 0.94, roof=96.0)
-    # Lower pointed gothic bowl (left bottom)
-    p.lancet_ring(g, xl, pick(448.0, 458.0), -ov, cap * 0.56, v * 0.92, h * 0.98, roof=108.0)
-    # Clear right exit notch + strong gothic diagonal crossing down to bottom-right foot
-    g.polygon(p.slope((pick(196.0, 190.0), cap * 0.56), (xr - 34, 0.0), v * 1.02))
-    g.polygon(p.slope((xr - 12, cap * 0.50), (pick(336.0, 338.0), -ov + yh), h * 1.12))
-    p.diamond(g, xr - 14, cap * 0.50, 32, 38)
-    p.diamond(g, xr - 18, 32, 36, 36)
+    ul, ur, u0, roof_u = pick(116.0, 104.0), pick(408.0, 420.0), cap * 0.48, 96.0
+    p.lancet_ring(g, ul, ur, u0, cap + ov, v * 0.84, h * 0.94, roof=roof_u)
+
+    # The left flank of the loop turns into the diagonal, which runs down to the bottom-right foot.
+    foot = (xr - 34, 0.0)
+    w, y1 = v * 1.06, u0 + roof_u
+    d = Bar(ul, ul + w, (foot[0] - w / 2 - ul) / (foot[1] - y1), y1)
+    y = u0 + roof_u * 0.30
+    g.polygon([(ul, y1), (ul + v * 0.60, y1), (d.right(y), y), (d.right(0.0), 0.0), (d.left(0.0), 0.0)])
+
+    # The bowl: a lancet whose right side is the arm; it ends in a diamond cut.
+    low, high, roof, cx = -ov, cap * 0.56, 108.0, (xl + pick(448.0, 458.0)) / 2
+    t, inner = h * 0.98 * 1.15, xl + v * 0.92
+    roof_i = roof - t * 0.44
+    end, start = (xr - 12, cap * 0.50), (pick(350.0, 344.0) if p.s.is_italic else pick(336.0, 338.0), -ov + yh)
+    arm = Bar.from_ends(end, start, h * 1.16)
+    rise, rise_i = roof / (cx - 16 - xl), roof_i / (cx - 10 - inner)
+    low_out = (arm.right(0.0) - (cx + 16)) / (1.0 - arm.slope * rise)  # where the floor of the bowl meets the arm: how far right
+    low_in = (arm.left(low + t) - (cx + 10)) / (1.0 - arm.slope * rise_i)
+    g.polygon([
+        (cx - 16, high), (xl, high - roof), (xl, low + roof), (cx - 16, low), (cx + 16, low),
+        (arm.right(low + low_out * rise), low + low_out * rise), (arm.right(end[1]), end[1]), (end[0] + 4, end[1] + 40), (arm.left(end[1]), end[1]),
+        (arm.left(low + t + low_in * rise_i), low + t + low_in * rise_i), (cx + 10, low + t), (cx - 10, low + t),
+        (inner, low + t + roof_i), (inner, high - t - roof_i), (cx - 16, high - t),
+    ])
     return g

@@ -13,6 +13,7 @@ from grandmono.london.lowercase import build_lowercase
 from grandmono.london.punctuation import build_punctuation, dress, germandbls, pi
 from grandmono.london.uppercase import build_uppercase
 from grandmono.metrics import StyleConfig
+from grandmono.spacing import settle
 
 
 def assemble_london_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, str]]:
@@ -39,6 +40,7 @@ def assemble_london_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict
         glyphs.update(ext_glyphs)
         cmap.update(ext_cmap)
         glyphs.update(build_ligatures(p, glyphs))
+    settle(glyphs, s)
 
     # Box Drawing, Block Elements & Powerline (always upright, bleeding 20u for seamless tiling)
     box_glyphs, box_cmap = build_box_drawing_and_powerline(s, BLEED)

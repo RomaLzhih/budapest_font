@@ -10,7 +10,7 @@ from grandmono.metrics import BUDAPEST_STYLES, MEMBERS
 LOOK = {
     "budapest": (692, 538, 770, -205, -11.0, {"Regular": (92, 84, 70), "Bold": (130, 112, 90), "Italic": (89, 81, 72), "BoldItalic": (126, 108, 90)}),
     "prague": (700, 538, 800, -212, -11.0, {"Regular": (100, 76, 58), "Bold": (138, 90, 76), "Italic": (92, 74, 57), "BoldItalic": (126, 84, 74)}),
-    "london": (724, 542, 804, -210, -12.0, {"Regular": (108, 64, 54), "Bold": (144, 78, 66), "Italic": (98, 60, 50), "BoldItalic": (134, 74, 62)}),
+    "london": (731, 538, 808, -231, -12.0, {"Regular": (108, 64, 54), "Bold": (144, 78, 66), "Italic": (98, 60, 50), "BoldItalic": (134, 74, 62)}),
     "paris": (731, 500, 846, -231, -15.0, {"Regular": (116, 44, 40), "Bold": (152, 52, 46), "Italic": (104, 40, 38), "BoldItalic": (138, 48, 44)}),
 }
 every_member = pytest.mark.parametrize("member", list(LOOK))

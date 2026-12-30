@@ -16,6 +16,7 @@ from grandmono import __version__
 from grandmono.drawing import GlyphCanvas
 from grandmono.features import generate_fea
 from grandmono.metrics import StyleConfig
+from grandmono.weld import weld
 
 # Standard printable ASCII codepoint -> glyph name map
 ASCII_CMAP: dict[int, str] = {
@@ -90,7 +91,24 @@ def assemble_glyphs(s: StyleConfig) -> tuple[dict[str, GlyphCanvas], dict[int, s
 UPM_SCALE = 2
 
 
-def _canvas_to_ttglyph(canvas: GlyphCanvas, scale: float = UPM_SCALE):
+# Members whose letters are put together from strokes that run into each other. Their strokes are
+# welded into one border before they are compiled, so that nothing overlaps (see weld.py).
+WELDED = ("london", "paris")
+
+
+def weld_glyphs(glyphs: dict[str, GlyphCanvas], cmap: dict[int, str]) -> set[str]:
+    """Weld the strokes of every glyph and return the names of those glyphs.
+
+    Box drawing, blocks and Powerline symbols stay as they are: they run over the edge of their cell on purpose.
+    """
+    tiles = {name for cp, name in cmap.items() if 0x2500 <= cp <= 0x259F or cp >= 0xE000}
+    for name, canvas in glyphs.items():
+        if name not in tiles:
+            canvas.contours = weld(canvas.contours)
+    return set(glyphs) - tiles
+
+
+def _canvas_to_ttglyph(canvas: GlyphCanvas, scale: float = UPM_SCALE, overlaps: bool = True):
     """Convert a float-precision cubic GlyphCanvas to a HiDPI-smooth TrueType TTGlyph."""
     tt_pen = TTGlyphPen(None)
     round_pen = RoundingPen(tt_pen)
@@ -98,7 +116,7 @@ def _canvas_to_ttglyph(canvas: GlyphCanvas, scale: float = UPM_SCALE):
     canvas.draw_to_pen(cu2qu_pen, coord_scale=scale)
     glyph = tt_pen.glyph()
     # Mark overlapping simple contours so every rasterizer renders cleanly
-    if glyph.numberOfContours > 1 and hasattr(glyph, "flags") and len(glyph.flags) > 0:
+    if overlaps and glyph.numberOfContours > 1 and hasattr(glyph, "flags") and len(glyph.flags) > 0:
         glyph.flags[0] |= 0x40  # OVERLAP_SIMPLE
     return glyph
 
@@ -135,6 +153,7 @@ _PANOSE: dict[str, tuple[int, int]] = {
 def build_font(s: StyleConfig, out_ttf: Path, out_woff2: Path | None = None) -> dict:
     """Compile one style of Grand Mono into TTF (and optionally WOFF2) at 2000 UPM."""
     glyphs, cmap = assemble_glyphs(s)
+    welded = weld_glyphs(glyphs, cmap) if s.design in WELDED else set()
     sc = UPM_SCALE
 
     # Stable glyph order: .notdef first, space second, then alphabetical
@@ -150,7 +169,7 @@ def build_font(s: StyleConfig, out_ttf: Path, out_woff2: Path | None = None) -> 
     metrics = {}
     for name in glyph_order:
         canvas = glyphs[name]
-        tt_g = _canvas_to_ttglyph(canvas, scale=sc)
+        tt_g = _canvas_to_ttglyph(canvas, scale=sc, overlaps=name not in welded)
         tt_glyphs[name] = tt_g
         b = canvas.bounds()
         lsb = int(round(b[0] * sc)) if b else 0
