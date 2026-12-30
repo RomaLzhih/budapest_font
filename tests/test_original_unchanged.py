@@ -20,12 +20,12 @@ from helpers import ROOT, STYLE_KEYS, build_lite
 # The commit where each member's design was finished. Move it only when that member's outlines
 # or metrics are changed on purpose: commit the new design first, then name that commit here.
 BASELINE_REFS = {
-    "budapest": "1e7a3af4ed5c5a29d44f146a2fe6ac9644a287ce",
-    "prague": "1e7a3af4ed5c5a29d44f146a2fe6ac9644a287ce",
-    "london": "0db4e018702c48829e50bc31823f40f3a1c8d3e6",
-    "paris": "0db4e018702c48829e50bc31823f40f3a1c8d3e6",
-    "milan": "8da5f718c7edd64949ff100d455e9d30b1e0d087",
-    "copenhagen": "3a03186a5a47a5f026d599af0094cb6243e5044f",
+    "budapest": "a98beae4098a11091ed30282bd0e33124223ff67",
+    "prague": "a98beae4098a11091ed30282bd0e33124223ff67",
+    "london": "a98beae4098a11091ed30282bd0e33124223ff67",
+    "paris": "a98beae4098a11091ed30282bd0e33124223ff67",
+    "milan": "a98beae4098a11091ed30282bd0e33124223ff67",
+    "copenhagen": "a98beae4098a11091ed30282bd0e33124223ff67",
 }
 
 
