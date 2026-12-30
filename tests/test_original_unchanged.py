@@ -22,6 +22,8 @@ from helpers import ROOT, STYLE_KEYS, build_lite
 BASELINE_REFS = {
     "budapest": "1e7a3af4ed5c5a29d44f146a2fe6ac9644a287ce",
     "prague": "1e7a3af4ed5c5a29d44f146a2fe6ac9644a287ce",
+    "london": "0db4e018702c48829e50bc31823f40f3a1c8d3e6",
+    "paris": "0db4e018702c48829e50bc31823f40f3a1c8d3e6",
 }
 
 
