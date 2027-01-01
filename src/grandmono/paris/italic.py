@@ -53,6 +53,10 @@ class Copperplate(Atelier):
         self.top, self.low = self.xh + self.ov, -self.ov
         self.dots: dict[str, tuple[float, float, float]] = {}  # pearls stay round: they are set after the slant
 
+    def at(self, a: float, b: float) -> float:
+        """A height between the line and the top of x, as it was drawn for an x-height of 500: Italic, Bold Italic."""
+        return self.pick(a, b) * self.xh / 500.0
+
     def leg(self, p, q, t: float, side: str) -> Bar:
         """As upright, but t is the thickness it has once it leans."""
         k = (q[0] - p[0]) / (q[1] - p[1])
@@ -80,7 +84,7 @@ class Copperplate(Atelier):
         reach, long = self.toe if reach is None else reach, (reach or 0.0) > 110
         rise = pick(96.0, 98.0) if rise is None else rise
         if long:
-            tail = [*train(self, st.xr + reach * 0.08, st.xr + reach * 0.36, st.xr + reach, y0 + rise, y0 + self.low), (st.xr, y0 + pick(124.0, 118.0), 90)]
+            tail = [*train(self, st.xr + reach * 0.10, st.xr + reach * 0.40, st.xr + reach, y0 + rise, y0 + self.low), (st.xr, y0 + pick(136.0, 134.0), 90)]
         else:  # no room for a turn: the hairline leaves the stem in a corner
             tail = train(self, st.xl + w * 0.60 + reach * 0.20, st.xr, st.xr + reach, y0 + rise, y0 + self.low)
             tail[-1] = (*tail[-1][:2], (tail[-1][2], None))
@@ -91,9 +95,9 @@ class Copperplate(Atelier):
     def tall(self, g: GlyphCanvas, st: Bar, wide: float | None = None) -> list[tuple]:
         """The loop of an ascender: from the right edge of its stem up and over to its left edge."""
         pick, h, top = self.pick, self.h, self.asc + self.ov
-        wide = pick(94.0, 84.0) if wide is None else wide
-        y, a, xt = pick(436.0, 440.0), 56.0, st.xr + pick(6.0, 0.0)
-        yr, k = pick(714.0, 714.0), (0.56, 0.56)
+        wide = pick(104.0, 99.0) if wide is None else wide
+        y, a, xt = self.at(436.0, 440.0), 56.0, st.xr + pick(12.0, 8.0)
+        yr, k = pick(722.0, 722.0), (0.56, 0.56)
         first, last = self.hair((st.xr, y), (st.xr + wide, yr), a, 90, k, 1, stop=st.xr)
         contour(g, [(*first[:2], (-90, first[2]), first[3]), (*last[:2], 90, OVAL), (xt + pick(16.0, 14.0), top - h, 180, OVAL), (st.xr, pick(680.0, 692.0), -90)], True)
         return [(st.xr, y, (90, a), k), (st.xr + wide, yr, 90, OVAL), (xt, top, 180, OVAL), (st.xl, pick(640.0, 636.0), -90)]
@@ -104,8 +108,8 @@ class Copperplate(Atelier):
         The hairline crosses the stem and runs out to the right.
         """
         pick, h, low = self.pick, self.h, self.desc - 4
-        wide = pick(148.0, 138.0) if wide is None else wide
-        w, xb, yl, a, y = st.xr - st.xl, st.xl - pick(18.0, 14.0), pick(-162.0, -160.0), 29.0, pick(-22.0, -20.0)
+        wide = pick(156.0, 148.0) if wide is None else wide
+        w, xb, yl, a, y = st.xr - st.xl, st.xl - pick(22.0, 20.0), low + h + pick(32.0, 30.0), 29.0, pick(-18.0, -14.0)
         neck, rise, k = self.up(a), math.tan(math.radians(a)), (0.52, 0.60)
         first, last = self.hair((st.xl - wide, yl), (st.xl, y), 90, a, k, -1, end=st.xl)
         contour(g, [(*last[:2], (last[2], -90)), (st.xl, pick(-108.0, -112.0), -90, OVAL), (xb - pick(18.0, 14.0), low + h, 180, OVAL), (*first[:2], 90, first[3])], True)
@@ -137,7 +141,7 @@ class Copperplate(Atelier):
 
         Its inner edge up to b, and its outer edge back.
         """
-        top, r = self.top, self.pick(172.0, 168.0) if turn is None else turn
+        top, r = self.top, self.at(172.0, 168.0) if turn is None else turn
         x = xs + (b.xl - xs) * peak
         a = slant(x - xs, top - y, 0.46)
         first, last = self.hair((xs, y), (x, top), a, 0.0, SWING, -1, stop=xs)
@@ -166,7 +170,7 @@ def _arches(p: Copperplate) -> dict[str, GlyphCanvas]:
     v, pick, xh = p.v, p.pick, p.xh
     G: dict[str, GlyphCanvas] = {}
     left, right = Bar(p.L, p.L + v), Bar(p.N - v, p.N)
-    arch = dict(y=pick(300.0, 340.0), peak=pick(0.66, 0.68))
+    arch = dict(y=p.at(300.0, 340.0), peak=pick(0.66, 0.68))
     reach = pick(66.0, 56.0)
 
     g = p.canvas()
@@ -186,7 +190,7 @@ def _arches(p: Copperplate) -> dict[str, GlyphCanvas]:
     x0, x1 = pick(74.0, 64.0), pick(530.0, 538.0)
     a, b, m = Bar(x0, x0 + w), Bar(x1 - w, x1), (x0 + x1) / 2
     mid = Bar(m - w / 2, m + w / 2)
-    kw = dict(y=pick(350.0, 366.0), peak=pick(0.65, 0.70), turn=pick(138.0, 130.0))
+    kw = dict(y=p.at(350.0, 366.0), peak=pick(0.65, 0.70), turn=p.at(138.0, 130.0))
     over, back = p.branch(a.xr, mid, **kw)
     contour(g, [(a.xl, 0), (a.xr, 0), *over, (mid.xl, 0), (mid.xr, 0), *back, *p.entry(a, xh, pick(50.0, 46.0), pick(80.0, 76.0))])
     over, back = p.branch(mid.xr, b, **kw)
@@ -211,10 +215,10 @@ def _arches(p: Copperplate) -> dict[str, GlyphCanvas]:
     G["mu"] = g
 
     g, st = p.canvas(), Bar(pick(142.0, 124.0), pick(142.0, 124.0) + v)
-    xc, y = st.xr + pick(166.0, 158.0), pick(306.0, 330.0)
+    xc, y = st.xr + pick(166.0, 158.0), p.at(306.0, 330.0)
     a = slant(xc - st.xr, p.top - y, 0.52)
     first, last = p.hair((st.xr, y), (xc, p.top), a, 0.0, SWING, -1, stop=st.xr)
-    hook = p.hang("tr", pick(522.0, 534.0) - p.R, p.top - p.R - pick(30.0, 26.0), (xc, p.top), last[:2])
+    hook = p.hang("tr", pick(522.0, 534.0) - p.R, p.top - p.R - pick(36.0, 38.0), (xc, p.top), last[:2])
     contour(g, [
         (st.xl, 0), (st.xr, 0), (st.xr, first[1], (90, a), first[3]), (*last[:2], 0, OVAL), *backwards(hook),
         (xc, p.top, 180, SWING[::-1]), (st.xr, y, (180 + a, 90)), *p.entry(st, xh, pick(84.0, 66.0)),
@@ -228,7 +232,7 @@ def _bowls(p: Copperplate) -> dict[str, GlyphCanvas]:
     v, h, pick, xh, desc = p.v, p.h, p.pick, p.xh, p.desc
     G: dict[str, GlyphCanvas] = {}
     top, low, r = p.top, p.low, p.r
-    joint, k = pick(144.0, 134.0), SWING[::-1]
+    joint, k = p.at(144.0, 134.0), SWING[::-1]
 
     def bowl(st: Bar, xl: float) -> tuple[list, list]:
         """The round of a on the left of the stem st: its outer edge, from the top down, and the counter."""
@@ -303,7 +307,7 @@ def _rounds(p: Copperplate) -> dict[str, GlyphCanvas]:
     g = p.canvas()  # ð: the right side of the oval runs on upwards and thins to a hairline
     p.ring(g, O, OR, low, xh - 6)
     p.trace(g, [(c - 128, p.asc - 42, -20, h), (c + 62, p.asc - 164, -46, h * pick(1.66, 1.78)), (OR - r / 2, (xh - 6 + low) / 2, -90, r)], square=OVAL)
-    slanting_bar(g, c + 18, p.asc - pick(148, 152), 118.0, h * pick(1.34, 1.24))
+    slanting_bar(g, c + 18, p.asc - pick(148, 152), 118.0, h * pick(1.06, 1.02))
     G["eth"] = g
 
     tip, rise = OR - pick(6.0, 4.0), pick(150.0, 152.0)
@@ -314,9 +318,9 @@ def _rounds(p: Copperplate) -> dict[str, GlyphCanvas]:
     G["c"] = g
 
     g = p.canvas()
-    y, xr, rr = pick(196.0, 192.0), OR - pick(20.0, 16.0), r * pick(0.84, 0.78)
-    contour(g, [(O + r - 3, y, (None, 4), (0.66, 0.52)), (xr, pick(376.0, 374.0), 90, OVAL), (c + 4, top, 180, OVAL), (O, m - 6, -90, OVAL), *tail, (O + r - 3, y, (90, None))])
-    contour(g, [(O + r, y + h, (None, 90)), (O + r, m + 34, 90, OVAL), (c + 8, top - h, 0, OVAL), (xr - rr, pick(388.0, 386.0), -90, (0.56, 0.62)), (O + r, y + h, (184, None))], True)
+    y, xr, rr = p.at(196.0, 192.0), OR - pick(20.0, 16.0), r * pick(0.84, 0.78)
+    contour(g, [(O + r - 3, y, (None, 4), (0.66, 0.52)), (xr, p.at(376.0, 374.0), 90, OVAL), (c + 4, top, 180, OVAL), (O, m - 6, -90, OVAL), *tail, (O + r - 3, y, (90, None))])
+    contour(g, [(O + r, y + h, (None, 90)), (O + r, m + 34, 90, OVAL), (c + 8, top - h, 0, OVAL), (xr - rr, p.at(388.0, 386.0), -90, (0.56, 0.62)), (O + r, y + h, (184, None))], True)
     G["e"] = g
 
     G["s"] = double_curve(p, O + pick(16, 14), OR - pick(20, 16), low, top, p.R * pick(0.94, 0.90), p.r * pick(0.94, 0.90))
@@ -330,23 +334,23 @@ def _stems(p: Copperplate) -> dict[str, GlyphCanvas]:
 
     for name in ("i", "dotlessi"):
         g, st = p.canvas(), Bar(pick(234.0, 216.0), pick(234.0, 216.0) + v)
-        contour(g, [*p.end(st, pick(150.0, 134.0), pick(128.0, 128.0)), *p.entry(st, xh, pick(120.0, 104.0), pick(112.0, 106.0))])
+        contour(g, [*p.end(st, pick(152.0, 138.0), pick(136.0, 138.0)), *p.entry(st, xh, pick(120.0, 104.0), pick(112.0, 106.0))])
         if name == "i":
-            p.dots[name] = (st.xl + v / 2 - 4, pick(670.0, 678.0), pick(60.0, 70.0))
+            p.dots[name] = (st.xl + v / 2 - 4, p.tittle, pick(60.0, 70.0))
         G[name] = g
 
     g, st = p.canvas(), Bar(pick(212.0, 194.0), pick(212.0, 194.0) + v)
-    contour(g, [*p.end(st, pick(160.0, 144.0), pick(132.0, 132.0)), *p.tall(g, st, pick(104.0, 94.0))])
+    contour(g, [*p.end(st, pick(162.0, 148.0), pick(140.0, 142.0)), *p.tall(g, st, pick(114.0, 108.0))])
     G["l"] = g
 
     g, st = p.canvas(), Bar(pick(210.0, 188.0), pick(210.0, 188.0) + v)
-    head, x0, x1 = xh + pick(168.0, 164.0), st.xl - pick(112.0, 94.0), st.xr + pick(138.0, 122.0)
-    contour(g, [*p.end(st, pick(152.0, 138.0), pick(128.0, 128.0)), (st.xr, xh - h), (x1, xh - h), (x1, xh), (st.xr, xh), (st.xr, head), (st.xl, head - pick(26.0, 32.0)), (st.xl, xh), (x0, xh), (x0, xh - h), (st.xl, xh - h)])
+    head, x0, x1 = 692.0, st.xl - pick(112.0, 94.0), st.xr + pick(138.0, 122.0)
+    contour(g, [*p.end(st, pick(154.0, 142.0), pick(136.0, 138.0)), (st.xr, xh - h), (x1, xh - h), (x1, xh), (st.xr, xh), (st.xr, head), (st.xl, head - pick(26.0, 32.0)), (st.xl, xh), (x0, xh), (x0, xh - h), (st.xl, xh - h)])
     G["t"] = g
 
     g, st = p.canvas(), Bar(pick(312.0, 300.0), pick(312.0, 300.0) + v)
-    contour(g, [*p.entry(st, xh, pick(120.0, 104.0), pick(112.0, 106.0)), *backwards(p.deep(g, st, pick(142.0, 132.0), pick(108.0, 96.0)))])
-    p.dots["j"] = (st.xl + v / 2 - 4, pick(670.0, 678.0), pick(60.0, 70.0))
+    contour(g, [*p.entry(st, xh, pick(120.0, 104.0), pick(112.0, 106.0)), *backwards(p.deep(g, st, pick(150.0, 142.0), pick(108.0, 96.0)))])
+    p.dots["j"] = (st.xl + v / 2 - 4, p.tittle, pick(60.0, 70.0))
     G["j"] = g
 
     # f: a pearl at both ends
@@ -365,13 +369,13 @@ def _stems(p: Copperplate) -> dict[str, GlyphCanvas]:
     # k: a loop, a small bowl, and a leg that runs out like every stem
     g, st = p.canvas(), Bar(p.L - 4, p.L - 4 + v)
     contour(g, [(st.xl, 0), (st.xr, 0), *p.tall(g, st)])
-    xr, xc, ys = pick(480.0, 494.0), pick(350.0, 352.0), pick(234.0, 238.0)
-    rr, y = v * pick(0.86, 0.72), ys + pick(110.0, 130.0)
+    xr, xc, ys = pick(480.0, 494.0), pick(350.0, 352.0), p.at(234.0, 238.0)
+    rr, y = v * pick(0.86, 0.72), ys + p.at(110.0, 130.0)
     a = slant(xc - st.xr, p.top - y, 0.52)
     first, last = p.hair((st.xr, y), (xc, p.top), a, 0.0, SWING, -1, stop=st.xr)
     contour(g, [
-        (st.xr - 30, first[1] - 66), (st.xr, first[1], (None, a), first[3]), (*last[:2], 0, OVAL), (xr - rr, pick(384.0, 384.0), -90, OVAL), (pick(262.0, 266.0), ys + h, 184), (st.xr - 30, ys + h - 2, (184, None)),
-        (st.xr - 30, ys - 2), (pick(262.0, 266.0), ys, (None, 4), (0.4, 0.4)), (pick(330.0, 330.0), ys + 6, (8, 8)), (xr, pick(372.0, 372.0), 90, OVAL), (xc, p.top, 180, SWING[::-1]), (st.xr, y, (180 + a, None)), (st.xr - 30, y - 60),
+        (st.xr - 30, max(first[1] - 66, ys + 12)), (st.xr, first[1], (None, a), first[3]), (*last[:2], 0, OVAL), (xr - rr, p.at(384.0, 384.0), -90, OVAL), (pick(262.0, 266.0), ys + h, 184), (st.xr - 30, ys + h - 2, (184, None)),
+        (st.xr - 30, ys - 2), (pick(262.0, 266.0), ys, (None, 4), (0.4, 0.4)), (pick(330.0, 330.0), ys + 6, (8, 8)), (xr, p.at(372.0, 372.0), 90, OVAL), (xc, p.top, 180, SWING[::-1]), (st.xr, y, (180 + a, None)), (st.xr - 30, y - 60),
     ])
     leg = Bar(pick(362.0, 352.0), pick(362.0, 352.0) + v)
     foot = p.end(leg, pick(104.0, 88.0))
@@ -402,7 +406,7 @@ def _curls(p: Copperplate) -> dict[str, GlyphCanvas]:
     g, w = p.canvas(), v * pick(0.78, 0.68)
     st, mid = Bar(pick(78.0, 68.0), pick(78.0, 68.0) + w), Bar(pick(276.0, 274.0), pick(276.0, 274.0) + w)
     contour(g, [*cup(mid, pick(538.0, 548.0), R * pick(0.92, 0.86)), (mid.xr, xh), (mid.xl, xh)])
-    over, back = p.branch(st.xr, mid, y=pick(350.0, 366.0), peak=pick(0.65, 0.70), turn=pick(138.0, 130.0))
+    over, back = p.branch(st.xr, mid, y=p.at(350.0, 366.0), peak=pick(0.65, 0.70), turn=p.at(138.0, 130.0))
     c, m = (st.xl + mid.xr) / 2, xh / 2
     over, back = turned(over, c, m), turned(back, c, m)
     d, first, last = 26.0, over[0], back[-1]
@@ -439,7 +443,7 @@ def _curls(p: Copperplate) -> dict[str, GlyphCanvas]:
     d = p.leg((pick(128.0, 118.0), 0.0), (x1 - 8 - t * 1.50, xh), t, "left")
     contour(g, [*p.spur(x0, xh, pick(120.0, 122.0), -1, -1), (x1 - 8, xh), (x1 - 8, xh - h * 0.5), (d.right(0), 0), (d.left(0), 0), (d.left(xh - h), xh - h)])
     st, yt = Bar(pick(366.0, 356.0), pick(366.0, 356.0) + v * pick(0.88, 0.82)), pick(104.0, 108.0)
-    down = p.deep(g, st, pick(146.0, 134.0), pick(100.0, 88.0))
+    down = p.deep(g, st, pick(152.0, 142.0), pick(100.0, 88.0))
     xt = pick(338.0, 334.0)
     contour(g, [
         (d.right(30) - 34, 30), (d.right(58), 58, (None, 36), 1.0), (xt, yt, 0, OVAL), (st.xr, pick(-6.0, -6.0), -90), *down[:-1], (st.xl, down[-1][1], (down[-1][2][0], 90)), (st.xl, pick(-14.0, -14.0), 90, OVAL),

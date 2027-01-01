@@ -25,10 +25,10 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # A : Eiffel-tower curved legs + sweeping arched Art Nouveau crossbar + planted feet!
     g = p.canvas()
     ax = pick(60.0, 48.0)
-    # the hairline leg is as thick under the peak as further down; in Bold both legs give way a little, or the white between them closes
-    crown, hip, out, gap = (c - 12, C + 6), (ax + 116, C * 0.48), (ax, 0.0), pick(0.0, 5.0)
-    (x0, y0, a0, k0), (x1, y1, a1) = p.hair(crown, hip, -112, -116, OVAL, t0=p.tr * 0.88 - gap, t1=p.tr * 0.90 - gap * 0.6)
-    inner = backwards(part((x0, y0), (x1, y1), a0, a1, k0, 0.08))
+    # the hairline leg is as thick under the peak as further down; both legs give way a little, or the white between them closes
+    crown, hip, out, gap = (c - 12, C + 6), (ax + 116, C * 0.48), (ax, 0.0), pick(3.0, 8.0)
+    (x0, y0, a0, k0), (x1, y1, a1) = p.hair(crown, hip, -112, -116, OVAL, t0=p.tr * pick(0.74, 0.66), t1=p.tr * pick(0.80, 0.75))
+    inner = backwards(part((x0, y0), (x1, y1), a0, a1, k0, 0.14))
     contour(g, [(*crown, (None, -112), OVAL), (*hip, -116, OVAL), (*out, (-124, None)), (ax + p.tr * 1.15, 0.0, (None, 56), OVAL), (*inner[0][:2], 64, inner[0][3]), inner[1]])
     p.band(
         g,
@@ -38,8 +38,8 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     )
     p.arched_bar(g, ax + 92, W - ax - 92, C * 0.30 + 9.0, arch=33.0, t=h * 1.02)
     # Planted baseline feet (y=0..h) so Aogonek sits solidly inside the foot ink!
-    g.rect(ax - 16, 0.0, ax + p.tr + 52, h * 0.96)
-    g.rect(W - ax - p.tl - 58, 0.0, W - ax + 16, h * 0.96)
+    g.rect(ax - 16, 0.0, ax + p.tr + pick(52.0, 58.0), p.tip)
+    g.rect(W - ax - p.tl - 58, 0.0, W - ax + 16, p.tip)
     G["A"] = g
 
     # B D P R : corset-waisted vertical pillars + high-waisted blossom bowls
@@ -68,7 +68,7 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     yr = C * 0.47
     p.corset_stem(g, L, L + v, 0.0, C, top_l=fl, bot_l=fl, bot_r=fl * 0.85)
     p.cap_half(g, L + hv, OR - 20, yr, C, p.r, h)
-    p.silk_leg(g, (c - pick(10.0, 13.0), yr + h * 0.5, -52, v * 0.96), (OR - 104, 108, -58, v * 0.98), OR - 8, h * 1.10, tuck=(pick(0.19, 0.15), pick(-0.12, -0.27)))
+    p.silk_leg(g, (min(c - pick(10.0, 20.0), L + v + pick(90.0, 54.0)), yr + h * 0.5, -52, v * 0.96), (OR - 104, 108, -58, v * 0.98), OR - 8, h * 1.10, tuck=(pick(0.19, 0.15), pick(-0.12, -0.27)))
     G["R"] = g
 
     # C G O Q S : high-waisted Parisian blossoms, seamless tangent pearls, silk-ribbon Q
@@ -106,7 +106,7 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # Q : a ribbon that starts inside the bowl, swells under it and thins out to the right
     g = p.canvas()
     p.blossom_ring(g, OL, OR, -ov, C + ov, p.r, h)
-    x0, x1, t = c - pick(56.0, 84.0), OR - 2, h * 0.98
+    x0, x1, t = c - pick(56.0, 84.0), OR - 2, pick(46.0, 54.0)
     contour(g, [
         (x0, 72 - t / 2), (x0, 80 + t / 2, (None, 8), 1.02), (c + pick(62.0, 71.0), pick(-24.0, -14.0), pick(-37.0, -34.0), 1.0), (c + pick(212.0, 226.0), pick(-90.0, -85.0), 0, 1.0), (x1, -104 + t / 2, (18, None)),
         (x1, -104 - t / 2, (None, 198), 1.0), (c + 136, pick(-141.0, -154.0), 180, 1.0), (c + pick(34.0, 28.0), pick(-120.0, -132.0), 160, 1.02), (c - pick(10.0, 16.0), pick(-58.0, -64.0), 107, 1.0), (c - 34, 30, (112, None)),
@@ -119,26 +119,26 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # The crest of every canopy stands as high as the rounds do; its edge runs into the pearl.
     arm_r = W - pick(64.0, 58.0)
     crest = lambda arch, t: C + ov - arch - t / 2  # noqa: E731
-    small = pr * pick(0.70, 0.66)
+    small = pr * pick(0.82, 0.74)
     for name in "EF":
         g = p.canvas()
         p.corset_stem(g, L, L + v, 0.0, C, top_l=fl, bot_l=fl, bot_r=fl * 0.85 if name == "F" else 0.0)
-        p.arched_bar(g, L, arm_r, crest(30.0, h * 1.04), arch=30.0, t=h * 1.04, right=(arm_r - pick(22.0, 26.0), C - 64, small), head=(L + v * 0.4, C))
+        p.arched_bar(g, L, arm_r, crest(30.0, h * 1.04), arch=30.0, t=h * 1.04, right=(arm_r - pick(26.0, 28.0), C - 68, small), head=(L + v * 0.4, C))
         p.arched_bar(g, L + 26, arm_r - 58, m, arch=22.0, t=h * 1.00)
         if name == "E":
-            p.arched_bar(g, L, arm_r, h * 0.5, arch=22.0, t=h * 1.04, right=(arm_r - pick(20.0, 26.0), 48, small), foot=L + v)
+            p.arched_bar(g, L, arm_r, h * 0.5, arch=22.0, t=h * 1.04, right=(arm_r - pick(24.0, 28.0), 50, small), foot=L + v)
         G[name] = g
 
     g = p.canvas()
-    p.corset_stem(g, L + 6, L + 6 + v, 0.0, C, top_l=fl, top_r=fl * 0.85, bot_l=fl)
-    p.arched_bar(g, L + 6, arm_r, h * 0.5, arch=22.0, t=h * 1.04, right=(arm_r - pick(20.0, 26.0), 50, pr * pick(0.72, 0.66)), foot=L + 6 + v)
+    p.corset_stem(g, L, L + v, 0.0, C, top_l=fl, top_r=fl * 0.85, bot_l=fl)
+    p.arched_bar(g, L, arm_r, h * 0.5, arch=22.0, t=h * 1.04, right=(arm_r - pick(24.0, 28.0), 50, small), foot=L + v)
     G["L"] = g
 
     # T : iconic Paris Métro arched canopy T
     g = p.canvas()
     tx = pick(42.0, 34.0)
     p.corset_stem(g, c - hv, c + hv, 0.0, C, bot_l=pick(118, 102), bot_r=pick(118, 102))
-    off, tp = pick(34.0, 38.0), (C - 77, pr * pick(0.70, 0.64))
+    off, tp = pick(38.0, 40.0), (C - 82, pr * pick(0.82, 0.76))
     p.arched_bar(g, tx, W - tx, crest(40.0, h * 1.06), arch=40.0, t=h * 1.06, left=(tx + off, *tp), right=(W - tx - off, *tp))
     G["T"] = g
 
@@ -172,8 +172,7 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = p.canvas()
     p.corset_stem(g, L, L + v, 0.0, C, top_l=fl, top_r=fl * 0.68, bot_l=fl, bot_r=fl * 0.68)
     ky = C * 0.45
-    p.trace(g, [(OR - 46, C - 24, -138, h * 1.06), (L + v * 0.45, ky - 14, -142, h * 1.02)], square=1.0)
-    p.bead(g, OR - 46, C - 44, pr * 0.78)
+    p.arm(g, OR - 48, C - 46, pr * 0.84, (L + v * 0.45, ky - 14), -138, -142)
     p.silk_leg(g, (L + v * 0.86, ky + 56, -54, v * 0.96), (OR - 104, 102, -54, v * 0.96), OR - 14, h * 1.08, tuck=(0.05, 0.05))
     G["K"] = g
 
@@ -192,7 +191,8 @@ def build_uppercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     one, two = (nx + p.tr * 0.55, C), (W - nx - p.tr * 0.55, 0.0)
     bar, edge = Bar.from_ends(one, two, level_width(one, two, p.tl * 0.96)), W - nx + fl * 0.72
     y = max((edge - bar.right(0.0)) / bar.slope, 0.0)  # the diagonal ends at the edge of the serif on which it stands
-    g.polygon([(bar.left(C), C), (bar.right(C), C), (bar.right(y), y), (min(edge, bar.right(0.0)), 0.0), (bar.left(0.0), 0.0)])
+    y1 = min(C, C + (nx - fl * 0.82 - bar.left(C)) / bar.slope)  # and starts under the serif at its head, not beside it
+    g.polygon([(bar.left(y1), y1), (bar.left(y1), C), (bar.right(C), C), (bar.right(y), y), (min(edge, bar.right(0.0)), 0.0), (bar.left(0.0), 0.0)])
     G["N"] = g
 
     g = p.canvas()  # Ŋ : the thin right stem of N sweeps on into the hook of j

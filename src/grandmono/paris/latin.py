@@ -95,10 +95,10 @@ def _cursive(p: Copperplate) -> dict[str, GlyphCanvas]:
 
     def narrow_e(g: GlyphCanvas) -> None:
         """The loop of e: a hairline that leaves the flank low down, swings over and comes back as the flank."""
-        xc, xe, rr, y = (xi + right) / 2, right - pick(14.0, 12.0), r * pick(0.84, 0.80), pick(196.0, 192.0)
+        xc, xe, rr, y = (xi + right) / 2, right - pick(14.0, 12.0), r * pick(0.84, 0.80), p.at(196.0, 192.0)
         tail = train(p, xc + 8, xc + 22, right + 12, pick(132.0, 134.0))
-        contour(g, [(xr - 3, y, (None, 6), (0.66, 0.52)), (xe, pick(376.0, 374.0), 90, OVAL), (xc + 4, top, 180, OVAL), (xi, m - 6, -90, OVAL), *tail, (xr - 3, y, (90, None))])
-        contour(g, [(xr, y + h, (None, 90)), (xr, m + 34, 90, OVAL), (xc + 7, top - h, 0, OVAL), (xe - rr, pick(388.0, 386.0), -90, (0.56, 0.62)), (xr, y + h, (186, None))], True)
+        contour(g, [(xr - 3, y, (None, 6), (0.66, 0.52)), (xe, p.at(376.0, 374.0), 90, OVAL), (xc + 4, top, 180, OVAL), (xi, m - 6, -90, OVAL), *tail, (xr - 3, y, (90, None))])
+        contour(g, [(xr, y + h, (None, 90)), (xr, m + 34, 90, OVAL), (xc + 7, top - h, 0, OVAL), (xe - rr, p.at(388.0, 386.0), -90, (0.56, 0.62)), (xr, y + h, (186, None))], True)
 
     G = {"ae": p.canvas(), "oe": p.canvas()}
     p.ring(G["oe"], left, xr - 4, low, top)
@@ -130,7 +130,7 @@ def _capital_ae(p: Atelier) -> GlyphCanvas:
     g, pick, C, ov, h = p.canvas(), p.pick, p.cap, p.ov, p.h
     v, t = p.v * pick(0.84, 0.74), p.h * 1.04
     x, left, end = pick(284.0, 276.0), pick(40.0, 34.0), p.W - pick(48.0, 42.0)
-    small, fine = p.R * pick(0.66, 0.60), p.tr * pick(0.88, 0.86)
+    small, fine = p.R * pick(0.76, 0.68), p.tr * pick(0.80, 0.78)
     crown, hip, out = (x + 8, C - h * 0.5), (x - 101, C * 0.48), (left, 0.0)
     (x0, y0, a0, k0), (x1, y1, a1) = p.hair(crown, hip, -104, -109, OVAL, t0=fine, t1=fine)
     inner = backwards([(x0, y0, a0, k0), (x1, y1, a1)])
@@ -140,7 +140,7 @@ def _capital_ae(p: Atelier) -> GlyphCanvas:
     ])
     g.rect(left - pick(14.0, 12.0), 0.0, left + p.tr + pick(50.0, 46.0), h * 0.96)
     p.corset_stem(g, x, x + v, 0.0, C - h * 0.5, bot_l=pick(46.0, 40.0))
-    p.arched_bar(g, x - pick(26.0, 22.0), end, C + ov - 26.0 - t / 2, arch=26.0, t=t, right=(end - pick(20.0, 24.0), C - 62, small))
+    p.arched_bar(g, x - pick(26.0, 22.0), end, C + ov - 26.0 - t / 2, arch=26.0, t=t, right=(end - pick(24.0, 28.0), C - 67, small))
     p.arched_bar(g, x + v * 0.5, end - pick(48.0, 44.0), C * 0.585, arch=14.0, t=h)
     _sill(p, g, x + v * 0.5, end, t, 14.0, small)
     y = C * 0.27
@@ -154,14 +154,14 @@ def _capital_oe(p: Atelier) -> GlyphCanvas:
     g, pick, C, ov, h = p.canvas(), p.pick, p.cap, p.ov, p.h
     v, r, t = p.v * pick(0.84, 0.74), p.r * pick(0.94, 0.82), p.h * 1.04
     left, x, end, cy = pick(38.0, 30.0), pick(306.0, 300.0), p.W - pick(48.0, 42.0), C * 0.53
-    small, xm, xo = p.R * pick(0.66, 0.60), x + v / 2, left + pick(214.0, 210.0)
+    small, xm, xo = p.R * pick(0.76, 0.68), x + v / 2, left + pick(214.0, 210.0)
     contour(g, [
         (xm, C + ov), (xo, C + ov, (None, 180), 1.04), (left, cy, -90, 1.04), (xo, 0.0, (0, None)), (xm, 0.0),
         (xm, t), (xo, h, (None, 180), 1.02), (left + r, C * 0.515, 90, 1.02), (xo, C + ov - h, (0, None)), (xm, C + ov - t),
     ])
     p.corset_stem(g, x, x + v, h * 0.5, C)
     # the right half of a canopy
-    hi, pearl = C + ov - 28.0, (end - pick(20.0, 24.0), C - 62, small)
+    hi, pearl = C + ov - 28.0, (end - pick(24.0, 28.0), C - 67, small)
     run = into_pearl((xm, C + ov, 0), (end, hi, -18.0), pearl)
     p.bead(g, *pearl)
     contour(g, [(xm, C + ov, (None, 0)), *run, (end, hi - t, (None, 162)), (xm, C + ov - t, (180, None))])
@@ -201,7 +201,7 @@ def _pound(p: Atelier) -> GlyphCanvas:
     st = p.corset(x, xs, C * 0.44)
     contour(g, [
         *st.up(1.0), (x, top - 190, 90, 1.04), (x + 176, top, 0, 1.04), (*po[:2], (po[2], None)),
-        (*pi[:2], (None, pi[2] + 180), 1.04), (x + 180, top - h, 180, 1.04), (xs, top - 198, -90, 1.0), *st.down(), *st.foot(h * 0.5),
+        (*pi[:2], (None, pi[2] + 180), 1.04), (x + 180, top - h, 180, 1.04), (xs, top - 198, -90, 1.0), *st.down(1.04), *st.foot(h * 0.5),
     ])
     p.bead(g, px, py, pr)
     _sill(p, g, x - pick(118.0, 104.0), end, t, 20.0, p.R * pick(0.72, 0.64))

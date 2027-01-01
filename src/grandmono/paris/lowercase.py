@@ -63,27 +63,28 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # n h m u : corset-waisted stems flaring into curved floral feet + high hairline arches
     for name, top in (("n", xh), ("h", asc)):
         g = p.canvas()
-        p.corset_stem(g, S, S + v, 0.0, top, top_l=fl, bot_l=fl, bot_r=fl * 0.72)
-        p.nouveau_arch(g, S + v, SR, bot_l=fl * 0.68, bot_r=fl)
+        p.corset_stem(g, S, S + v, 0.0, top, top_l=fl, bot_l=fl, bot_r=fl * 0.50)
+        p.nouveau_arch(g, S + v, SR, bot_l=fl * 0.46, bot_r=fl)
         G[name] = g
 
     g = p.canvas()
-    ml = pick(70.0, 58.0)
     wm, hm = v * pick(0.75, 0.65), h * pick(1.04, 0.96)
+    mid = c + pick(-2.2, 3.8)  # its stems stand five pixels apart at 13 pt, and on other columns than those of n
+    ml, mr = mid - 192.3 - wm / 2, mid + 192.3 + wm / 2
     mfl = pick(34.0, 28.0)
     p.corset_stem(g, ml, ml + wm, 0.0, xh, top_l=mfl, bot_l=mfl, bot_r=mfl * 0.55)
-    for x0, x1 in ((ml + wm, c + wm / 2), (c + wm / 2, W - ml)):
+    for x0, x1 in ((ml + wm, mid + wm / 2), (mid + wm / 2, mr)):
         p.nouveau_arch(g, x0, x1, wm, hm, bot_l=mfl * 0.50, bot_r=mfl if x1 > c + wm else mfl * 0.50)
     G["m"] = g
 
     g = p.canvas()
-    p.corset_stem(g, SR - v, SR, 0.0, xh, top_l=fl * 0.58, bot_r=fl)
+    p.corset_stem(g, SR - v, SR, 0.0, xh, top_l=fl * 0.46, bot_r=fl)
     p.nouveau_arch(g, S + v, SR, bot_r=fl, turned=True)
     G["u"] = g
 
     g = g.copy()  # µ : its left stem runs on to the foot of p
     st = p.corset(S, S + v, desc + 110.0)
-    contour(g, [(S + v, 166, -90), *st.down(1.0), *st.foot(desc, fl, fl), *st.up(1.0), (S, 154, 90)])
+    contour(g, [(S + v, 166, -90, 1.0), *st.down(), *st.foot(desc, fl, fl), *st.up(1.0), (S, 154, 90)])
     G["mu"] = g
 
     # b d p q : corset stems + high-waisted blossom bowls
@@ -114,7 +115,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = p.canvas()
     p.blossom_ring(g, O, OR, yb, xh + 4)
     p.trace(g, [(c - 128, asc - 44, -20, h * 1.02), (c + 66, asc - 168, -46, h * pick(1.72, 1.86)), (OR - p.r / 2, yb + (xh + 4 - yb) * 0.535, -90, p.r)], square=1.02)
-    slanting_bar(g, c + 22, asc - pick(150, 154), 124.0, h * pick(1.22, 1.14))
+    slanting_bar(g, c + 22, asc - pick(150, 154), 124.0, h * pick(0.92, 0.88))
     G["eth"] = g
 
     # o : high-waisted Parisian blossom oval
@@ -138,22 +139,22 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # e : Parisian Art Nouveau high-waisted e; the gracefully arched crossbar runs on to the foot of the bowl
     g = p.canvas()
-    cy, bar_y, t = xh * 0.53, xh * 0.55 - 8, h * 1.02
-    x0, x1, end = O + p.r * 0.35, OR - p.r * 0.35, xh * 0.55 - h * 0.72
+    cy, bar_y, t = xh * 0.53, pick(284.0, 272.0), h * 1.02
+    x0, x1, end = O + p.r * 0.35, OR - p.r * 0.35, bar_y + 8 - h * 0.72
     p.band(
         g,
         [(OR, bar_y, 90), (OR, cy + 40, 90), (c, yt, 180), (O, cy, -90), (c + 14, yb, 0), (OR - 12, yb + 88, 44)],
         [(OR - p.r, bar_y, 90), (OR - p.r, cy + 36, 90), (c, yt - h, 180), (O + p.r, cy, -90), (c + 18, yb + h, 0), (OR - 12 - h * 0.7, yb + 120, 50)],
         square=1.04,
     )
-    contour(g, [(x0, bar_y - t / 2, (198, None)), (x0, bar_y + t / 2, (None, 18)), (c, bar_y + t / 2 + 24, 0), (x1, bar_y + t / 2, (-18, None)), (OR, bar_y), (OR, end, (None, 172)), (c, bar_y - t / 2 + 20, 180)])
+    contour(g, [(x0, bar_y - t / 2, (198, None)), (x0, bar_y + t / 2, (None, 18)), (c, bar_y + t / 2 + 20, 0), (x1, bar_y + t / 2, (-18, None)), (OR, bar_y), (OR, end, (None, 172)), (c, bar_y - t / 2 + 16, 180)])
     G["e"] = g
 
     G["s"] = double_curve(p, O + pick(14, 10), OR - pick(14, 10), yb, yt, R * pick(0.86, 0.84))
 
     # a : high-waisted double-story a with tangent pearl hood; stem and hood are one stroke down to the sweeping petal foot
     g = p.canvas()
-    xr, tip = SR - 6, h * 0.98 * 0.88
+    xr, tip = SR - 6, p.tip
     pa_x, pa_y, pa_r = O + 56, yt - 88, R * 0.86
     po, pi = p.pearl_join(pa_x, pa_y, pa_r, 138.0, 48.0)
     contour(g, [
@@ -181,13 +182,13 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # t : corset shaft that sweeps into the bottom curve + arched crossbar
     g = p.canvas()
-    x, top_t = c - 38, xh + 184.0
+    x, top_t = c - 38, 692.0
     st = p.corset(x - hv, x + hv, 108.0 + (top_t - 108.0) * 0.55)
     contour(g, [
-        *st.up(1.0), *st.head(top_t), *st.down(1.0), (x + hv, 156, -90, 1.04), (x + 98, yb + h, 0, 1.04), (x + 214 - h * 0.7, yb + 104, (48, None)),
-        (x + 214, yb + 76, (None, 226), 1.04), (x + 92, yb, 180, 1.04), (x - hv, 160, 90, 1.0),
+        *st.up(1.0), *st.head(top_t), *st.down(1.0), (x + hv, 156, -90, 1.04), (x + 104, yb + h, 0, 1.04), (x + 228 - h * 0.7, yb + 104, (48, None)),
+        (x + 228, yb + 76, (None, 226), 1.04), (x + 98, yb, 180, 1.04), (x - hv, 160, 90, 1.0),
     ])
-    p.arched_bar(g, x - hv - 118, x + hv + 156, yt - 22.0 - h * 0.51, arch=22.0, t=h * 1.02)
+    p.arched_bar(g, x - hv - 104, x + hv + 168, yt - 22.0 - h * 0.51, arch=22.0, t=h * 1.02)
     g.center_x_in_cell()
     G["t"] = g
 
@@ -196,7 +197,7 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     p.corset_stem(g, c - hv, c + hv, 0.0, xh, top_l=pick(136, 118), bot_l=pick(148, 130), bot_r=pick(148, 130))
     G["dotlessi"] = g
     gi = g.copy()
-    p.bead(gi, c, xh + pick(166, 174), p.dot)
+    p.bead(gi, c, p.tittle, pick(64.0, 72.0))
     G["i"] = gi
 
     g = p.canvas()
@@ -214,13 +215,13 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # Slightly teardrop-shaped lower pearl (rx != ry) so only the true circular tittle is j's dot
     px_j, py_j, rx_j, ry_j = x - 248, desc + 84, R * 0.86, R * 0.98
     oval(g, px_j - rx_j, px_j + rx_j, py_j - ry_j, py_j + ry_j)
-    p.bead(g, x, xh + pick(166, 174), p.dot)
+    p.bead(g, x, p.tittle, pick(64.0, 72.0))
     g.center_x_in_cell()
     G["j"] = g
 
     # r : corset pillar + broad floral foot + sweeping arch with seamless tangent pearl (width >= 400)
     g = p.canvas()
-    rx = S + 18
+    rx = S + pick(6.0, 8.0)
     pr_x, pr_y, pr_r = OR - 40, yt - 84, R * 0.94
     po, pi = p.pearl_join(pr_x, pr_y, pr_r, 42.0, -48.0)
     p.corset_stem(g, rx, rx + v, 0.0, xh, top_l=fl * 0.92, bot_l=fl * 0.92, bot_r=pick(122, 104))
@@ -268,9 +269,8 @@ def build_lowercase(s: StyleConfig) -> dict[str, GlyphCanvas]:
     kx = S
     p.corset_stem(g, kx, kx + v, 0.0, asc, top_l=fl, bot_l=fl, bot_r=fl * 0.68)
     ky = xh * 0.42
-    p.trace(g, [(OR - 48, xh - 24, -138, h * 1.06), (kx + v - 14, ky, -142, h * 1.02)], square=1.0, clip=(SIDE((kx + v - 28, ky + 24), (kx + v + 40, ky + 4)),))
-    p.bead(g, OR - 48, xh - 44, R * 0.74)
-    p.silk_leg(g, (kx + v + 22, ky + 68, -56, v * 0.94), (OR - 104, 72, -46, v * 0.94), OR - 18, h * 1.08, tuck=(pick(0.09, 0.07), 0.045))
+    p.arm(g, OR - 48, xh - 44, R * 0.84, (kx + v - 14, ky), -138, -142, clip=(SIDE((kx + v - 28, ky + 24), (kx + v + 40, ky + 4)),))
+    p.silk_leg(g, (kx + v + pick(20.0, 22.0), ky + 68, -56, v * 0.94), (OR - 104, 72, -46, v * 0.94), OR - 18, h * 1.08, tuck=(pick(0.09, 0.07), 0.045))
     G["k"] = g
 
     # v w x y z

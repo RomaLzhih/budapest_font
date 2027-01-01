@@ -38,15 +38,15 @@ All design decisions below were iteratively reviewed and confirmed with the auth
 ### Six Tools, Six Characters
 Every member is to have a character of its own: that is the author's wish.
 - **Budapest and Prague** were redrawn for it on 2026-12-28. The author chose from mock-ups of their terminal at 13 pt: the proposals for Prague and for the upright of Budapest, and for the italic of Budapest a handwriting with loops instead of the plainer one that was proposed.
-- **London and Paris** followed on 2026-12-29 from two keywords of the author, 英伦绅士 (a British gentleman) and 法式贵妇 (a French lady). The author freed them from the rules of the older two: 「新的字体可以完全不 follow 现在的规则，你可以尽情设计，只要符合关键词就行。」 After comparing mock-ups at 13 pt, the author found the first bracketed-slab London too close to Paris and Prague, and chose **Oxford Gothic upright + Tudor Bastarda italic** for London and **1900 Art Nouveau / Belle Époque upright + Copperplate italic** for Paris on the same 600-unit cell so all cities stand apart at a glance. The same day the author had both refined for sharp screens and easier reading: 「不要改变现在的字形和设计」. **Their forms are settled: refine them, do not redraw them.** What the refinement did is under *Clean borders* and *Optical spacing* below.
+- **London and Paris** followed on 2026-12-29 from two keywords of the author, 英伦绅士 (a British gentleman) and 法式贵妇 (a French lady). The author freed them from the rules of the older two: 「新的字体可以完全不 follow 现在的规则，你可以尽情设计，只要符合关键词就行。」 After comparing mock-ups at 13 pt, the author found the first bracketed-slab London too close to Paris and Prague, and chose **Oxford Gothic upright + Tudor Bastarda italic** for London and **1900 Art Nouveau / Belle Époque upright + Copperplate italic** for Paris on the same 600-unit cell so all cities stand apart at a glance. The same day the author had both refined for sharp screens and easier reading: 「不要改变现在的字形和设计」. **Their forms are settled: refine them, do not redraw them.** What the refinement did is under *Clean borders* and *Optical spacing* below. On 2027-01-01 Paris got stronger thin strokes and a larger lowercase, because it looked blurred at first glance: see *Clear at first glance* in its section.
 - **Milan** joined on 2026-12-29 from the prompt 米兰时装周，要足够高级和飘逸 (Milan Fashion Week — haute-couture elegance and airy flow). From three prototype directions (Runway Silk serif, Montenapoleone Couture sans, La Scala Silk Ribbon), the author chose **La Scala Silk Ribbon** (`86/34`, the lightest stems and steepest `-17°` italic in the family). The same night the author had it refined the way London and Paris were, and kept to this first version when later sketches lay beside it: 「用最开始的那一版」. **Its forms are settled too: refine them, do not redraw them.**
 - **Copenhagen** joined on 2026-12-30 from the prompt 哥本哈根，灵感关键词是童话 (Copenhagen — Fairy Tale). From three directions (Andersen Fable, Nordic Uncial Papercut, Tivoli Picture-Book), the author chose **Nordic Uncial Papercut** and refined `g d E t` through v3 so every signature Half-Uncial silhouette stays vivid while remaining effortless to read at 13 pt. The same night the author had it refined the way the others were: 「copenhagen 字体也精修一下」. **Its forms are settled too: refine them, do not redraw them.**
 
 | | Budapest | Prague | London | Paris | Milan | Copenhagen |
 |---|---|---|---|---|---|---|
 | Tool | a round bit that turns | a chisel; in the italic a broad pen | gothic broad nib (lancet stone upright; Bastarda quill italic) | Belle Époque wrought-iron / brush-flare graver; in the italic a pointed pen | fine Milanese calligraphy quill & silk ribbon | Nordic Half-Uncial broad pen & Andersen papercut scissors |
-| Upright `v_stem` (Reg) | 92 | 100 | 108 | 116 | **86** (lightest) | 98 |
-| Level strokes, of the upright ones | 86–91% | 65–80% | 54–61% | 34–38% | 36–40% | 65–71% |
+| Upright `v_stem` (Reg) | 92 | 100 | 108 | 108 | **86** (lightest) | 98 |
+| Level strokes, of the upright ones | 86–91% | 65–80% | 54–61% | 45–57% | 36–40% | 65–71% |
 | Ends | half circles | wedges, beaks and flat slanting cuts | 38° beveled diamond spurs, gothic facets | flared concave floral serifs, arched canopies, pearls | wind-blown feather wings, S-wave ribbons, lifted silk flicks | Andersen papercut beaks, sweeping feet, doorway curls |
 | Rounds | lean towards a square | lean to the left, thin at eleven and five o'clock | pointed Westminster lancet octagons; pointed almonds in the italic | high-waisted Parisian blossom ovals (belly at 53.5%) | airy left-tilted calligraphic ovals | warm 24° Half-Uncial ovals & curved castle arches |
 | Dots | round | lozenges | 4-corner gothic diamonds | round | forward-leaning willow petals (`−24°`) | sparkling 4-point Nordic North Stars |
@@ -170,19 +170,23 @@ Glyphs live in `src/grandmono/paris/`. `Atelier` in `kit.py` holds the Art Nouve
 - **The idea:** 1900 Paris Belle Époque / Art Nouveau (Guimard Métro ironwork, salon posters, couture silhouette) distilled into a legible 600-unit coding font. Heavy corset-waisted stems pinch gracefully in the middle and flare smoothly into concave floral serifs; canopies and crossbars arch upward; rounds carry a chic high waistline; free stroke ends bloom into tangent-matched pearls.
 - **Weights** (`PARIS_STYLES` in `metrics.py`):
 
-  | Style | `v_stem` | `h_stem` | `thin_stem` |
-  |---|---|---|---|
-  | Regular | 116 | 44 | 40 |
-  | Bold | 152 | 52 | 46 |
-  | Italic | 104 | 40 | 38 |
-  | Bold Italic | 138 | 48 | 44 |
+  | Style | `v_stem` | `h_stem` |
+  |---|---|---|
+  | Regular | 108 | 62 |
+  | Bold | 146 | 70 |
+  | Italic | 100 | 52 |
+  | Bold Italic | 134 | 60 |
 
-- **Heights:** capitals and figures 731, x-height 500, ascenders 846, descenders −231, overshoot 12. At 26 px per em (13 pt on the author's Mac) that is 19, 13, 22 and 6 px: whole pixels, keeping tops and baselines crisp and kitty at exact `ch = 35`. Do not round these numbers to nicer ones.
-- **Edges, flares, pearls:** stems stand 90 / 76 from the edge of the cell, corset waist pinches 14% / 11% per side, concave floral serifs flare 52 / 44 outward, rounds sit at 50 / 38. Pearls have a radius of 56 / 66 (joined at exact circle tangents via `pearl_join`), round dots 60 / 72.
-- **Operators and arrows are heavier than the crossbars,** 60 / 72 (`sturdy` in `paris/punctuation.py`): long arrows stay bright on dark themes.
+- **Clear at first glance (2027-01-01).** Until then the level strokes had 44 / 52 units (Italic 40 / 48) and the x-height was 500. The author asked why Paris looked blurred at first glance, so that one had to look twice. The cause, measured in the pixels of their Ghostty at 13 pt:
+  - Edges were as crisp as those of Menlo. But 44 units are 1.14 px, and the crests of the arches lay across two rows. So the thinnest links between the stems had only 45% of the brightness of a stem (Menlo 67%, Prague 68%, London 59%), and a line read as a row of upright bars. `n` and `u`, `b` and `h` differ in nothing but these links.
+  - The lowercase was a row of pixels lower than that of four other members, the stems had deep waists, and the feet of `i l r f T 1` were 1.24 times as bright as a stem.
+  - The fix, approved by the author from before-and-after pictures: stronger level strokes, slightly lighter stems (they were 116 / 152), an x-height of 538, gentler waists (they drew in by 14% / 11%), leaner feet, and shorter serifs inside `n h u`. The links now have 56%, the feet 1.14. Do not thin the level strokes again.
+- **Heights:** capitals and figures 731, x-height 538, ascenders 846, descenders −231, overshoot 6. At 26 px per em (13 pt on the author's Mac) that is 19, 14, 22 and 6 px: whole pixels, keeping tops and baselines crisp and kitty at exact `ch = 35`. Do not round these numbers to nicer ones.
+- **Edges, flares, pearls:** stems are drawn 92 / 73 from the edge of the cell (then all letters move, see *Optical spacing*), and the corset waist draws in by 6.5% / 6% on each side. Concave floral serifs flare 52 / 44 outward and are 40 / 48 thick at their ends; the curve into them begins late (`PETAL` in `paris/kit.py`), so that a stem is straight for most of its height. Rounds sit at 50 / 38. Pearls have a radius of 56 / 66 (joined at exact circle tangents via `pearl_join`), those of the canopies about four fifths of it, round dots 60 / 72.
+- **Operators and arrows are heavier than the crossbars,** 68 / 78 (`sturdy` in `paris/punctuation.py`): long arrows stay bright on dark themes.
 - **Signature forms. Never "normalize" them:**
   - corset-waisted vertical pillars flaring smoothly into concave floral serifs on `n h m u b d p q i l r k B D E F H I J K L P R T 1 4`;
-  - Eiffel-tower curved `A` with arched crossbar and planted feet; Paris Métro arched canopies on `T E F H L Z 2 4 5 7` and arched crossbars on `e f t z`. The crest of a canopy lies at the overshoot, 743 or 512, so that all of them top out in the same row of pixels;
+  - Eiffel-tower curved `A` with arched crossbar and planted feet; Paris Métro arched canopies on `T E F H L Z 2 4 5 7` and arched crossbars on `e f t z`. The crest of a canopy lies at the overshoot, 737 or 544, so that all of them top out in the same row of pixels;
   - high-waisted blossom ovals (belly at 53.5% height) on `o b d p q c e g O C G Q D B P R 0 6 8 9`;
   - `g` is a two-story swan-neck `g` with a pearl earring (`ss03` gives the single-story blossom `g` with pearl hook, which the italic always uses);
   - `a c f j r y C G J K S E F L T 2 3 5 6 7 9 ?` carry pearls (tangent-matched via `pearl_join` on curved strokes);
@@ -190,12 +194,13 @@ Glyphs live in `src/grandmono/paris/`. `Atelier` in `kit.py` holds the Art Nouve
   - `0` holds a star of four concave points; `ss01` / `zero` give the slashed zero, `ss02` a pearl. `*` is the same star;
   - quotes are drops, round brackets are crescents.
 - **Italic:** copperplate at −15°, written with a pointed pen that draws a hairline on its way up and a heavy stroke on its way down. `b h k l` loop above and `g j y z` below the line, `c f r s v w x` carry pearls. Capitals and figures inherit the Art Nouveau upright shapes narrowed to 93% before leaning, so they don't reach far into the next cell.
-- **Deliberate. Do not "fix":** high contrast (`h_stem / v_stem` 34–38%, holding at `>= 0.90 px` at 24.58 px per em). Paris is made for 2x/HiDPI screens; at 100% scaling choose Budapest.
+- **What the tests hold** (`tests/test_paris_glyphs.py`): the rows of pixels, level strokes that do not fade, waists and flares, round dots, stars, and the loops of the italic.
+- **Deliberate. Do not "fix":** level strokes have 57% of the upright ones (48% in Bold, 52% in Italic, 45% in Bold Italic). At 24.58 px per em they hold at 1.28–1.72 px. Paris is made for screens at 150% scaling or more; at 100% choose Budapest.
 
 ### Milan: La Scala Silk Ribbon and Cancellaresca Fluida
 Glyphs live in `src/grandmono/milan/`. `Scala` in `kit.py` holds the La Scala Silk Ribbon upright primitives (`feather_stem` with its `wing`, `foot` and `lift`, `wave` and `wave_bar`, `ribbon_ring`, `ribbon_arch`, `ribbon_bowl`, `petal_dot`, `milan_s`), and `Cancellaresca` in `italic.py` holds the loopless `-17°` flowing Italian italic (`crest`, `exit`, `italic_arch`, `chancery_bowl`).
 
-- **The idea:** Milan Fashion Week & La Scala couture invitations distilled into an ethereal, airy 600-unit coding typeface. The lightest vertical stems in the family (`86` in Regular vs `92/100/108/116`), generous negative space, wind-blown feather entry plumes and buoyant upward silk flicks, and sinuous asymmetric S-wave horizontals that carry a musical rightward flow across the line.
+- **The idea:** Milan Fashion Week & La Scala couture invitations distilled into an ethereal, airy 600-unit coding typeface. The lightest vertical stems in the family (`86` in Regular, `92` to `108` in the others), generous negative space, wind-blown feather entry plumes and buoyant upward silk flicks, and sinuous asymmetric S-wave horizontals that carry a musical rightward flow across the line.
 - **Weights** (`MILAN_STYLES` in `metrics.py`):
 
   | Style | `v_stem` | `h_stem` | `thin_stem` |
@@ -274,7 +279,7 @@ Until 2026-12-30 all six members lacked `Æ æ Œ œ ẞ £ ¿ Ð ð Þ þ` and 
   - **A curve turns evenly only if its chord lies half way between the directions at its two ends.** If not, the whole turn falls into one spot, and large sizes show an elbow although every node is smooth. Enlarge a glyph after redrawing it.
   - `head.flags = 0x0003` (hmtx `lsb = xMin`, bit 3 off), `gasp = {0xFFFF: 0x000A}`, `OS/2` v4 with `USE_TYPO_METRICS` (`1 << 7`) and `panose.bProportion = 9`, `post.isFixedPitch = 1`.
   - A change to shared code that moves one point of a baselined member fails `tests/test_original_unchanged.py`.
-- **Optical spacing** is up to the member. London, Paris, Milan and Copenhagen call `settle` (`spacing.py`), which measures the white on both sides of every letter and moves the letter up to 10 units towards the wider one: `c k r F L P` and other letters that are open on one side looked as if they stood too far left. It comes last, so draw letters centred by their outermost points. Accented letters move with their base; capitals and figures of the italic stay.
+- **Optical spacing** is up to the member. London, Paris, Milan and Copenhagen call `settle` (`spacing.py`), which measures the white on both sides of every letter and moves the letter up to 10 units towards the wider one: `c k r F L P` and other letters that are open on one side looked as if they stood too far left. It comes last, so draw letters centred by their outermost points. Accented letters move with their base; capitals and figures of the italic stay. The upright letters and figures of Paris move by another −11.5 / +3.8 all together (`aside`), which brings one edge of their stems close to the border between two columns of pixels at 13 pt; only `m` has a place of its own (`stay`).
 - **Programming Ligatures (`calt`):**
   - Always use the **fixed-pitch `LIG` spacer technique** (one cell wide, with the artwork of an N-character ligature reaching back over the N − 1 cells before it) so `isFixedPitch = 1` and terminal cursor column alignment stay 100% intact.
   - **No sign may vanish.** Longer runs (`---`, `///`, `=======`) stay as typed (`tests/test_ligatures.py`).

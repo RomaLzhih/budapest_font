@@ -197,19 +197,20 @@ LONDON_STYLES: dict[str, StyleConfig] = _styles(
 # ---------------------------------------------------------------------------
 # Grand Mono Paris: 1900 Art Nouveau / Belle Époque upright with corset stems,
 # arched canopies, high-waisted blossoms and pearls, paired with a double-loop
-# Copperplate italic. Heights stay whole pixels at 26 px per em (13 pt Retina).
+# Copperplate italic. Heights stay whole pixels at 26 px per em (13 pt Retina),
+# and level strokes around 45-57% of the upright ones: thinner ones fade there.
 # ---------------------------------------------------------------------------
 
 PARIS_STYLES: dict[str, StyleConfig] = _styles(
     "paris",
     {
-        "Regular": (116.0, 44.0, 40.0, 48.0),
-        "Bold": (152.0, 52.0, 46.0, 40.0),
-        "Italic": (104.0, 40.0, 38.0, 48.0),
-        "BoldItalic": (138.0, 48.0, 44.0, 40.0),
+        "Regular": (108.0, 62.0, 40.0, 48.0),
+        "Bold": (146.0, 70.0, 46.0, 40.0),
+        "Italic": (100.0, 52.0, 38.0, 48.0),
+        "BoldItalic": (134.0, 60.0, 44.0, 40.0),
     },
     slant=-15.0,
-    advance=600, cap_height=731, x_height=500, asc_height=846, fig_height=731, desc_depth=-231, overshoot=12,
+    advance=600, cap_height=731, x_height=538, asc_height=846, fig_height=731, desc_depth=-231, overshoot=6,
 )
 
 # ---------------------------------------------------------------------------

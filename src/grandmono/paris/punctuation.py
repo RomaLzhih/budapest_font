@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
+from grandmono.clipping import level_crossings
 from grandmono.drawing import GlyphCanvas
 from grandmono.edges import chevron
 from grandmono.glyphs.marks import Marks, approx, crescents, infinity, pair, section, wave
@@ -18,15 +19,15 @@ HI, LO = 808.0, -154.0  # brackets: whole pixels at 26 px per em
 
 
 def sturdy(s: StyleConfig) -> StyleConfig:
-    """The style as the operators and arrows see it: their lines are half as thick again as a hairline."""
-    return replace(s, h_stem=72.0 if s.is_bold else 60.0)
+    """The style as the operators and arrows see it: their lines are a little stronger than the crossbars of the letters."""
+    return replace(s, h_stem=78.0 if s.is_bold else 68.0)
 
 
 def comma_nodes(p: Atelier, x: float, y: float, k: float = 1.0) -> list[tuple]:
     """A pearl that runs out into a curl. (x, y): the middle of the pearl."""
     r = p.pick(60.0, 72.0) * k
     round_ = arc(x, y, r, p.pick(-76.0, -74.0), -354.0)
-    tip, t = (x - r * 0.62, y - r - p.pick(116.0, 122.0) * k), p.h * p.pick(0.96, 0.94) * k
+    tip, t = (x - r * 0.62, y - r - p.pick(116.0, 122.0) * k), p.h * p.pick(0.76, 0.76) * k
     first, last = round_[0], round_[-1]
     return [
         (first[0], first[1], (72, first[2])), *round_[1:-1], (last[0], last[1], last[2], (0.62, 0.50)), (*tip, (212, None)), (tip[0] - t * 0.50, tip[1] + t * 0.86, (None, 34), (0.55, 0.55)),
@@ -65,13 +66,13 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     dots.append(("semicolon", c + 12, y1))
 
     g = new("exclam")  # a drop
-    a, b = v * pick(0.57, 0.54), h * 0.46
+    a, b = v * pick(0.60, 0.56), h * 0.38
     contour(g, drop_nodes(c, 190.0, cap + 6, a, b))
     dots.append(("exclam", c, y0))
 
     g = new("question")
     xr, xc, yr = W - pick(92.0, 80.0), c - pick(8.0, 6.0), cap - pick(186.0, 190.0)
-    pearl, n, rr = p.hang("tl", pick(84.0, 72.0) + p.R, cap - pick(130.0, 136.0), (xc, cap + ov), (xc, cap + ov - h)), h * 0.52, v * pick(1.04, 1.0)
+    pearl, n, rr = p.hang("tl", pick(84.0, 72.0) + p.R, cap - pick(130.0, 136.0), (xc, cap + ov), (xc, cap + ov - h)), h * 0.42, v * pick(1.04, 1.0)
     x = c + pick(4.0, 4.0)
     contour(g, [
         *backwards(pearl), (xc, cap + ov, 0, OVAL), (xr, yr, -90, 1.02), (pick(398.0, 404.0), pick(366.0, 370.0), -140, 1.0), (x + n, 214, (-90, None)), (x + n, 190), (x - n, 190),
@@ -81,7 +82,7 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # ---- quotes: drops ----------------------------------------------------
     q, top, low = pick(40.0, 50.0), 808.0, cap - 180.0
-    drop = drop_nodes(c, low, top, q, h * 0.40)
+    drop = drop_nodes(c, low, top, q, h * 0.32)
     G["quotedbl"], G["quotesingle"] = p.canvas(), p.canvas()
     pair(G["quotedbl"], drop, pick(172.0, 184.0))
     contour(G["quotesingle"], drop)
@@ -93,7 +94,7 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     for name, tip, back in (("less", L + 84, R - 26), ("greater", R - 84, L + 26)):
         chevron(new(name), (tip, om), (back, om + 206), (back, om - 206), line, upright=True)
     chevron(new("asciicircum"), (c, cap), (L + 40, cap - 222), (R - 40, cap - 222), line, upright=False)
-    wave(new("asciitilde"), c, om, c - pick(58.0, 52.0), 108.0, 42.0 + line / 2, 62.0, line, h * 0.90, pick(20.0, 22.0), 69.0)
+    wave(new("asciitilde"), c, om, c - pick(58.0, 52.0), 108.0, 42.0 + line / 2, 62.0, line, h * 0.72, pick(20.0, 22.0), 69.0)
 
     # ---- lines ------------------------------------------------------------
     g, a = new("numbersign"), v * pick(0.56, 0.50)
@@ -113,7 +114,7 @@ def build_punctuation(s: StyleConfig) -> dict[str, GlyphCanvas]:
     contour(new("bracketleft"), shape)
     contour(new("bracketright"), backwards(turned(shape, c, mid)))
 
-    G["parenleft"], G["parenright"] = crescents(p, c - pick(92.0, 96.0), c + pick(84.0, 82.0), LO, HI, v * pick(0.84, 0.76), h * pick(0.86, 0.84))
+    G["parenleft"], G["parenright"] = crescents(p, c - pick(92.0, 96.0), c + pick(84.0, 82.0), LO, HI, v * pick(0.88, 0.78), h * pick(0.74, 0.74))
 
     x, t, beak = c + pick(4.0, 2.0), v * pick(0.80, 0.72), c - pick(190.0, 196.0)
     for name, side in (("braceleft", 1), ("braceright", -1)):
@@ -199,7 +200,7 @@ def germandbls(s: StyleConfig, lip: float | None = None) -> GlyphCanvas:
     """
     p = Atelier(s)
     g, v, h, pick, low = p.canvas(), p.v, p.h, p.pick, -p.ov
-    st, top, waist = Bar(p.S - 4, p.S - 4 + v), p.asc + 6, 458.0
+    st, top, waist = Bar(pick(86.0, 72.0), pick(86.0, 72.0) + v), p.asc + 6, 458.0
     xu, xl, xc, xm = p.W - pick(98.0, 84.0), p.W - pick(48.0, 38.0), pick(312.0, 318.0), pick(384.0, 388.0)
     ru, rl = v * pick(0.98, 0.92), v * pick(1.02, 0.96)
     yu, yl, xs = (waist + top) / 2 + 6, (waist + low) / 2 - 2, pick(300.0, 306.0)
@@ -215,10 +216,10 @@ def germandbls(s: StyleConfig, lip: float | None = None) -> GlyphCanvas:
     return g
 
 
-def pi(s: StyleConfig) -> GlyphCanvas:
-    """A hairline with a drop at its left, a slender leg, and a heavy one with a tail of silk."""
+def pi(s: StyleConfig, bar: float = 1.15) -> GlyphCanvas:
+    """A hairline with a drop at its left, a slender leg, and a heavy one with a tail of silk. bar: how thick the hairline is, in those of the letters."""
     p = Atelier(s)
-    g, v, h, pick, xh = p.canvas(), p.v * p.pick(0.94, 0.86), p.h * 1.15, p.pick, p.xh
+    g, v, h, pick, xh = p.canvas(), p.v * p.pick(0.94, 0.86), p.h * bar, p.pick, p.xh
     x0, x1 = pick(34.0, 26.0), p.W - pick(34.0, 26.0)
     a, b = Bar(pick(158.0, 146.0), pick(158.0, 146.0) + v * 0.62), Bar(pick(350.0, 336.0), pick(350.0, 336.0) + v)
     contour(g, [
@@ -229,7 +230,7 @@ def pi(s: StyleConfig) -> GlyphCanvas:
 
 
 def paris_marks(p: Atelier) -> Marks:
-    return Marks(p, p.v * p.pick(0.76, 0.70), p.h * p.pick(1.36, 1.34), lambda g, x, y, r: p.bead(g, x, y, r), p.pick(50.0, 58.0), lambda g, *a: contour(g, comma_nodes(*a)))
+    return Marks(p, p.v * p.pick(0.76, 0.70), p.h * p.pick(1.04, 1.04), lambda g, x, y, r: p.bead(g, x, y, r), p.pick(50.0, 58.0), lambda g, *a: contour(g, comma_nodes(*a)), p.h * 0.40)
 
 
 def dress(p: Atelier, glyphs: dict[str, GlyphCanvas], ext: dict[str, GlyphCanvas]) -> None:
@@ -254,8 +255,13 @@ def dress(p: Atelier, glyphs: dict[str, GlyphCanvas], ext: dict[str, GlyphCanvas
         p.bead(g, c + dx, pick(50.0, 58.0), pick(50.0, 58.0))
     ext["ellipsis"] = g
     r = p.R * pick(0.86, 0.80)
-    ext["infinity"], ext["section"] = infinity(p, p.v * pick(0.74, 0.66), p.h * 1.15), section(p, p.v * pick(0.84, 0.76), p.h, lambda outer, inner: p.hang("tr", pick(112.0, 118.0) - r, p.cap + p.ov - 294.0 - pick(104.0, 112.0), outer, inner, r))
+    ext["infinity"], ext["section"] = infinity(p, p.v * pick(0.78, 0.68), p.h * 0.94), section(p, p.v * pick(0.84, 0.76), p.h, lambda outer, inner: p.hang("tr", pick(112.0, 118.0) - r, p.cap + p.ov - 294.0 - pick(104.0, 112.0), outer, inner, r))
     ext["approxequal"] = approx(p, glyphs["asciitilde"], pick(196.0, 206.0))
     if p.s.is_italic:
         for name in ("infinity", "section"):
             ext[name].shear(lean, pivot_y=p.s.op_mid)
+        # đ: the d of the italic is not as tall as the upright one, and a hairline hangs from its head. So the bar lies lower, and it comes out of the stem on the right.
+        g, t, y = glyphs["d"].copy(), sturdy(p.s).h_stem * pick(0.90, 0.78), p.xh + 90.0
+        x0, x1 = level_crossings(g, y)[:2]
+        g.rect(x0 - 112.0, y - t / 2, max(min(p.W - 8.0, x1 + 50.0), x1 + 20.0), y + t / 2)
+        ext["dcroat"] = g

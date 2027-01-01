@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from itertools import groupby
+
 import pytest
 from fontTools.ttLib import TTFont
+from PIL import Image, ImageDraw, ImageFont
 
 from grandmono.clipping import level_crossings
 from grandmono.builder import assemble_glyphs
@@ -22,7 +25,7 @@ def test_corset_stems_and_flared_serifs(key):
         g = glyphs[name]
         w_waist = level_crossings(g, top * 0.52)[-1] - level_crossings(g, top * 0.52)[0]
         w_foot = level_crossings(g, 16.0)[-1] - level_crossings(g, 16.0)[0]
-        assert w_waist < PARIS_STYLES[key].v_stem * 0.90, (key, name, w_waist)
+        assert w_waist < PARIS_STYLES[key].v_stem * 0.92, (key, name, w_waist)  # the stems of capitals are 1.04 times as heavy
         assert w_foot > PARIS_STYLES[key].v_stem * 2.20, (key, name, w_foot)
 
 
@@ -64,3 +67,31 @@ def test_cursive_has_loops(paris_lite, key):
     italic = "Italic" in key
     assert [ch for ch, ys in white.items() if any(y > 560 for y in ys)] == (list("bhkl") if italic else [])
     assert [ch for ch, ys in white.items() if any(y < 0 for y in ys)] == (list("gjyz") if italic else ["g"])
+
+
+@every_style
+def test_letters_end_with_their_rows_of_pixels(paris_lite, key):
+    """At 13 pt on a Retina screen 538, 731 and 846 units are 14, 19 and 22 pixels, and 231 below the line is 6.
+
+    Rounds and canopies reach a sixth of a pixel further. At an x-height of 500 the text was a row lower than that of most other members.
+    """
+    f = TTFont(paris_lite[key])
+    ends = {chr(u): (f["glyf"][n].yMin / 2, f["glyf"][n].yMax / 2) for u, n in f.getBestCmap().items() if 0x30 <= u <= 0x7A}
+    for letters, row in (("acemnopqrsuwz", 538), ("ABCDEFGHIJLMNOPQRSTUWZ0123456789", 731), ("bfhkl" if "Italic" in key else "bdfhkl", 846)):
+        assert {ch: ends[ch][1] for ch in letters if not row - 0.5 <= ends[ch][1] <= row + 6.5} == {}
+    assert {ch: ends[ch][0] for ch in "abcdehilmnorstuvwxABCDEFGHIJLMNOPSTUVWXYZ0123456789" if not -6.5 <= ends[ch][0] <= 0.5} == {}
+    assert {ch: ends[ch][0] for ch in "pqy" if abs(ends[ch][0] + 231) > 4.5} == {}
+
+
+@upright
+def test_level_strokes_hold_beside_the_stems(paris_lite, key):
+    """A level stroke lights one row of pixels at 13 pt and most of the next one.
+
+    With 44 units it had less than half the brightness of a stem there. What tells n from u went dim, and text looked blurred at first glance.
+    """
+    font = ImageFont.truetype(str(paris_lite[key]), 1000)
+    for ch, x in (*((c, 300) for c in "nhuoecHOCGD"), ("z", 250), ("E", 400), ("F", 400), ("2", 300), ("5", 350)):
+        image = Image.new("L", (600, 1100))
+        ImageDraw.Draw(image).text((0, 860), ch, 255, font, anchor="ls")
+        strokes = [len(list(run)) for ink, run in groupby(image.getpixel((x, y)) > 127 for y in range(1100)) if ink]
+        assert min(strokes) >= PARIS_STYLES[key].h_stem * 0.90 >= 54, (ch, strokes)

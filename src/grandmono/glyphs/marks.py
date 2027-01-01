@@ -22,8 +22,9 @@ CEILING = 876.0
 class Marks:
     """The marks of one style. thick, thin: the weights of its accents. dot, comma: how the member draws them."""
 
-    def __init__(self, p: Tool, thick: float, thin: float, dot, dot_r: float, comma=None):
-        self.p, self.thick, self.thin, self.dot, self.dot_r, self.comma = p, thick, thin, dot, dot_r, comma
+    def __init__(self, p: Tool, thick: float, thin: float, dot, dot_r: float, comma=None, neck: float = 8.0):
+        """neck: how high above the line a cedilla starts inside its letter."""
+        self.p, self.thick, self.thin, self.dot, self.dot_r, self.comma, self.neck = p, thick, thin, dot, dot_r, comma, neck
 
     def heights(self, upper: bool) -> tuple[float, float]:
         """Where a mark begins above the letter, and how high it is."""
@@ -102,7 +103,7 @@ class Marks:
     def cedilla(self, g, x) -> None:
         w, t = self.thin * 0.60, self.thick * 0.62
         contour(g, [
-            (x - w * 0.42, 8), (x + w * 0.58, 8), (x + w * 0.44, -46, (None, -4)), (x + 68, -112, -90), (x - 4, -182, 180), (x - 76, -164, (160, None)),
+            (x - w * 0.42, self.neck), (x + w * 0.58, self.neck), (x + w * 0.44, -46, (None, -4)), (x + 68, -112, -90), (x - 4, -182, 180), (x - 76, -164, (160, None)),
             (x - 66, -164 + w * 1.05, (None, -20)), (x - 12, -182 + w * 1.02, 0), (x + 68 - t, -113, 90), (x + 2, -84, 180), (x - w * 0.70, -86),
         ])
 

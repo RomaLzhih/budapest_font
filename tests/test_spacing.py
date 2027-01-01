@@ -51,14 +51,22 @@ def test_letters_stand_in_the_middle_of_their_white(monkeypatch, member, key):
     """Before, a c or an F of London stood up to 20 units off; now no letter that may move is far out."""
     s = MEMBERS[member][key]
 
+    module, together = __import__(f"grandmono.{member}.assemble", fromlist=["settle"]), {}
+
     def off(glyphs):
         height = {**dict.fromkeys(spacing.LOWER, s.x_height), **({} if s.is_italic else dict.fromkeys(spacing.UPPER, s.cap_height))}
-        whites = {n: spacing.white(glyphs[n], s, float(h)) for n, h in height.items()}
-        return {n: abs(a - b) / 2 for n, (a, b) in whites.items()}
+        out = {}
+        for n, h in height.items():
+            g = glyphs[n].copy()
+            g.translate(-together.get("aside", 0.0) * (n not in together.get("stay", ())), 0.0)  # what moves all letters alike does not count
+            a, b = spacing.white(g, s, float(h))
+            out[n] = abs(a - b) / 2
+        return out
 
+    monkeypatch.setattr(module, "settle", lambda *a, **k: (together.update(k), spacing.settle(*a, **k)))
     after = off(assemble_glyphs(s)[0])
-    module = __import__(f"grandmono.{member}.assemble", fromlist=["settle"])
-    monkeypatch.setattr(module, "settle", lambda glyphs, s, room=None: None)
+    together.clear()
+    monkeypatch.setattr(module, "settle", lambda *a, **k: None)
     before = off(assemble_glyphs(s)[0])
     assert sum(after.values()) < sum(before.values())
     assert all(after[n] <= before[n] + 0.51 for n in after)

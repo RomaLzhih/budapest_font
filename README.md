@@ -26,7 +26,7 @@ Each member has 4 styles, and every style includes **the Latin letters of Europe
 | **Budapest** | 91% | any screen, from 100% scaling up |
 | **Prague** | 76% | 150% scaling and more |
 | **London** | 59% | 150% scaling and more |
-| **Paris** | 38% | 200% scaling (Retina, 4K) and large sizes |
+| **Paris** | 57% | 150% scaling and more |
 | **Milan** | 40% *(lightest stems, 86u)* | 200% scaling (Retina, 4K) and large sizes |
 | **Copenhagen** | 71% | 150% scaling and more (velvety storybook weight) |
 
@@ -121,7 +121,7 @@ Open [specimen/prague.html](specimen/prague.html) in a browser for the full spec
 
 ## Grand Mono Paris
 
-**1900 Paris Belle Époque & Copperplate.** 法式贵妇: Art Nouveau elegance (`116 / 44` in Regular) — corset-waisted stems, Paris Métro arched canopies, high-waisted blossom ovals and pearls — paired with a double-loop copperplate italic.
+**1900 Paris Belle Époque & Copperplate.** 法式贵妇: Art Nouveau elegance (`108 / 62` in Regular) — corset-waisted stems, Paris Métro arched canopies, high-waisted blossom ovals and pearls — paired with a double-loop copperplate italic.
 
 ![Grand Mono Paris Overview](specimen/renders/paris_specimen_overview.png)
 
@@ -135,7 +135,7 @@ Open [specimen/prague.html](specimen/prague.html) in a browser for the full spec
 - The italic is copperplate at 15°: hairlines on the way up, heavy strokes on the way down, loops on `b h k l` above the line and on `g j y z` below it.
 - Operators and ligature arrows are drawn heavier than the crossbars, so code stays legible on dark themes.
 
-**Made for Retina and 4K.** At 13 pt on a 2x screen the letter heights are whole pixels, and every letter is one clean outline, so the high-contrast curves stay crisp. At 100% scaling take **Grand Mono Budapest**.
+**Tuned for sharp screens.** At 13 pt on a 2x screen the letter heights are whole pixels, every letter is one clean outline, and arches and crossbars are strong enough to stay bright beside the stems, so words read at first glance. At 100% scaling take **Grand Mono Budapest**.
 
 London, Paris, Milan and Copenhagen take their Chinese from the same fonts as Prague, Song with the upright and Kaiti with the italic; it leans 5° in London, 6° in Copenhagen and 7° in Paris and Milan.
 

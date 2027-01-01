@@ -11,6 +11,7 @@ from grandmono.nodes import Bar, backwards, ball, beside, contour, cubic_at, cur
 from grandmono.nodes import turned as turn_over
 
 OVAL = 1.02  # squareness of rounds
+PETAL = (0.82, 0.64)  # how far the handles of the edge between a waist and the end of a serif reach: along the stem, and along the serif
 
 
 class Corset:
@@ -22,23 +23,23 @@ class Corset:
     def __init__(self, xl: float, xr: float, waist: float, pinch: float, tip: float):
         self.xl, self.xr, self.waist, self.pinch, self.tip = xl, xr, waist, pinch, tip
 
-    def up(self, k: float = 1.04) -> list[tuple]:
-        """The waist of the left edge, on the way up."""
-        return [(self.xl + self.pinch, self.waist, 90, k)]
+    def up(self, k=None) -> list[tuple]:
+        """The waist of the left edge, on the way up. k: the curve above it, if that does not run into a serif."""
+        return [(self.xl + self.pinch, self.waist, 90, PETAL if k is None else k)]
 
-    def down(self, k: float = 1.04) -> list[tuple]:
+    def down(self, k=None) -> list[tuple]:
         """The waist of the right edge, on the way down."""
-        return [(self.xr - self.pinch, self.waist, -90, k)]
+        return [(self.xr - self.pinch, self.waist, -90, PETAL if k is None else k)]
 
     def head(self, y: float, left: float = 0.0, right: float = 0.0) -> list[tuple]:
         """From the left edge over the head to the right one. left, right: how far the petal serifs reach."""
         out = [(self.xl - left, y - self.tip, (180, None)), (self.xl - left, y)] if left > 0 else [(self.xl, y, (98, None))]
-        return out + ([(self.xr + right, y), (self.xr + right, y - self.tip, (None, 180), 1.04)] if right > 0 else [(self.xr, y, (None, -98), 1.0)])
+        return out + ([(self.xr + right, y), (self.xr + right, y - self.tip, (None, 180), PETAL[::-1])] if right > 0 else [(self.xr, y, (None, -98), 1.0)])
 
     def foot(self, y: float, left: float = 0.0, right: float = 0.0) -> list[tuple]:
         """From the right edge under the foot to the left one."""
         out = [(self.xr + right, y + self.tip, (0, None)), (self.xr + right, y)] if right > 0 else [(self.xr, y, (-82, None))]
-        return out + ([(self.xl - left, y), (self.xl - left, y + self.tip, (None, 0), 1.04)] if left > 0 else [(self.xl, y, (None, 82), 1.0)])
+        return out + ([(self.xl - left, y), (self.xl - left, y + self.tip, (None, 0), PETAL[::-1])] if left > 0 else [(self.xl, y, (None, 82), 1.0)])
 
 
 class Atelier(Tool):
@@ -48,19 +49,21 @@ class Atelier(Tool):
     def __init__(self, s: StyleConfig):
         super().__init__(s)
         pick = self.pick
-        self.S, self.SR = pick(90.0, 76.0), self.W - pick(90.0, 76.0)
+        self.S, self.SR = pick(92.2, 73.2), self.W - pick(92.2, 73.2)
         self.O, self.OR = pick(50.0, 38.0), self.W - pick(50.0, 38.0)
         self.r = self.v * pick(1.06, 1.03)
         self.T = self.h * pick(0.96, 0.94)
         self.e, self.i = pick(50.0, 42.0), pick(44.0, 30.0)
         self.R = pick(56.0, 66.0)  # pearl radius
         self.dot = pick(60.0, 72.0)
+        self.tittle = pick(711.0, 692.0)  # the middle of the dot on i and j
         # Art Nouveau parameters
         self.bar = self.h * 1.04
         self.tl = self.v * 0.96
         self.tr = self.h * pick(1.16, 1.12)
-        self.flare = pick(52.0, 44.0)  # sweeping concave petal serif reach (S - flare >= 38 / 32)
-        self.pinch = pick(0.14, 0.11)  # corset waist pinch per side
+        self.flare = pick(52.0, 44.0)  # how far the concave petal serifs of the stems reach out
+        self.pinch = pick(0.065, 0.06)  # how far each edge draws in at the corset waist, as a part of the stem
+        self.tip = pick(40.0, 48.0)  # thickness of the petal serifs at their ends
 
     def slope(self, p: Point, q: Point, w: float) -> list[Point]:
         return [(p[0] - w / 2, p[1]), (p[0] + w / 2, p[1]), (q[0] + w / 2, q[1]), (q[0] - w / 2, q[1])]
@@ -68,7 +71,7 @@ class Atelier(Tool):
     # ---- Art Nouveau upright primitives ---------------------------------
 
     def corset(self, xl: float, xr: float, waist: float) -> "Corset":
-        return Corset(xl, xr, waist, (xr - xl) * self.pinch, self.h * 0.98 * 0.88)
+        return Corset(xl, xr, waist, (xr - xl) * self.pinch, self.tip)
 
     def corset_stem(
         self,
@@ -85,7 +88,7 @@ class Atelier(Tool):
     ) -> None:
         """Signature Parisian Art Nouveau corset-waisted stem flaring smoothly into floral serifs."""
         st = self.corset(xl, xr, y0 + (y1 - y0) * waist_frac)
-        contour(g, [*st.up(), *st.head(y1, top_l, top_r), *st.down(), *st.foot(y0, bot_l, bot_r)])
+        contour(g, [*st.up(None if top_l > 0 else 1.04), *st.head(y1, top_l, top_r), *st.down(None if bot_r > 0 else 1.04), *st.foot(y0, bot_l, bot_r)])
 
     def arched_bar(
         self, g: GlyphCanvas, xl: float, xr: float, y: float, arch: float = 30.0, t: float | None = None,
@@ -229,6 +232,13 @@ class Atelier(Tool):
             w = self.tl * 1.05 * math.hypot(1.0, (W - 2 * x - w) / (hi - lo))
         k = (W - 2 * x - w) / (hi - lo)
         g.polygon([(x, lo), (x + k * (y1 - lo), y1), (W - x, y1), (W - x, hi), (W - x - k * (hi - y0), y0), (x, y0)])
+
+    def arm(self, g: GlyphCanvas, x: float, y: float, r: float, root: Point, a: float, b: float, **kw) -> None:
+        """The thin arm of k and K, from a pearl at (x, y), whose rim its upper edge leaves without a corner, down to its root."""
+        t = self.h * 1.06
+        dx, dy = polar(a - 90.0, r - t / 2)
+        self.trace(g, [(x + dx, y + dy, a, t), (*root, b, self.h * 1.02)], square=1.0, **kw)
+        self.bead(g, x, y, r)
 
     def silk_leg(self, g: GlyphCanvas, start: tuple, hip: tuple, x: float, cut: float, tuck: tuple = (0.0, 0.0)) -> None:
         """The leg of k K R: a heavy stroke that swings out into a tail of silk, cut upright at x.

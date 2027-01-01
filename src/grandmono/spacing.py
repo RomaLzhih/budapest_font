@@ -50,8 +50,10 @@ def shift(g: GlyphCanvas, s: StyleConfig, height: float, room: float | None = No
     return float(round(dx)) if abs(dx) >= NEAR else 0.0
 
 
-def settle(glyphs: dict[str, GlyphCanvas], s: StyleConfig, room: float | None = None) -> None:
+def settle(glyphs: dict[str, GlyphCanvas], s: StyleConfig, room: float | None = None, aside: float = 0.0, stay: tuple[str, ...] = ()) -> None:
     """Move every letter to where the white on its two sides looks alike, and what carries a mark or a bar along with it.
+
+    aside: how far they all move besides, except those in `stay`. With it Paris brings one edge of its stems close to the border between two columns of pixels at 13 pt.
 
     Capitals and figures of the italic lean out of their cells already, so they stay where they are.
     """
@@ -59,8 +61,10 @@ def settle(glyphs: dict[str, GlyphCanvas], s: StyleConfig, room: float | None = 
     names = [(n, s.x_height) for n in (*LOWER, "g.ss03", "dotlessi", "thorn", "eng", "eth", "mu")]
     if not s.is_italic:
         names += [(n, s.cap_height) for n in (*UPPER, "Thorn", "Eng")] + [(n, s.fig_height) for n in FIGURES]
-    moves = {n: shift(glyphs[n], s, float(height), room) for n, height in names if n != "i"}
+    moves = {n: shift(glyphs[n], s, float(height), room) + aside * (n not in stay) for n, height in names if n != "i"}
     moves |= {n: moves[base] for n, base in base_of.items() if base in moves}
+    if aside:
+        moves |= {n: moves["zero"] for n in ("zero.ss01", "zero.ss02")} | {"germandbls": aside}
     for n, dx in moves.items():
         if dx:
             glyphs[n].translate(dx, 0.0)

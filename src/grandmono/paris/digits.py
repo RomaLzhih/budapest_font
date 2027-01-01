@@ -47,7 +47,8 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     g = p.canvas()
     x = c + 12
     p.corset_stem(g, x - hv, x + hv, 0.0, C, bot_l=pick(136, 118), bot_r=pick(136, 118))
-    p.trace(g, [(x - hv - 124, C - 94, 36, h * 1.02), (x + hv * 0.2, C - 6, 46, h * 1.04)], square=1.0, clip=((0.0, 1.0, C - 8),))
+    dip = (h - 44.0) * 0.55  # the heavier the nose, the lower it starts, so that it does not fill the corner under the head
+    p.trace(g, [(x - hv - 124, C - 94 - dip, 36, h * 1.02), (x + hv * 0.2, C - 6 - dip, 46, h * 1.04)], square=1.0, clip=((0.0, 1.0, C - 8),))
     g.center_x_in_cell()
     G["one"] = g
 
@@ -91,27 +92,27 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
 
     # 4 : corset vertical pillar + arched crossbar
     g = p.canvas()
-    fx, fy = R - pick(106, 94) - v, pick(188.0, 176.0)
+    fx, fy = R - pick(118, 106) - v, pick(188.0, 176.0)
     p.corset_stem(g, fx, fx + v, 0.0, C, bot_l=pick(84, 72), bot_r=pick(84, 72))
     left, apex = L, fx + v * 0.62
     w = level_width((left, fy), (apex, C), p.tr * 1.12)
-    g.polygon([(left, fy + h * 1.02), (apex - w * 0.6, C), (apex + w * 0.4, C), (left + w, fy + h * 0.4), (left, fy + h * 0.4)])
+    g.polygon([(left, fy + h * 1.02), (apex - w * 0.6, C), (min(apex + w * 0.4, fx + v - 4.0), C), (left + w, fy + h * 0.4), (left, fy + h * 0.4)])
     p.arched_bar(g, left, R + 2, fy + h * 0.5, arch=18.0, t=h * 1.04)
     G["four"] = g
 
     # 5 : arched Art Nouveau canopy + seamless flush corner & tangent pearl bottom
     g = p.canvas()
-    x5, y5 = L + 22, C * 0.62
+    x5, y5 = L + pick(30, 22), C * 0.62
     p5_x, p5_y, p5_r = L + pick(46.0, 56.0), 110, pr * pick(0.90, 0.84)
     pob, pib = p.pearl_join(p5_x, p5_y, p5_r, 222.0, 132.0)
     y7 = top - 28.0 - h * 0.52
     p.arched_bar(g, x5, R - 12, y7, arch=28.0, t=h * 1.04)
     st = p.corset(x5, x5 + p.tr * 1.18, (C * 0.40 + y7) * 0.52)
-    contour(g, [*st.up(), (st.xl, y7 - h * 0.52, (90, None)), (st.xl, y7), (st.xr, y7), (st.xr, y7 - h * 0.18, (None, -97)), *st.down(), *st.foot(C * 0.40)])
+    contour(g, [*st.up(1.04), (st.xl, y7 - h * 0.52, (90, None)), (st.xl, y7), (st.xr, y7), (st.xr, y7 - h * 0.18, (None, -97)), *st.down(1.04), *st.foot(C * 0.40)])
     p.band(
         g,
         [(x5 + 24, y5 - 15, 22), (c + 16, y5, 0), (R, C * 0.30, -90), (c, low, 180), pob],
-        [(x5 + 24, y5 - 60, 28), (c + 8, y5 - h, 0), (R - p.r, C * 0.30, -90), (c, low + h, 180), pib],
+        [(x5 + 24, y5 - 15 - h, 24), (c + 8, y5 - h, 0), (R - p.r, C * 0.30, -90), (c, low + h, 180), pib],
         square=1.04,
     )
     p.bead(g, p5_x, p5_y, p5_r)
@@ -139,13 +140,15 @@ def build_digits(s: StyleConfig) -> dict[str, GlyphCanvas]:
     # 7 : Paris Métro arched top bar with pearl + curved velvet leg
     g = p.canvas()
     y7, t7 = top - 30.0 - h * 0.53, h * 1.06
-    p.arched_bar(g, L, R - 4, y7, arch=30.0, t=t7, left=(L + pick(30.0, 36.0), C - 70, pr * pick(0.70, 0.64)))
+    p.arched_bar(g, L, R - 4, y7, arch=30.0, t=t7, left=(L + pick(34.0, 40.0), C - 76, pr * pick(0.82, 0.74)))
     # the leg hangs from the right end of the canopy, on the corner, and stands level on the baseline
     mid = [(R - pick(52.0, 66.0), C - h * 0.4 - 8.0, -118, v * 0.96), (c + 10, C * 0.44, -108, v * 0.98), (c - 34, 0.0, -98, v * 0.96)]
     one, two = ([(px + k * n[0], py + k * n[1], a) for px, py, a, t in mid for n in (polar(a + 90.0, t / 2),)] for k in (1, -1))
     lift = math.tan(math.radians(8.0))
     one[2], two[2] = ((px - py * lift, 0.0, a) for px, py, a in (one[2], two[2]))
-    one[0], two[0] = (R - 4, y7 - t7 / 2, one[0][2]), (two[0][0] - 12.0, two[0][1] - 22.6, two[0][2])
+    corner = (R - 4, y7 - t7 / 2)
+    fall = math.degrees(math.atan2(one[1][1] - corner[1], one[1][0] - corner[0]))
+    one[0], two[0] = (*corner, fall - 0.9 * (one[1][2] - fall)), (two[0][0] - 12.0, two[0][1] - 22.6, two[0][2])
     contour(g, [
         (R - 4, y7), (*one[0][:2], (None, one[0][2]), 1.02), (*one[1], 1.02), (*one[2][:2], (one[2][2], None)), (*two[2][:2], (None, 82), 1.02), (*two[1][:2], 72, 1.02), (*two[0][:2], (62, None)),
     ])
