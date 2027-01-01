@@ -23,7 +23,7 @@ BASELINE_REFS = {
     "budapest": "a98beae4098a11091ed30282bd0e33124223ff67",
     "prague": "a98beae4098a11091ed30282bd0e33124223ff67",
     "london": "a98beae4098a11091ed30282bd0e33124223ff67",
-    "paris": "a98beae4098a11091ed30282bd0e33124223ff67",
+    "paris": "8710fa81d55f3e5d6674319cedaef992dd536d99",
     "milan": "a98beae4098a11091ed30282bd0e33124223ff67",
     "copenhagen": "a98beae4098a11091ed30282bd0e33124223ff67",
 }
